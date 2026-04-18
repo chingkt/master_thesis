@@ -1,0 +1,7 @@
+biopython
+tqdm
+python-dotenv
+pandas
+requests
+beautifulsoup4
+jupyter
