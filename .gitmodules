@@ -1,0 +1,6 @@
+[submodule "medidex/medidex"]
+	path = medidex/medidex
+	url = https://github.com/MaxiMittel/medidex.git
+[submodule "medidex/meerkat-tool"]
+	path = medidex/meerkat-tool
+	url = https://github.com/josh-oo/meerkat-tool.git
