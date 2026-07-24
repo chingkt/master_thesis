@@ -1,0 +1,573 @@
+% !TeX root = ../main.tex
+
+\chapter{Construction of the Cochrane Dataset}
+\label{chapter:cochrane-dataset}
+
+\section{Cochrane and Cochrane Reviews}
+\label{sec:cochrane-background}
+
+Cochrane is an international collaboration established in 1993 to support the
+preparation and maintenance of systematic reviews of health-care
+interventions~\parencite{cochraneHistory}. Its principal output is the
+\emph{Cochrane Review}. Such a review formulates a health question, defines
+eligibility criteria, searches for relevant evidence, assesses the eligible
+studies, and synthesizes their results using a documented method. The purpose
+is to provide clinicians, patients, and policy makers with a structured
+overview of the available evidence rather than the result of one isolated
+experiment~\parencite{cochraneWhatWeDo}.
+
+The distinction between a \emph{study} and a \emph{publication} is central to
+this thesis. The Cochrane Handbook states that studies, rather than reports of
+studies, are the unit of interest. One study may be described by several
+journal articles, abstracts, follow-up reports, corrections, or other
+records~\parencite{cochraneHandbookSearching}. Conversely, one publication can
+occasionally be associated with more than one study entry, for example when a
+report summarizes several trials. A review therefore contains a many-to-many
+relationship between studies and publications. Cochrane also records
+\emph{excluded studies}: studies considered during review preparation but
+judged not to meet that review's eligibility criteria. They are useful for
+documenting the review process, but they are not evidence included in the
+review's synthesis.
+
+These properties make Cochrane reviews useful supervision for publication
+linking. They also prevent the HTML citations from being treated as a flat list.
+The construction pipeline consequently preserves five different units:
+
+\begin{table}[htbp]
+  \caption{Units used in the Cochrane dataset.}
+  \label{tab:cochrane-data-units}
+  \centering
+  \begin{tabular}{L{0.24\textwidth} L{0.68\textwidth}}
+    \toprule
+    Unit & Definition \\
+    \midrule
+    Review &
+      One parsed Cochrane review and its review-level metadata. \\
+    Study entity &
+      One study row as represented in one review. It is a provenance record
+      and is not assumed to be globally unique. \\
+    Deduplicated study &
+      A conservative cluster of study entities judged to describe the same
+      underlying study. \\
+    Publication &
+      A globally identified PubMed article or a validated WHO TrialSearch
+      registration page. \\
+    Study--publication link &
+      One distinct edge connecting a deduplicated study to a publication. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In particular, ``publication records'' in the early figures are citation
+\emph{occurrences}, whereas ``publications'' in the later figures are unique
+records. Likewise, the number of study entities can exceed the number of
+deduplicated studies. These definitions explain why the study, publication,
+and link counts must not be compared as though they measured the same unit.
+
+\section{Pipeline Design}
+\label{sec:cochrane-pipeline-design}
+
+The complete process is exposed through one entry point, \texttt{main.py}, and
+is configured by \texttt{pipeline.toml}. Deterministic JSON Lines files form
+the interfaces between stages. PubMed publications use identifiers of the form
+\texttt{pmid:<PMID>}; WHO TrialSearch publications use
+\texttt{who\_trialsearch:<registration-id>}. Rows and links are sorted before
+being written. In a formal pipeline run, every stage also records its
+configuration, software environment, input and output fingerprints, and
+statistics in a checkpoint manifest. Snapshot mode replays cached external
+responses without network calls, while live mode collects missing metadata
+subject to configured rate limits and retries.
+
+Figure~\ref{fig:cochrane-pipeline-overview} gives the complete data flow. The
+study track starts with \num{409433} review-specific entities, retains
+\num{162636} included entities, and produces \num{75992} PMID-based study
+clusters. Metadata eligibility and WHO augmentation yield \num{75849} final
+vector studies, of which \num{34480} enter the selected evaluation. The
+publication track starts with \num{528502} citation occurrences, retains
+\num{214840} occurrences attached to included entities, and deduplicates these
+to \num{96963} PMIDs. After excluding nine records without title or abstract
+and adding \num{9170} validated WHO publications, the vector contains
+\num{106124} publications. The \num{9745} downloaded PDFs are shown as a
+side branch because full text is measured independently and does not determine
+vector membership. The final vector and selected views contain, respectively,
+\num{16997} and \num{8916} studies with more than one linked publication. Each
+of these transitions is detailed below.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/pipeline_overview}
+  \caption[Cochrane dataset pipeline overview]{Overview of the reproducible
+  Cochrane study--publication pipeline. The PDF branch measures optional
+  full-text coverage and does not filter the vector or evaluation datasets.}
+  \label{fig:cochrane-pipeline-overview}
+\end{figure}
+
+\section{Pipeline Stages}
+\label{sec:cochrane-pipeline-stages}
+
+\subsection{Stage 1: Parsing Cochrane review HTML}
+\label{subsec:cochrane-stage-1}
+
+The input snapshot contains one HTML document for each locally acquired
+Cochrane review. The parser extracts review title and DOI, the included- and
+excluded-study bibliography blocks, study characteristics, risk-of-bias text,
+and structured citation fields such as title, authors, journal, year, DOI, and
+PMID. Each source HTML file produces one review JSON document. The stage fails
+if a source cannot be parsed, if two files would have the same output name, if
+review metadata lacks both title and DOI, or if a study does not contain a
+Boolean inclusion flag and a publication list.
+
+Figure~\ref{fig:cochrane-stage-1} reports \num{7630} reviews,
+\num{409433} raw study entities, and \num{528502} raw publication records.
+The lower ``parser boundary'' repeats these three counts deliberately:
+\num{7630} input review documents become \num{7630} review JSON documents
+without filtering, and all \num{409433} study entities and \num{528502}
+citation occurrences cross that boundary. The mean is
+\(528502/409433=1.29\) publication occurrences per study entity.
+\num{33364} entities have no parsed publication, \num{324831} have exactly
+one, and \num{51238} have more than one; the three groups sum to the
+\num{409433} raw entities. At this point, repeated PMIDs and the same
+underlying study appearing in several reviews are intentionally still counted
+several times.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/01_parse}
+  \caption[Stage 1: parsing Cochrane HTML]{Stage 1 parses each Cochrane review
+  HTML file into one validated review JSON document without filtering.}
+  \label{fig:cochrane-stage-1}
+\end{figure}
+
+\subsection{Stage 2: Removing excluded studies}
+\label{subsec:cochrane-stage-2}
+
+Only study entities explicitly marked \texttt{included\_in\_review = true} are
+eligible downstream. The stage writes an included-only copy of every review
+and retains the original study index for provenance. This implements the
+review authors' eligibility decision instead of attempting to reinterpret the
+clinical inclusion criteria automatically.
+
+Of the \num{409433} raw entities, \num{162636} are included and
+\num{246797} are excluded. Thus \SI{39.7}{\percent} of study entities remain.
+Their publication occurrences divide analogously: \num{214840} are attached
+to included entities and \num{313662} to excluded entities, so
+\SI{40.7}{\percent} remain. In both cases the included and excluded counts sum
+to the Stage~1 totals.
+
+Among the included entities, \num{33347} (\SI{20.5}{\percent}) have no parsed
+publication, \num{96653} (\SI{59.4}{\percent}) have one, and \num{32636}
+(\SI{20.1}{\percent}) have more than one. ``No publication'' means that no
+citation was parsed for that review-specific entity. It does not establish
+that the underlying trial was never reported: the parser also creates an
+included entity when a study-characteristics table exists without a matching
+bibliography block. The difference between the \num{33364} raw zero-publication
+entities in Stage~1 and the \num{33347} included zero-publication entities is
+exactly \num{17}, the number of zero-publication entities removed as excluded.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/02_included_only}
+  \caption[Stage 2: retaining included studies]{Stage 2 removes excluded
+  Cochrane study entities and all publication occurrences attached only to
+  them.}
+  \label{fig:cochrane-stage-2}
+\end{figure}
+
+\subsection{Stage 3: PMID normalization and conservative study deduplication}
+\label{subsec:cochrane-stage-3}
+
+PubMed is a bibliographic service maintained by the U.S.\ National Library of
+Medicine and provides stable PubMed identifiers (PMIDs), citations, and
+abstracts for biomedical literature~\parencite{pubmedAbout}. The pipeline
+normalizes each PMID to a positive digit-only value with leading zeros removed.
+Publication occurrences without a valid PMID are not carried into the PubMed
+dataset. Repeated occurrences of a PMID are represented by one publication;
+when duplicate source records contain different amounts of metadata, the
+most complete deterministic record is retained.
+
+The \num{214840} included citation occurrences contain \num{114196} valid PMID
+occurrences. Consequently, \num{100644} occurrences have no valid PMID. Global
+PMID deduplication leaves \num{96963} unique PubMed publications; the
+difference of \num{17233} is the number of repeated valid PMID occurrences.
+At the study level, \num{85717} of the \num{162636} included source entities
+have at least one valid PMID link. The other \num{76919} entities disappear
+from this PMID-based stage. This set comprises the \num{33347} entities with
+no parsed citation and \num{43572} additional entities whose citations do not
+carry a valid PMID.
+
+Study deduplication is intentionally conservative. Candidate pairs must share
+a PMID. They are accepted when the Jaccard similarity of the entities' complete
+PMID sets is at least \(0.5\), or when they share a PMID and their normalized
+study names are compatible. Name normalization removes punctuation, years,
+and generic words, but a name alone can never create a merge. Entities from
+the same review are never merged automatically. In addition, a proposed
+PMID-based component join is accepted only if every pair across the two
+components has compatible evidence. This complete-link requirement prevents a
+broad aggregate entry from joining otherwise unrelated trials through a
+transitive chain.
+
+The \num{85717} PMID-linked source entities become \num{75992} deduplicated
+studies, a reduction of \num{9725} entities. The audit contains \num{11655}
+accepted duplicate-entity pairs: \num{10687} are supported by high PMID-set
+overlap and \num{968} by a shared PMID plus compatible names. This edge count
+is larger than the reduction because several accepted edges can be internal to
+one final connected component. The pipeline declines \num{3848} same-review
+candidate pairs and blocks \num{237} component joins for incomplete
+cross-component evidence. There are \num{8216} final study clusters containing
+more than one source entity.
+
+After link deduplication, the \num{75992} studies connect to the \num{96963}
+publications through \num{101414} distinct study--publication links.
+\num{11088} studies have more than one publication and the remaining
+\num{64904} have one. Links exceed unique publications because the same PMID
+may remain linked to more than one conservatively separated study.
+
+Trial registration evidence is collected in the same pass, before any text
+field can be discarded. Registry-specific regular expressions recursively scan
+all study strings, normalize punctuation and case, and require contextual words
+for ambiguous formats. This produces \num{30529} accepted
+study-entity--registration-ID associations. The count is not the number of
+unique trial IDs: one ID can occur in several entities and an entity can
+contain several IDs. A further \num{19181} registration-related text contexts
+contain a registry hint but no accepted ID. They are retained for audit rather
+than silently ignored.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/03_normalize_deduplicate}
+  \caption[Stage 3: PMID and study deduplication]{Stage 3 normalizes PMIDs,
+  deduplicates publications and links, constructs conservative cross-review
+  study clusters, and records trial-registration evidence.}
+  \label{fig:cochrane-stage-3}
+\end{figure}
+
+\subsection{Stage 4: Metadata enrichment and optional PDF acquisition}
+\label{subsec:cochrane-stage-4}
+
+The Cochrane citation parser deliberately leaves abstracts empty because the
+review bibliography normally does not contain them. Stage~4 enriches all
+\num{96963} unique PubMed publications from cached or live PubMed metadata,
+including abstracts, publication years, and Medical Subject Headings (MeSH).
+It also joins OpenAlex work metadata~\parencite{openalex}. A publication is
+eligible for text embedding when its normalized title or abstract is non-empty.
+This rule admits \num{96954} publications and excludes only nine textless
+records. Of the enriched publications, \num{91559} contain an abstract.
+Together with the title statistics, this means \num{91478} have both title and
+abstract, \num{5395} are admitted by title alone, \num{81} by abstract alone,
+and nine by neither.
+
+PDF acquisition is an independent coverage analysis, not an inclusion rule.
+The broad OpenAlex availability signal is true for \num{25214} publications.
+This signal can include unverified locations and OpenAlex-hosted content routes.
+The stricter public subset contains \num{10006} publications for which a
+no-API-key URL was verified by a PDF signature; routes on
+\texttt{content.openalex.org} are excluded. These two counts are therefore a
+qualification funnel rather than two alternative final datasets.
+
+The downloader tries signature-verified and high-confidence public URLs before
+other public OpenAlex locations. It uses browser-like request headers, follows
+HTML redirects to explicit PDF links, rate-limits globally and per host, and
+never falls back to an OpenAlex API-key content route. Files are streamed to a
+temporary \texttt{.part} path and atomically renamed only after validation.
+Acceptance requires an allowed size, a PDF header near the beginning, an
+\texttt{\%\%EOF} marker near the end, a full SHA-256 digest, successful parsing
+by \texttt{pypdf}, at least one page, and no inaccessible encryption.
+
+Of the \num{10006} public targets, \num{9745} pass full-file verification and
+\num{261} remain unavailable, with no pending targets. The \num{9745} files
+represent \SI{10.1}{\percent} of all \num{96963} enriched PubMed publications.
+The successful transport counts partition the downloaded corpus:
+\num{6107} succeed through standard HTTP, \num{1283} through a retry using an
+open-ended byte range, \num{2307} are previously downloaded local files that
+pass the same verifier, and \num{48} are recovered by the unattended browser
+worker. Their sum is \num{9745}.
+
+The verified corpus occupies \SI{6.91}{\gibi\byte}. Its median file size is
+\SI{456}{\kibi\byte}, and \SI{95}{\percent} of files are no larger than
+\SI{1.88}{\mebi\byte}. Four SHA-256 values occur in more than one publication
+file. These are four duplicate-content hash groups, not four invalid files:
+distinct PMIDs can resolve to byte-identical documents, and the publication
+identities are therefore preserved for audit. The local manifest stores only
+a stable store identifier, relative path, size, page count, digest, source,
+and verification state; machine-specific absolute paths are excluded.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/04_pdf_acquisition}
+  \caption[Stage 4: metadata and PDF coverage]{Stage 4 enriches every unique
+  PMID publication and measures independently how much of that corpus is
+  available as a structurally verified public PDF.}
+  \label{fig:cochrane-stage-4}
+\end{figure}
+
+\subsection{Stage 5: WHO TrialSearch augmentation and final study deduplication}
+\label{subsec:cochrane-stage-5}
+
+After applying the title-or-abstract rule, \num{96954} PubMed publications link
+to \num{75983} studies. The reduction from \num{75992} studies in Stage~3 to
+\num{75983} is caused by the nine textless publications: each was the only
+embeddable publication of its study. Trial-registration lookup is performed on
+this complete vector scope, before MeSH selection, so registration evidence can
+stabilize study identity once for every downstream view.
+
+The WHO International Clinical Trials Registry Platform (ICTRP) provides one
+search point over registration records supplied by multiple registries
+worldwide~\parencite{whoIctrp}. WHO describes trial registration as the
+publication of an internationally agreed set of information about a trial's
+design, conduct, and administration on a public website
+~\parencite{whoTrialRegistration}. For this dataset, a validated TrialSearch
+record is consequently represented as a publication with type
+\texttt{who\_trial\_registration}; it remains distinguishable from a PubMed
+article.
+
+The registration associations from Stage~3 reduce to \num{9893} unique IDs
+linked to vector-scope entities. The pipeline requests each normalized ID once
+and reuses locally stored HTML after validation. \num{9890} candidate IDs have
+stored HTML, leaving three candidates without a stored page. Merely finding the
+requested string is insufficient because TrialSearch can return an empty
+ASP.NET response shell that echoes the query. A page is useful only if its
+dedicated record field contains the normalized requested ID, it has a public
+or scientific title, and at least four structured trial fields are populated.
+This accepts \num{9170} useful records and rejects \num{720} empty, mismatched,
+or insufficient records. The accepted and rejected counts sum to the
+\num{9890} locally available HTML pages.
+
+The registry bars in Figure~\ref{fig:cochrane-stage-5} show the seven largest
+sources among accepted publications: ClinicalTrials.gov contributes
+\num{6939}, ISRCTN \num{840}, ANZCTR \num{404}, IRCT \num{276}, EUCTR
+\num{232}, the Clinical Trials Registry--India (CTRI) \num{145}, and ChiCTR
+\num{140}. These sum to \num{8976}; the remaining \num{194} accepted
+publications come from eight smaller registry groups and bring the total to
+\num{9170}.
+
+Each WHO publication is linked to every source entity from which its validated
+registration ID was extracted. A shared validated ID also supplies a second,
+strong study-identity signal. The final deduplication pass seeds the PMID
+clusters from Stage~3, so it can merge but never split them, and it retains the
+same-review safeguard. Registration evidence merges \num{134} duplicate
+studies, reducing the vector from \num{75983} to \num{75849}. At the same time,
+the publication count rises exactly from \num{96954} PubMed publications to
+\num{106124} total publications because \(96954+9170=106124\). Links rise from
+\num{101405} to \num{110629}; their increase of \num{9224} is slightly larger
+than the number of new publications because a registration page can remain
+linked to more than one conservatively separated study.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/05_who_augmentation}
+  \caption[Stage 5: WHO TrialSearch augmentation]{Stage 5 validates cached WHO
+  TrialSearch pages, creates registration publications, and performs the final
+  registration-ID-assisted study deduplication.}
+  \label{fig:cochrane-stage-5}
+\end{figure}
+
+\subsection{Stage 6: MeSH category selection}
+\label{subsec:cochrane-stage-6}
+
+MeSH is a controlled vocabulary in which descriptors can occupy one or more
+positions in hierarchical tree structures~\parencite{meshTrees}. PubMed MeSH
+descriptor identifiers are resolved to their tree numbers during enrichment.
+The selected evaluation uses four configured roots:
+\texttt{F03} for mental disorders, \texttt{C04} for neoplasms,
+\texttt{C14} for cardiovascular diseases, and \texttt{C01} for infections.
+A publication matches a category when one of its descriptor tree numbers
+equals the root or is a descendant of it. A descriptor need not be marked as a
+major topic.
+
+Category assignment is a two-step operation. First, a PubMed publication is a
+selection trigger if it has embeddable text, matches at least one configured
+MeSH category, and has a publication year no later than 2026. Second, every
+vector publication linked to a triggered study is retained, including PubMed
+publications that did not themselves trigger a category and validated WHO
+publications. A WHO page cannot admit a study by itself. The implementation
+also restricts retained links to the triggered study IDs, preventing a shared
+non-trigger publication from introducing an unrelated, categoryless study.
+
+The WHO-finalized vector contains \num{75849} studies and \num{106124}
+publications. MeSH/year selection retains \num{34480} studies and \num{53672}
+publications. The displayed \SI{45.5}{\percent} retention is
+\(34480/75849\); publication retention is larger, approximately
+\SI{50.6}{\percent}, because selected studies have more publications on
+average.
+
+The evaluation is multi-label. Cancer/neoplasms contains \num{8329} studies,
+cardiovascular diseases \num{9843}, infections \num{10686}, and mental
+disorders \num{7967}. Their sum, \num{36825}, exceeds the \num{34480} unique
+selected studies because \num{2193} studies have two selected labels,
+\num{73} have three, and two have all four; \num{32212} have one.
+
+The Stage~6 year chart contains PubMed publications only. The broad ranges are
+\num{13470} publications before 2000, \num{17081} from 2000--2009,
+\num{16835} from 2010--2019, and \num{2001} from 2020--2026. They sum to
+\num{49387}, the PubMed component of the selected dataset. The remaining
+\num{4285} selected publications are WHO records and have no journal
+publication-year field in this schema.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/06_mesh_selection}
+  \caption[Stage 6: MeSH selection]{Stage 6 selects the multi-label MeSH
+  evaluation from the WHO-finalized study clusters. Category totals overlap.}
+  \label{fig:cochrane-stage-6}
+\end{figure}
+
+\subsection{Stage 7: Final dataset views}
+\label{subsec:cochrane-stage-7}
+
+Stage~7 does not make another membership or deduplication decision. It exports
+the stable Stage~5 study identities and Stage~6 scopes as normalized JSON Lines,
+legacy-compatible nested JSON, CSV statistics, a machine-readable run summary,
+and the figures used in this chapter. Referential-integrity checks require
+every link to reference an existing study and publication, every study count
+to agree with its distinct links, and every selected study to carry at least
+one configured category.
+
+The vector store contains \num{75849} studies, \num{106124} unique
+publications, and \num{110629} links. Of the publications, \num{9170} are WHO
+records and therefore \num{96954} are PubMed articles. \num{16997} studies
+have more than one publication, a rate of \SI{22.4}{\percent}; \num{58852}
+have exactly one. The vector also has \num{9745} downloaded PDFs, but these
+files do not alter its \num{106124}-publication membership.
+
+The selected evaluation contains \num{34480} studies, \num{53672}
+publications, and \num{56734} links. Its \num{4285} WHO records imply
+\num{49387} PubMed articles. \num{8916} studies have more than one
+publication, or \SI{25.9}{\percent}, while \num{25564} have exactly one.
+The equality \(25564+8916=34480\) confirms that every selected study has at
+least one retained publication. The selected scope contains \num{4691}
+downloaded PDFs.
+
+A link count can exceed a publication count because it counts distinct
+study--publication edges, not files. In the vector, for example, there are
+\num{4505} more links than unique publications
+(\(110629-106124\)). The same publication can remain associated with multiple
+studies when conservative deduplication has insufficient evidence to merge
+them. Conversely, a study with several publications contributes several links.
+
+\paragraph{Category-specific results.}
+For cancer/neoplasms, \num{8329} studies connect to \num{12857} unique
+publications through \num{13514} links. This includes \num{994} WHO
+publications and \num{1067} downloaded PDFs. \num{1957} studies have more than
+one publication, giving the displayed \SI{23.5}{\percent} rate.
+
+For cardiovascular diseases, \num{9843} studies connect to \num{18966}
+publications through \num{20265} links. The category contains \num{1469} WHO
+publications, \num{1570} downloaded PDFs, and \num{3149}
+multi-publication studies, corresponding to \SI{32.0}{\percent}.
+
+For infections, \num{10686} studies connect to \num{14372} publications
+through \num{15213} links. Of these publications, \num{1043} are WHO records
+and \num{1505} have downloaded PDFs. \num{1962} studies are
+multi-publication studies, or \SI{18.4}{\percent}.
+
+For mental disorders, \num{7967} studies connect to \num{14343}
+publications through \num{15242} links. The category includes \num{1235} WHO
+publications and \num{1114} downloaded PDFs. Its \num{2787}
+multi-publication studies produce the largest displayed category rate,
+\SI{35.0}{\percent}. Category columns must not be summed to obtain the
+evaluation total: the same multi-label study, its links, and its publications
+can contribute to several category rows. For example, the four displayed PDF
+counts sum to \num{5256}, while only \num{4691} distinct selected PubMed
+publications have downloaded files.
+
+\paragraph{Publication years and composition.}
+The selected PubMed year distribution is divided into six ranges:
+\num{1500} before 1980, \num{3563} in 1980--1989, \num{8407} in
+1990--1999, \num{17081} in 2000--2009, \num{16835} in 2010--2019, and
+\num{2001} in 2020--2026. These values sum to \num{49387}. The first three
+ranges also explain the coarser Stage~6 ``before 2000'' count:
+\(1500+3563+8407=13470\).
+
+The composition panel makes the remaining arithmetic explicit:
+\num{49387} PubMed articles plus \num{4285} WHO publications equal
+\num{53672} selected publications. Downloaded PDF coverage is
+\num{4691} of the \num{49387} PubMed articles, or \SI{9.5}{\percent}.
+WHO pages are stored as HTML publications and are therefore excluded from the
+PDF denominator. Finally, the multiplicity panel repeats the partition of
+selected studies: \num{25564} have one publication and \num{8916} have more
+than one, giving the \SI{25.9}{\percent} multi-publication rate.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.86\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/07_final_datasets}
+  \caption[Stage 7: final Cochrane datasets]{Stage 7 summarizes the final
+  vector store, selected evaluation, overlapping MeSH categories, PubMed
+  publication years, publication types, PDF coverage, and study
+  multiplicity.}
+  \label{fig:cochrane-stage-7}
+\end{figure}
+
+\section{Reproducibility and Limitations}
+\label{sec:cochrane-reproducibility-limitations}
+
+The pipeline preserves the evidence behind each transformation. Review-specific
+entities are never overwritten by deduplication; clusters list their member
+entities, and accepted and blocked merge edges are separate audit outputs.
+Registration matches retain source fields and local text context. WHO HTML is
+kept for both accepted and rejected pages. PDF paths are relative to a
+configurable store and accompanied by size, page count, and SHA-256. Final
+statistics are recomputed from deduplicated links rather than copied from
+intermediate reports.
+
+Several limitations follow directly from the conservative design. First,
+removing citations without PMIDs increases precision and identifier stability
+but loses included evidence reported only outside PubMed. Second, the study
+deduplicator is designed to under-merge ambiguous entities rather than risk
+combining different trials; therefore one real study can remain represented by
+several clusters. Third, trial-registration extraction supports explicitly
+encoded registry formats and preserves unmatched hints, but it cannot recover
+an identifier that is absent from the review text. Fourth, a WHO registration
+page is a different publication type from a peer-reviewed article. Treating it
+as a publication is useful for the study-linking evaluation, but the type field
+must be retained when interpreting evidence quality. Fifth, MeSH categories
+reflect PubMed indexing and overlap by design. Their counts are not disjoint
+epidemiological totals.
+
+Excluded studies are intentionally not added to the vector store. They are
+listed by Cochrane to document why superficially relevant studies did not meet
+review-specific criteria~\parencite{cochraneHandbookSearching}. Mixing them
+with included evidence would change the retrieval semantics and could expose
+the evaluation to studies that review authors explicitly rejected. The raw
+and included-only stages nevertheless retain the excluded counts, making this
+choice measurable and reversible in a separate experiment.
+
+Finally, PDF coverage should be interpreted only as optional full-text
+availability. The vector-store policy follows the downstream embedding input:
+a PubMed publication requires a title or abstract, not a downloaded PDF.
+Consequently, the reproducible core dataset remains usable without publisher
+downloads or an OpenAlex content API key, while the verified local PDFs support
+separate full-text experiments.
+
+\clearpage
