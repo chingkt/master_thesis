@@ -1,0 +1,23 @@
+{
+  "final_dataset_comparison.svg": "10aa2b4809d6dd67e1762d9eac3bf0faaaf6a07c6bad116f06265834fc693912",
+  "publication_files.jsonl": "8bb711db8ccb442ef96e5fcd3ed115ec5e6801fccc1fd04f58c93a2f5b675237",
+  "publications.jsonl": "981e199d42168aa1bbdf964ed0e69837b86b28f3a92b41a76703a5f8037cc266",
+  "selected_evaluation_comparison.svg": "48296bf8def39231479288dfbd349272c569ca598bac0001682e5d085091ef34",
+  "selected_evaluation_dataset.jsonl": "6af52797fb3115712902b4bc86a74da6eab80b7414b2be035083c7dcbd31eec0",
+  "selected_evaluation_dataset_with_openalex.jsonl": "6af52797fb3115712902b4bc86a74da6eab80b7414b2be035083c7dcbd31eec0",
+  "selected_evaluation_dataset_without_openalex.jsonl": "6af52797fb3115712902b4bc86a74da6eab80b7414b2be035083c7dcbd31eec0",
+  "study_clusters.jsonl": "48c240262e794d5ec5175058350f67b98a965bb8d1f0d0f0bcf26e2075ce9a59",
+  "study_entities.jsonl": "dc591129f4728ef86f2c4f15b7fc95305c56394e7182cd34199372c6905f6b2c",
+  "study_publication_links.jsonl": "6881b2ba552285a6722696518907ad5b22b9f1f680459ab156d715e66b37e7c1",
+  "vector_dataset.jsonl": "de632ef91dc03ac1e2e3ca4133e5b6b9f72b8b9379d7b60f0edeb2aa97e4b5ac",
+  "vector_dataset_with_openalex.jsonl": "de632ef91dc03ac1e2e3ca4133e5b6b9f72b8b9379d7b60f0edeb2aa97e4b5ac",
+  "vector_dataset_without_openalex.jsonl": "de632ef91dc03ac1e2e3ca4133e5b6b9f72b8b9379d7b60f0edeb2aa97e4b5ac",
+  "visualizations/01_parse.svg": "57461a53eb52ffa7f361c2a2c1673d8226779371d31e78f9863994b4114a77dc",
+  "visualizations/02_included_only.svg": "a7fc6c8fc148e9836b28497c1773652cdc6b8510e974aa76c5b7f6e1d70e6aa4",
+  "visualizations/03_normalize_deduplicate.svg": "dddc2fab1c82db33c72b51177276f6030a28eb398123d30a592a862c575faa6a",
+  "visualizations/04_pdf_acquisition.svg": "478d7fee58451063434cc204ca960939d1887563f1cae5348af8d2469b98fc3c",
+  "visualizations/05_who_augmentation.svg": "face3696edc1ea5bada2414aa6b20568de64804ad2ceee9d168e881a64ce2fa4",
+  "visualizations/06_mesh_selection.svg": "943466df30d7496849c4e6a3a7a3c5db9027f31825bfeedb82b37bf0dd3f36d2",
+  "visualizations/07_final_datasets.svg": "f1a157235ce64226822d90417d2b23fa5948239ca4433e881c348f1aad6eeb02",
+  "visualizations/pipeline_overview.svg": "13dbda8f1ca835e53c60befc10804cdf6d963dd77287b7846259db3c8a58a1ac"
+}

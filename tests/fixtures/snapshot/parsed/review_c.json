@@ -1,0 +1,48 @@
+{
+  "review": {
+    "doi": "10.1002/review-c",
+    "source_html_file": "review_c.html",
+    "title": "Synthetic review C"
+  },
+  "studies": [
+    {
+      "canonical_key": "gamma 2018",
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "103",
+          "title": "Gamma report",
+          "year": 2018
+        }
+      ],
+      "short_name": "Gamma 2018",
+      "source_section": "included_studies"
+    },
+    {
+      "canonical_key": "epsilon 2019",
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "105",
+          "title": "Epsilon report",
+          "year": 2019
+        }
+      ],
+      "short_name": "Epsilon 2019",
+      "source_section": "included_studies"
+    },
+    {
+      "canonical_key": "delta 2027",
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "104",
+          "title": "Future report",
+          "year": 2027
+        }
+      ],
+      "short_name": "Delta 2027",
+      "source_section": "included_studies"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+[paths]
+input_html = ".cache/html"
+parsed_reviews_snapshot = ".cache/cochrane_study_json_data"
+work_dir = ".cache/reproducible_pipeline"
+snapshot_dir = ".cache/pipeline_snapshot"
+pubmed_abstracts = ".cache/pubmed_abstracts/abstracts_by_pmid.jsonl"
+pubmed_mesh_terms = ".cache/pubmed_mesh_terms/mesh_terms_by_pmid.jsonl"
+mesh_descriptors = ".cache/pubmed_mesh_terms/mesh_descriptors.jsonl"
+openalex_works = ".cache/openalex_oa_status/openalex_works_by_pmid.jsonl"
+verified_pdf_direct = ".cache/openalex_pdf_public_url_probe/pdf_file_mapping.jsonl"
+verified_pdf_high = ".cache/openalex_pdf_candidate_probe/pdf_file_mapping.jsonl"
+verified_pdf_medium = ".cache/openalex_pdf_candidate_probe_medium/pdf_file_mapping.jsonl"
+who_html_dir = ".cache/trial_registration_lookup/html"
+who_manifest = ".cache/trial_registration_lookup/html/manifest.jsonl"
+pdf_store_dir = "${COCHRANE_PDF_STORE_DIR}"
+legacy_dir = "legacy"
+
+[pipeline]
+jaccard_threshold = 0.5
+include_high_confidence_pdf_recovery = true
+require_complete_snapshot = true
+
+[selection]
+max_publication_year = 2026
+
+[[selection.categories]]
+id = "mental_disorders_f03"
+name = "Mental disorders (F03)"
+tree_prefixes = ["F03"]
+
+[[selection.categories]]
+id = "cancer"
+name = "Cancer / neoplasms"
+tree_prefixes = ["C04"]
+
+[[selection.categories]]
+id = "cardiovascular_diseases"
+name = "Cardiovascular diseases"
+tree_prefixes = ["C14"]
+
+[[selection.categories]]
+id = "infections"
+name = "Infections"
+tree_prefixes = ["C01"]
+
+[network]
+requests_per_second = 4.0
+per_host_requests_per_second = 2.0
+workers = 8
+retries = 2
+timeout_seconds = 60.0
+
+[pdf_download]
+store_id = "cochrane-thesis-public-pdfs-v1"
+require_external_volume = true
+public_urls_only = true
+min_pdf_size_kb = 1
+max_pdf_size_mb = 250
+estimated_pdf_size_mb = 4.2
+reserve_free_space_gb = 20
+workers = 8
+requests_per_second = 6.0
+per_host_requests_per_second = 1.5
+retries = 2
+timeout_seconds = 60.0
+html_redirect_limit = 3

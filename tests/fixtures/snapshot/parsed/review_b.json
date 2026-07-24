@@ -1,0 +1,42 @@
+{
+  "review": {
+    "doi": "10.1002/review-b",
+    "source_html_file": "review_b.html",
+    "title": "Synthetic review B"
+  },
+  "studies": [
+    {
+      "canonical_key": "alpha 2010",
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "100",
+          "title": "Alpha primary report",
+          "year": 2010
+        },
+        {
+          "pmid": "101",
+          "title": "Alpha follow-up report",
+          "year": 2012
+        }
+      ],
+      "short_name": "Alpha 2010",
+      "source_section": "included_studies",
+      "trial_registration_id": "NCT00000001"
+    },
+    {
+      "canonical_key": "beta 2015",
+      "included_in_review": true,
+      "isrctn": "ISRCTN 12345678",
+      "publications": [
+        {
+          "pmid": "102",
+          "title": "Beta report",
+          "year": 2015
+        }
+      ],
+      "short_name": "Beta 2015",
+      "source_section": "included_studies"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "review": {
+    "doi": "10.1002/review-a",
+    "source_html_file": "review_a.html",
+    "title": "Synthetic review A"
+  },
+  "studies": [
+    {
+      "canonical_key": "alpha 2010",
+      "characteristics": {
+        "notes_raw": "ClinicalTrials.gov registration NCT 00000001"
+      },
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "00100",
+          "title": "Alpha primary report",
+          "year": 2010
+        },
+        {
+          "authors": ["Able A", "Baker B"],
+          "journal": "Example Journal",
+          "pmid": "100",
+          "title": "Alpha primary report",
+          "year": 2010
+        },
+        {
+          "pmid": "101",
+          "title": "Alpha follow-up report",
+          "year": 2012
+        }
+      ],
+      "relationship_type": "published data only",
+      "short_name": "Alpha 2010",
+      "source_section": "included_studies",
+      "trial_registration_id": "NCT 00000001"
+    },
+    {
+      "canonical_key": "alpha extension",
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "100",
+          "title": "Alpha primary report",
+          "year": 2010
+        }
+      ],
+      "relationship_type": "published data only",
+      "short_name": "Alpha extension",
+      "source_section": "included_studies",
+      "trial_registration_id": "NCT00000001"
+    },
+    {
+      "canonical_key": "excluded example",
+      "included_in_review": false,
+      "publications": [
+        {
+          "pmid": "999",
+          "title": "Excluded report",
+          "year": 2001
+        }
+      ],
+      "short_name": "Excluded example",
+      "source_section": "excluded_studies"
+    },
+    {
+      "canonical_key": "unpublished example",
+      "characteristics": {
+        "notes_raw": "Trial registration was reported but the identifier is illegible"
+      },
+      "included_in_review": true,
+      "publications": [
+        {
+          "pmid": "not-a-pmid",
+          "title": "Unindexed report"
+        }
+      ],
+      "short_name": "Unpublished example",
+      "source_section": "included_studies"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"bytes_read":8192,"pmid":"100","probe_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","successful_url":"https://example.org/100.pdf","verified_by":"pdf_signature"}
+{"bytes_read":8192,"pmid":"102","probe_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","successful_url":"https://example.org/102.pdf","verified_by":"pdf_signature"}
+{"bytes_read":8192,"pmid":"103","probe_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","successful_url":"https://example.org/103.pdf","verified_by":"pdf_signature"}
+{"bytes_read":8192,"pmid":"104","probe_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","successful_url":"https://example.org/104.pdf","verified_by":"pdf_signature"}
