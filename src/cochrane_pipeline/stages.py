@@ -344,6 +344,28 @@ def _publication_quality(row: dict[str, Any]) -> tuple[int, str]:
     return score, canonical_json(row)
 
 
+def _one_to_one_publication_links(
+    links: Iterable[tuple[str, str]],
+) -> tuple[set[tuple[str, str]], set[str]]:
+    link_pairs = set(links)
+    studies_by_publication: dict[str, set[str]] = defaultdict(set)
+    for study_id, publication_id in link_pairs:
+        studies_by_publication[publication_id].add(study_id)
+    ambiguous_publication_ids = {
+        publication_id
+        for publication_id, study_ids in studies_by_publication.items()
+        if len(study_ids) > 1
+    }
+    return (
+        {
+            (study_id, publication_id)
+            for study_id, publication_id in link_pairs
+            if publication_id not in ambiguous_publication_ids
+        },
+        ambiguous_publication_ids,
+    )
+
+
 def normalized_stage(context: StageContext) -> StageResult:
     config = context.config
     input_dir = stage_dir(config, "02-included") / "reviews"
@@ -504,18 +526,58 @@ def normalized_stage(context: StageContext) -> StageResult:
         for entity_id in sorted(entities)
         for publication_id in sorted(entity_publications[entity_id])
     ]
+    if config.require_one_to_one_publication_links:
+        cluster_links, ambiguous_publication_ids = _one_to_one_publication_links(
+            cluster_links
+        )
+    else:
+        ambiguous_publication_ids = set()
+    retained_publication_ids = {
+        publication_id for _, publication_id in cluster_links
+    }
+    cluster_rows = [
+        {
+            **row,
+            "publication_ids": sorted(
+                publication_id
+                for publication_id in row["publication_ids"]
+                if publication_id in retained_publication_ids
+            ),
+            "publication_count": sum(
+                publication_id in retained_publication_ids
+                for publication_id in row["publication_ids"]
+            ),
+        }
+        for row in cluster_rows
+        if any(
+            publication_id in retained_publication_ids
+            for publication_id in row["publication_ids"]
+        )
+    ]
     cluster_link_rows = [
         {"study_id": study_id, "publication_id": publication_id}
         for study_id, publication_id in sorted(cluster_links)
     ]
-    link_summary = summarize_study_publications(cluster_links, study_ids=dedup.clusters)
+    retained_study_ids = {str(row["study_id"]) for row in cluster_rows}
+    link_summary = summarize_study_publications(
+        cluster_links, study_ids=retained_study_ids
+    )
     summary = {
         "included_study_entities_seen": included_studies_seen,
         "source_publication_records_seen": source_publications_seen,
         "source_publication_records_with_valid_pmid": valid_pmid_occurrences,
         "study_entities_without_valid_pmid": studies_without_pmids,
         "study_entity_count": len(entities),
-        "unique_pmid_publication_count": len(publications),
+        "deduplicated_pmid_publication_count_before_one_to_one_filter": len(
+            publications
+        ),
+        "unique_pmid_publication_count": len(retained_publication_ids),
+        "publications_excluded_for_multiple_study_links": len(
+            ambiguous_publication_ids
+        ),
+        "one_to_one_publication_link_filter_applied": (
+            config.require_one_to_one_publication_links
+        ),
         "duplicate_pmid_occurrence_count": valid_pmid_occurrences - len(publications),
         "duplicate_study_entity_publication_links_removed": (
             valid_pmid_occurrences - len(entity_link_rows)
@@ -527,9 +589,16 @@ def normalized_stage(context: StageContext) -> StageResult:
         "trial_registration_id_evidence_count": len(registration_evidence),
         "trial_registration_trace_hint_count": len(trace_hints),
         **dedup.diagnostics,
+        "study_cluster_count": len(cluster_rows),
         **link_summary,
     }
-    write_jsonl(publication_path, (publications[key] for key in sorted(publications)))
+    write_jsonl(
+        publication_path,
+        (
+            publications[key]
+            for key in sorted(retained_publication_ids)
+        ),
+    )
     write_jsonl(entity_path, (entities[key] for key in sorted(entities)))
     write_jsonl(entity_link_path, entity_link_rows)
     write_jsonl(cluster_path, sorted(cluster_rows, key=lambda row: row["study_id"]))
@@ -1517,10 +1586,27 @@ def select_stage(context: StageContext) -> StageResult:
         str(row["publication_id"]): row for row in publications
     }
     vector_ids = set(publication_by_id)
+    studies_by_publication: dict[str, set[str]] = defaultdict(set)
+    for row in links:
+        studies_by_publication[str(row["publication_id"])].add(str(row["study_id"]))
+    multi_study_publication_ids = {
+        publication_id
+        for publication_id, study_ids in studies_by_publication.items()
+        if len(study_ids) > 1
+    }
+    if (
+        config.require_one_to_one_publication_links
+        and multi_study_publication_ids
+    ):
+        raise ValueError(
+            "Stage 06 received publications linked to multiple studies; "
+            "the Stage 03/05 one-to-one invariant was not enforced"
+        )
+    evaluation_publication_ids = vector_ids
     selected_trigger_ids = {
         str(row["publication_id"])
         for row in publications
-        if str(row["publication_id"]) in vector_ids
+        if str(row["publication_id"]) in evaluation_publication_ids
         and row.get("publication_type") == "pubmed_article"
         and row.get("category_ids")
         and _valid_year(row.get("year"), config.max_publication_year)
@@ -1534,6 +1620,7 @@ def select_stage(context: StageContext) -> StageResult:
         str(row["publication_id"])
         for row in links
         if str(row["study_id"]) in selected_trigger_study_ids
+        and str(row["publication_id"]) in evaluation_publication_ids
     }
     trigger_categories_by_study: dict[str, set[str]] = defaultdict(set)
     for row in links:
@@ -1582,15 +1669,20 @@ def select_stage(context: StageContext) -> StageResult:
             ),
             "major_topic_required": False,
             "study_assignment": (
-                "a matching PubMed publication selects its study; all vector "
-                "publications linked to that study, including WHO publications, "
-                "are retained"
+                "a matching PubMed publication selects its study; all linked "
+                "full-corpus publications, including WHO publications, are retained"
             ),
             "embedding_eligibility": (
                 "non-empty normalized publication title or abstract; PDF availability "
                 "is not an eligibility criterion"
             ),
             "categories_are_multi_label": True,
+            "require_one_to_one_publication_links": (
+                config.require_one_to_one_publication_links
+            ),
+            "publications_excluded_for_multiple_study_links": (
+                0
+            ),
             "maximum_publication_year": config.max_publication_year,
             "categories": [
                 {
@@ -2654,6 +2746,15 @@ def _finalize_who_vector_scope(
         final_id = final_dedup.entity_to_cluster.get(entity_id)
         if final_id is not None:
             final_link_pairs.add((final_id, str(row["publication_id"])))
+    if config.require_one_to_one_publication_links:
+        final_link_pairs, ambiguous_final_publication_ids = (
+            _one_to_one_publication_links(final_link_pairs)
+        )
+    else:
+        ambiguous_final_publication_ids = set()
+    retained_final_publication_ids = {
+        publication_id for _, publication_id in final_link_pairs
+    }
     link_rows = [
         {
             "study_id": study_id,
@@ -2665,7 +2766,11 @@ def _finalize_who_vector_scope(
 
     who_publications = list(read_jsonl(output_dir / "who_publications.jsonl"))
     publication_rows = sorted(
-        [*pubmed_publications, *who_publications],
+        [
+            row
+            for row in [*pubmed_publications, *who_publications]
+            if str(row["publication_id"]) in retained_final_publication_ids
+        ],
         key=lambda row: str(row["publication_id"]),
     )
     publication_by_id = {
@@ -2678,6 +2783,8 @@ def _finalize_who_vector_scope(
     cluster_rows = []
     for final_id, member_ids in sorted(final_dedup.clusters.items()):
         publication_ids = sorted(links_by_study.get(final_id, set()))
+        if not publication_ids:
+            continue
         category_ids = sorted(
             {
                 str(category_id)
@@ -2715,10 +2822,15 @@ def _finalize_who_vector_scope(
     accepted_edge_path = output_dir / "accepted_final_study_dedup_edges.jsonl"
     same_review_path = output_dir / "same_review_final_dedup_audit.jsonl"
     transitive_path = output_dir / "blocked_transitive_final_dedup_audit.jsonl"
+    retained_entity_ids = {
+        str(entity_id)
+        for row in cluster_rows
+        for entity_id in row.get("study_entity_ids") or []
+    }
     write_jsonl(
         entity_path,
         sorted(
-            (entity_by_id[entity_id] for entity_id in vector_entity_ids),
+            (entity_by_id[entity_id] for entity_id in retained_entity_ids),
             key=lambda row: str(row["study_entity_id"]),
         ),
     )
@@ -2741,7 +2853,7 @@ def _finalize_who_vector_scope(
         final_link_pairs,
         study_ids=(str(row["study_id"]) for row in cluster_rows),
     )
-    after_summary["study_entity_count"] = len(vector_entity_ids)
+    after_summary["study_entity_count"] = len(retained_entity_ids)
     after_summary["publication_type_counts"] = dict(
         sorted(Counter(row["publication_type"] for row in publication_rows).items())
     )
@@ -2758,6 +2870,14 @@ def _finalize_who_vector_scope(
         {
             "vector_scope_before_who": before_summary,
             "vector_scope_after_who": after_summary,
+            "one_to_one_publication_link_filter": {
+                "applied": config.require_one_to_one_publication_links,
+                "stage": "after WHO study deduplication and publication linking",
+                "publications_excluded": len(ambiguous_final_publication_ids),
+                "remaining_publications_linked_to_multiple_studies": (
+                    after_summary["publications_linked_to_multiple_studies"]
+                ),
+            },
             "study_deduplication": final_dedup.diagnostics,
             "study_reduction_from_verified_registration_ids": (
                 before_summary["study_count"] - after_summary["study_count"]
@@ -2867,9 +2987,6 @@ def export_stage(context: StageContext) -> StageResult:
         for row in vector_base_studies
         for entity_id in row.get("study_entity_ids") or []
     }
-    who_entity_links = list(
-        read_jsonl(who_dir / "study_entity_publication_links.jsonl")
-    )
     who_summary = read_json(who_dir / "summary.json")
     final_clusters = {
         str(row["study_id"]): [
@@ -2907,26 +3024,15 @@ def export_stage(context: StageContext) -> StageResult:
     selected_base_links = _scope_link_map(
         selected_dir / "selected_study_publication_links.jsonl"
     )
-    selected_base_study_ids = {study_id for study_id, _ in selected_base_links}
-    selected_final_study_ids = {
-        base_to_final[study_id] for study_id in selected_base_study_ids
-    }
+    selected_base_studies = list(
+        read_jsonl(selected_dir / "selected_studies.jsonl")
+    )
 
     scopes_by_link: dict[tuple[str, str], set[str]] = defaultdict(set)
     for base_id, publication_id in vector_base_links:
         scopes_by_link[(base_to_final[base_id], publication_id)].add("vector")
     for base_id, publication_id in selected_base_links:
         scopes_by_link[(base_to_final[base_id], publication_id)].add("selected_evaluation")
-    for row in who_entity_links:
-        entity_id = str(row["study_entity_id"])
-        if entity_id not in final_dedup.entity_to_cluster:
-            continue
-        final_id = final_dedup.entity_to_cluster[entity_id]
-        key = (final_id, str(row["publication_id"]))
-        scopes_by_link[key].add("vector")
-        if final_id in selected_final_study_ids:
-            scopes_by_link[key].add("selected_evaluation")
-
     link_rows = [
         {
             "study_id": study_id,
@@ -2939,20 +3045,55 @@ def export_stage(context: StageContext) -> StageResult:
         read_jsonl(selected_dir / "vector_publications.jsonl")
     )
     publication_rows.sort(key=lambda row: str(row["publication_id"]))
-    publication_by_id = {
-        str(row["publication_id"]): row for row in publication_rows
-    }
     publication_file_rows = list(
         read_jsonl(downloaded_dir / "publication_files.jsonl")
     )
+    publication_files_by_id = {
+        str(row["publication_id"]): row for row in publication_file_rows
+    }
+    enriched_publication_rows: list[dict[str, Any]] = []
+    for publication in publication_rows:
+        publication_id = str(publication["publication_id"])
+        file_row = publication_files_by_id.get(publication_id)
+        if file_row is None:
+            enriched_publication_rows.append(publication)
+            continue
+        pdf = dict(publication.get("pdf") or {})
+        pdf["local_file"] = {
+            key: file_row.get(key)
+            for key in (
+                "store_id",
+                "relative_path",
+                "sha256",
+                "size_bytes",
+                "page_count",
+                "media_type",
+                "source_type",
+                "source_host",
+                "transport_type",
+                "verification_status",
+            )
+        }
+        enriched_publication_rows.append({**publication, "pdf": pdf})
+    publication_rows = enriched_publication_rows
+    publication_by_id = {
+        str(row["publication_id"]): row for row in publication_rows
+    }
 
     categories_by_base = {
         str(row["study_id"]): set(row.get("category_ids") or [])
         for row in vector_base_studies
     }
+    selected_categories_by_base = {
+        str(row["study_id"]): set(row.get("category_ids") or [])
+        for row in selected_base_studies
+    }
     category_ids_by_final: dict[str, set[str]] = defaultdict(set)
     for base_id, category_ids in categories_by_base.items():
         category_ids_by_final[base_to_final[base_id]].update(category_ids)
+    selected_category_ids_by_final: dict[str, set[str]] = defaultdict(set)
+    for base_id, category_ids in selected_categories_by_base.items():
+        selected_category_ids_by_final[base_to_final[base_id]].update(category_ids)
 
     links_by_study: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for link in link_rows:
@@ -3048,7 +3189,12 @@ def export_stage(context: StageContext) -> StageResult:
         row for row in cluster_rows if row["vector_store_publication_ids"]
     ]
     selected_studies = [
-        row
+        {
+            **row,
+            "category_ids": sorted(
+                selected_category_ids_by_final.get(str(row["study_id"]), set())
+            ),
+        }
         for row in cluster_rows
         if row["selected_evaluation_usable_publication_count"] > 0
     ]
@@ -3088,7 +3234,7 @@ def export_stage(context: StageContext) -> StageResult:
             **row,
             "scope": "selected_evaluation",
             "access_policy": (
-                "selected_mesh_study_with_nonempty_normalized_title_or_abstract"
+                "selected_mesh_study_with_one_to_one_publication_links"
             ),
             "publication_ids": row["selected_evaluation_usable_publication_ids"],
             "publication_count": row[
@@ -3632,12 +3778,12 @@ def export_stage(context: StageContext) -> StageResult:
             ),
             "vector_store_inclusion_policy": (
                 "publication has a non-empty normalized title or abstract and is "
-                "linked to an included, deduplicated Cochrane study"
+                "linked to exactly one included, deduplicated Cochrane study"
             ),
             "selected_evaluation_publication_policy": (
                 "at least one embeddable PubMed publication selects the study by "
-                "configured MeSH category and year; all embeddable publications "
-                "linked to that study are retained"
+                "configured MeSH category and year; all linked full-corpus "
+                "publications are retained"
             ),
             "evaluation_eligible": (
                 "selected MeSH study with at least one embeddable publication; "
@@ -3666,9 +3812,13 @@ def export_stage(context: StageContext) -> StageResult:
                 ),
                 "major_topic_required": False,
                 "study_assignment": (
-                    "a matching publication selects its study; all embeddable linked "
-                    "publications are retained and categories are multi-label"
+                    "a matching publication selects its study; all full-corpus "
+                    "publications already satisfy the upstream one-to-one rule and "
+                    "categories are multi-label"
                 ),
+                    "require_one_to_one_publication_links": (
+                        config.require_one_to_one_publication_links
+                    ),
             },
             "categories_are_multi_label": True,
             "maximum_publication_year": config.max_publication_year,
@@ -3878,12 +4028,12 @@ def export_stage(context: StageContext) -> StageResult:
         "",
         "## Deliverable datasets",
         "",
-        "| Scope | Entities | Studies | Downloaded PDFs | Additional OpenAlex API-key routes | WHO | Publications | Links | One publication | More than one |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-        f"| Vector store | {vector_summary['study_entity_count']} | {vector_summary['study_count']} | {vector_summary['downloaded_pdf_publication_count']} | {vector_summary['additional_openalex_api_key_publication_count']} | {vector_summary['publication_type_counts'].get('who_trial_registration', 0)} | {vector_summary['unique_publication_count']} | {vector_summary['study_publication_link_count']} | {vector_summary['studies_with_one_publication']} | {vector_summary['studies_with_more_than_one_publication']} |",
-        f"| Selected evaluation | {selected_summary['study_entity_count']} | {selected_summary['study_count']} | {selected_summary['downloaded_pdf_publication_count']} | {selected_summary['additional_openalex_api_key_publication_count']} | {selected_summary['publication_type_counts'].get('who_trial_registration', 0)} | {selected_summary['unique_publication_count']} | {selected_summary['study_publication_link_count']} | {selected_summary['studies_with_one_publication']} | {selected_summary['studies_with_more_than_one_publication']} |",
+        "| Corpus | Entities | Studies | Downloaded PDFs | Additional OpenAlex API-key routes | WHO | Publications | Study-publication links | Publications linked to >1 study | One publication | More than one |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        f"| Full retrieval corpus | {vector_summary['study_entity_count']} | {vector_summary['study_count']} | {vector_summary['downloaded_pdf_publication_count']} | {vector_summary['additional_openalex_api_key_publication_count']} | {vector_summary['publication_type_counts'].get('who_trial_registration', 0)} | {vector_summary['unique_publication_count']} | {vector_summary['study_publication_link_count']} | {vector_summary['publications_linked_to_multiple_studies']} | {vector_summary['studies_with_one_publication']} | {vector_summary['studies_with_more_than_one_publication']} |",
+        f"| MeSH evaluation corpus | {selected_summary['study_entity_count']} | {selected_summary['study_count']} | {selected_summary['downloaded_pdf_publication_count']} | {selected_summary['additional_openalex_api_key_publication_count']} | {selected_summary['publication_type_counts'].get('who_trial_registration', 0)} | {selected_summary['unique_publication_count']} | {selected_summary['study_publication_link_count']} | {selected_summary['publications_linked_to_multiple_studies']} | {selected_summary['studies_with_one_publication']} | {selected_summary['studies_with_more_than_one_publication']} |",
         "",
-        "PDF counts are coverage annotations only. They do not determine vector or selected-evaluation membership.",
+        "PDF counts are coverage annotations only. They do not determine retrieval-corpus or MeSH-evaluation-corpus membership.",
         "",
         "## Pipeline funnel",
         "",
@@ -3899,12 +4049,12 @@ def export_stage(context: StageContext) -> StageResult:
         "",
         "## Selected categories",
         "",
-            "| Category | Entities | Studies | Downloaded PDFs | WHO | Publications | Additional OpenAlex API-key routes | Links | One publication | More than one |",
-            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+            "| Category | Entities | Studies | Downloaded PDFs | WHO | Publications | Additional OpenAlex API-key routes | Study-publication links | Publications linked to >1 study | One publication | More than one |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
         ]
     )
     report_lines.extend(
-        f"| {row['category_name']} | {row['study_entity_count']} | {row['study_count']} | {row['downloaded_pdf_publication_count']} | {row['who_trialsearch_publication_count']} | {row['unique_publication_count']} | {row['additional_openalex_api_key_publication_count']} | {row['study_publication_link_count']} | {row['studies_with_one_publication']} | {row['studies_with_more_than_one_publication']} |"
+        f"| {row['category_name']} | {row['study_entity_count']} | {row['study_count']} | {row['downloaded_pdf_publication_count']} | {row['who_trialsearch_publication_count']} | {row['unique_publication_count']} | {row['additional_openalex_api_key_publication_count']} | {row['study_publication_link_count']} | {row['publications_linked_to_multiple_studies']} | {row['studies_with_one_publication']} | {row['studies_with_more_than_one_publication']} |"
         for row in category_rows
     )
     report_lines.extend(
@@ -3918,7 +4068,7 @@ def export_stage(context: StageContext) -> StageResult:
             "",
             "A publication is embeddable when its normalized title or abstract is non-empty. PDF availability, downloaded files, and OpenAlex API-key routes are retained as independent coverage annotations and never determine dataset membership. Validated WHO TrialSearch publications augment embeddable studies.",
             "",
-            f"The selected evaluation is multi-label and uses MeSH prefixes {', '.join(prefix for category in config.categories for prefix in category.tree_prefixes)} with trigger publications no later than {config.max_publication_year}. PubMed MeSH descriptor UIs are resolved to descriptor tree numbers; exact prefix matches and descendants are accepted. A matching publication selects its study, after which all embeddable linked publications are retained. One-publication and multi-publication counts are reported separately.",
+            f"The MeSH evaluation corpus is multi-label and uses MeSH prefixes {', '.join(prefix for category in config.categories for prefix in category.tree_prefixes)} with trigger publications no later than {config.max_publication_year}. PubMed MeSH descriptor UIs are resolved to descriptor tree numbers; exact prefix matches and descendants are accepted. A matching publication selects its study, after which all linked full-corpus publications are retained. The one-to-one relationship rule has already been enforced in Stages 03 and 05. One-publication and multi-publication counts are reported separately.",
         ]
     )
     report_path = output_dir / "report.md"

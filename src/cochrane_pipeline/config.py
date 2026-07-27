@@ -68,6 +68,7 @@ class PipelineConfig:
     paths: Paths
     categories: tuple[Category, ...]
     max_publication_year: int
+    require_one_to_one_publication_links: bool
     jaccard_threshold: float
     include_high_confidence_pdf_recovery: bool
     require_complete_snapshot: bool
@@ -169,6 +170,12 @@ def load_config(path: str | Path) -> PipelineConfig:
         paths=paths,
         categories=categories,
         max_publication_year=int(selection.get("max_publication_year", 2026)),
+        require_one_to_one_publication_links=bool(
+            behavior.get(
+                "require_one_to_one_publication_links",
+                selection.get("require_one_to_one_publication_links", True),
+            )
+        ),
         jaccard_threshold=float(behavior.get("jaccard_threshold", 0.5)),
         include_high_confidence_pdf_recovery=bool(
             behavior.get("include_high_confidence_pdf_recovery", True)

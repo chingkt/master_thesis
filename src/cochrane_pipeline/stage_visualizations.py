@@ -249,7 +249,7 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
     svg = _svg_start(
         "Stage 03",
         "Normalize PMIDs and Deduplicate",
-        "Publication occurrences deduplicate by PMID; duplicate source study entities merge across reviews",
+        "Publications deduplicate by PMID, study entities merge across reviews, and ambiguous publication links are removed",
     )
     _kpis(
         svg,
@@ -268,10 +268,10 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
         ("Unique PMID publications", _int(normalized, "unique_pmid_publication_count")),
     ]
     for index, (label, value) in enumerate(publication_nodes):
-        x = 50 + index * 365
-        _flow_node(svg, x=x, y=345, width=310, title=label, value=_fmt(value))
+        x = 50 + index * 520
+        _flow_node(svg, x=x, y=345, width=450, title=label, value=_fmt(value))
         if index < len(publication_nodes) - 1:
-            _arrow(svg, x + 310, 391, x + 365, 391)
+            _arrow(svg, x + 450, 391, x + 520, 391)
     svg.append('<text class="section" x="50" y="490">Cross-Review Study Deduplication</text>')
     study_nodes = [
         ("Included source study entities", _int(normalized, "included_study_entities_seen")),
@@ -279,28 +279,18 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
         ("Deduplicated studies", _int(normalized, "study_cluster_count")),
     ]
     for index, (label, value) in enumerate(study_nodes):
-        x = 50 + index * 365
-        _flow_node(svg, x=x, y=520, width=310, title=label, value=_fmt(value), fill=LIGHT_GREEN if index == 2 else LIGHT_BLUE)
+        x = 50 + index * 520
+        _flow_node(
+            svg,
+            x=x,
+            y=520,
+            width=450,
+            title=label,
+            value=_fmt(value),
+            fill=LIGHT_GREEN if index == 2 else LIGHT_BLUE,
+        )
         if index < len(study_nodes) - 1:
-            _arrow(svg, x + 310, 566, x + 365, 566)
-    svg.append('<text class="section" x="1160" y="315">Study Deduplication Audit</text>')
-    audit_items = [
-        ("Duplicate PMID occurrences", _int(normalized, "duplicate_pmid_occurrence_count")),
-        ("Source study entities merged", _int(normalized, "duplicate_study_entities_removed")),
-        ("Accepted duplicate-entity pairs", _int(normalized, "accepted_edge_count")),
-        ("Same-review candidate pairs not merged", _int(normalized, "skipped_same_review_pair_count")),
-        ("Group joins blocked: incomplete evidence", _int(normalized, "blocked_transitive_component_merge_count")),
-        ("Studies represented by >1 source entity", _int(normalized, "multi_entity_cluster_count")),
-    ]
-    for index, (label, value) in enumerate(audit_items):
-        y = 350 + index * 48
-        svg.append(f'<text class="small" x="1160" y="{y}">{escape(label)}</text>')
-        svg.append(f'<text class="value" x="1515" y="{y}" text-anchor="end">{_fmt(value)}</text>')
-    svg.append('<text class="section" x="50" y="680">Trial Registration Extraction</text>')
-    svg.append(f'<text class="value" x="50" y="725">{_fmt(_int(normalized, "trial_registration_id_evidence_count"))}</text>')
-    svg.append('<text class="small" x="50" y="750">accepted study-registration ID associations</text>')
-    svg.append(f'<text class="value" x="500" y="725">{_fmt(_int(normalized, "trial_registration_trace_hint_count"))}</text>')
-    svg.append('<text class="small" x="500" y="750">registration-related text traces without an accepted ID</text>')
+            _arrow(svg, x + 450, 566, x + 520, 566)
     return _finish(svg, output_path)
 
 
@@ -362,29 +352,26 @@ def _stage_04(summary: dict[str, Any], output_path: Path) -> Path:
     svg.append('<text class="section" x="50" y="500">Successful Retrieval Routes</text>')
     transports = downloaded.get("downloaded_by_transport_type") or {}
     sources = downloaded.get("downloaded_by_source_type") or {}
+    standard_http_count = int(transports.get("standard", 0)) + int(
+        transports.get("recovered_existing", 0)
+    )
     route_rows = [
-        ("Standard HTTP", int(transports.get("standard", 0)), BLUE),
+        ("Standard HTTP", standard_http_count, BLUE),
         ("Open-ended range", int(transports.get("open_ended_range", 0)), GREEN),
-        ("Recovered local PDFs", int(transports.get("recovered_existing", 0)), MID_BLUE),
         ("Browser recovery", int(sources.get("browser_recovered_public_url", 0)), GRAY),
     ]
     maximum_route = max(value for _, value, _ in route_rows)
     for index, (label, value, color) in enumerate(route_rows):
-        _bar(svg, label=label, value=value, maximum=maximum_route, x=50, y=535 + index * 48, width=650, color=color)
-    svg.append('<text class="section" x="1040" y="500">Stored Corpus</text>')
-    size = downloaded.get("file_size_bytes") or {}
-    stored_gib = _int(downloaded, "total_stored_bytes") / (1024**3)
-    corpus_items = [
-        ("Stored size", f"{stored_gib:.2f} GiB"),
-        ("Median PDF", f"{int(size.get('median', 0)) / 1024:.0f} KiB"),
-        ("95th percentile", f"{int(size.get('p95', 0)) / 1024 / 1024:.2f} MiB"),
-        ("Duplicate PDF hash groups", _fmt(_int(downloaded, "duplicate_sha256_count"))),
-        ("Unavailable targets", _fmt(failed_count)),
-    ]
-    for index, (label, value) in enumerate(corpus_items):
-        y = 540 + index * 52
-        svg.append(f'<text class="small" x="1040" y="{y}">{escape(label)}</text>')
-        svg.append(f'<text class="value" x="1500" y="{y}" text-anchor="end">{escape(value)}</text>')
+        _bar(
+            svg,
+            label=label,
+            value=value,
+            maximum=maximum_route,
+            x=50,
+            y=535 + index * 58,
+            width=1200,
+            color=color,
+        )
     return _finish(svg, output_path)
 
 
@@ -396,21 +383,23 @@ def _stage_06_mesh(summary: dict[str, Any], output_path: Path) -> Path:
     svg = _svg_start(
         "Stage 06",
         "Select MeSH Categories",
-        "Select a multi-label evaluation scope from WHO-finalized study clusters",
+        "Create a multi-label evaluation corpus using one-to-one study-publication relationships",
     )
     _kpis(
         svg,
         [
-            ("Vector studies", _fmt(_int(vector, "study_count"))),
-            ("Vector publications", _fmt(_int(vector, "unique_publication_count"))),
-            ("Selected studies", _fmt(_int(selected, "study_count"))),
-            ("Selected publications", _fmt(_int(selected, "unique_publication_count"))),
-            ("Selected study retention", _pct(_int(selected, "study_count"), _int(vector, "study_count"))),
+            ("Full-corpus studies", _fmt(_int(vector, "study_count"))),
+            (
+                "Full-corpus publications",
+                _fmt(_int(vector, "unique_publication_count")),
+            ),
+            ("Evaluation studies", _fmt(_int(selected, "study_count"))),
+            ("Evaluation publications", _fmt(_int(selected, "unique_publication_count"))),
         ],
     )
     svg.append(
         '<text class="section" x="50" y="315">'
-        "Selected Studies by Category</text>"
+        "Evaluation Studies by Category</text>"
     )
     category_labels = {
         str(row["category_id"]): str(row["name"])
@@ -426,7 +415,7 @@ def _stage_06_mesh(summary: dict[str, Any], output_path: Path) -> Path:
         _bar(svg, label=label, value=value, maximum=maximum_category, x=50, y=350 + index * 56, width=600, color=BLUE)
     svg.append(
         '<text class="section" x="1050" y="315">'
-        "Selected PubMed Publication Years</text>"
+        "Evaluation PubMed Publication Years</text>"
     )
     strata = selected.get("publication_year_strata") or {}
     strata_rows = [
@@ -453,17 +442,7 @@ def _stage_06_mesh(summary: dict[str, Any], output_path: Path) -> Path:
 def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
     who = summary["stages"]["who"]
     in_progress = who.get("collection_status") == "in_progress"
-    candidate_ids = _int(who, "candidate_trial_registration_id_count")
     accepted = _int(who, "who_publication_count")
-    locally_available = int(
-        who.get("locally_available_html_count", accepted)
-    )
-    rejected = int(who.get("rejected_html_page_count", 0))
-    remaining = (
-        _int(who, "remaining_candidate_count")
-        if in_progress
-        else candidate_ids - accepted
-    )
     svg = _svg_start(
         "Stage 05",
         (
@@ -477,72 +456,24 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
             else "Reuse cached HTML and retain only structurally populated TrialSearch records as publications"
         ),
     )
-    _kpis(
-        svg,
-        [
-            (
-                "Vector studies before WHO",
-                _fmt(_int(who.get("vector_scope_before_who") or {}, "study_count")),
-            ),
-            ("Unique registration IDs", _fmt(candidate_ids)),
-            ("Useful WHO publications", _fmt(accepted)),
-            (
-                "Final vector studies",
-                _fmt(_int(who.get("vector_scope_after_who") or {}, "study_count")),
-            ),
-            (
-                "Remaining candidate IDs"
-                if in_progress
-                else "Merged duplicate studies",
-                _fmt(
-                    remaining
-                    if in_progress
-                    else _int(who, "study_reduction_from_verified_registration_ids")
-                ),
-            ),
-        ],
-    )
-    svg.append('<text class="section" x="50" y="315">Local HTML Content Filtering</text>')
-    lookup_nodes = [
-        ("Candidate IDs", candidate_ids),
-        ("Locally available HTML", locally_available),
-        ("Useful trial records", accepted),
-        ("Rejected empty/invalid", rejected),
-    ]
-    for index, (label, value) in enumerate(lookup_nodes):
-        x = 50 + index * 370
-        fill = (
-            LIGHT_GREEN
-            if index == 2
-            else LIGHT_GRAY
-            if index == 3
-            else LIGHT_BLUE
-        )
-        _flow_node(
-            svg,
-            x=x,
-            y=345,
-            width=315,
-            title=label,
-            value=_fmt(value),
-            fill=fill,
-        )
-        if index < 2:
-            _arrow(svg, x + 315, 391, x + 370, 391)
     svg.append(
-        '<text class="section" x="50" y="500">'
-        "Accepted WHO Publications by Registry</text>"
+        f'<text class="section" x="50" y="175">'
+        f"Useful WHO Publications by Source Registry ({_fmt(accepted)} total)</text>"
     )
     registry_display_names = {
         "Clinical Trials Registry India": "CTRI",
     }
-    registry_rows = sorted(
+    all_registry_rows = sorted(
         (
             (registry_display_names.get(str(name), str(name)), int(value))
             for name, value in (who.get("registry_counts") or {}).items()
         ),
         key=lambda row: (-row[1], row[0]),
-    )[:7]
+    )
+    registry_rows = all_registry_rows[:7]
+    other_count = accepted - sum(value for _, value in registry_rows)
+    if other_count > 0:
+        registry_rows.append(("Other registries", other_count))
     registry_maximum = max([value for _, value in registry_rows] + [1])
     for index, (label, value) in enumerate(registry_rows):
         _bar(
@@ -551,7 +482,7 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
             value=value,
             maximum=registry_maximum,
             x=50,
-            y=535 + index * 39,
+            y=220 + index * 68,
             width=1050,
             color=BLUE,
         )
@@ -563,26 +494,24 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
     selected = final["selected_evaluation"]
     categories = final.get("category_statistics") or []
     rows = [
-        ("Vector store", final["vector"], LIGHT_BLUE),
-        ("Selected evaluation", final["selected_evaluation"], "#F5F8FA"),
+        ("Full retrieval corpus", final["vector"], LIGHT_BLUE),
+        ("MeSH evaluation corpus", final["selected_evaluation"], "#F5F8FA"),
     ]
     svg = _svg_start(
         "Stage 07",
-        "Final Datasets and Selected Evaluation",
-        "Vector and selected datasets include WHO publications; downloaded PDFs are independent coverage",
+        "Final Publication Corpora",
+        "All retained publications link to exactly one study",
         height=1250,
     )
     headers = [
-        "Dataset",
+        "Corpus",
         "Studies",
         "Publications",
         "WHO",
-        "Links",
-        "Studies >1",
-        "Multi-publication rate",
-        "Downloaded PDFs",
+        "Study-pub. links",
+        "Studies >1 pub.",
     ]
-    widths = [260, 150, 170, 130, 170, 170, 180, 270]
+    widths = [360, 190, 230, 160, 280, 280]
     x0 = 50
     y0 = 145
     header_height = 68
@@ -604,8 +533,6 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
             _fmt(int(publication_types.get("who_trial_registration", 0))),
             _fmt(_int(row, "study_publication_link_count")),
             _fmt(multiple),
-            _pct(multiple, studies),
-            _fmt(_int(row, "downloaded_pdf_publication_count")),
         ]
         svg.append(f'<rect x="{x0}" y="{y}" width="1500" height="{row_height}" fill="{fill}"/>')
         x = x0
@@ -615,18 +542,16 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
             svg.append(f'<text class="value" x="{text_x:.1f}" y="{y + 43}" text-anchor="{anchor}">{escape(value)}</text>')
             x += width
 
-    svg.append('<text class="section" x="50" y="385">Selected Evaluation by MeSH Category</text>')
+    svg.append('<text class="section" x="50" y="385">MeSH Evaluation Corpus by Category</text>')
     category_headers = [
         "Category",
         "Studies",
-        "Studies >1",
-        "Rate",
+        "Studies >1 pub.",
         "Publications",
         "WHO",
-        "Links",
-        "Downloaded PDFs",
+        "Study-pub. links",
     ]
-    category_widths = [300, 160, 170, 180, 180, 140, 190, 180]
+    category_widths = [410, 190, 230, 240, 170, 260]
     category_y = 410
     category_header_height = 62
     category_row_height = 58
@@ -648,11 +573,9 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
             str(row.get("category_name") or row.get("category_id") or ""),
             _fmt(studies),
             _fmt(multiple),
-            _pct(multiple, studies),
             _fmt(_int(row, "unique_publication_count")),
             _fmt(int(row.get("who_trialsearch_publication_count") or 0)),
             _fmt(_int(row, "study_publication_link_count")),
-            _fmt(_int(row, "downloaded_pdf_publication_count")),
         ]
         fill = LIGHT_BLUE if index % 2 == 0 else "#F5F8FA"
         svg.append(
@@ -670,7 +593,7 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
             )
             x += width
 
-    svg.append('<text class="section" x="50" y="785">Selected PubMed Publication Years</text>')
+    svg.append('<text class="section" x="50" y="785">MeSH-Corpus PubMed Publication Years</text>')
     maximum_year = int((summary.get("method") or {}).get("maximum_publication_year") or 2026)
     year_counts = selected.get("publication_year_six_ranges") or {}
     year_rows = [
@@ -700,7 +623,7 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
 
     composition_x = 860
     svg.append(
-        f'<text class="section" x="{composition_x}" y="785">Selected Publication Composition</text>'
+        f'<text class="section" x="{composition_x}" y="785">MeSH Corpus Publication Composition</text>'
     )
     publication_types = selected.get("publication_type_counts") or {}
     pubmed_count = int(publication_types.get("pubmed_article", 0))
@@ -738,13 +661,12 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
     )
     one = _int(selected, "studies_with_one_publication")
     multiple = _int(selected, "studies_with_more_than_one_publication")
-    study_total = _int(selected, "study_count")
     svg.append(
-        f'<text class="section" x="{composition_x}" y="1135">Selected Study Multiplicity</text>'
+        f'<text class="section" x="{composition_x}" y="1135">MeSH Corpus Study Multiplicity</text>'
     )
     svg.append(
         f'<text class="value" x="{composition_x}" y="1175">'
-        f'{_fmt(one)} with 1 publication   |   {_fmt(multiple)} with >1 ({_pct(multiple, study_total)})</text>'
+        f'{_fmt(one)} with 1 publication   |   {_fmt(multiple)} with >1 publication</text>'
     )
     return _finish(svg, output_path)
 
@@ -773,7 +695,7 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         ("03 Normalize", "PMID and study dedup"),
         ("04 Enrich", "metadata and PDF audit"),
         ("05 WHO", "augment and finalize studies"),
-        ("06 MeSH", "selected categories"),
+        ("06 MeSH", "evaluation corpus"),
         ("07 Export", "final views"),
     ]
     for index, (label, detail) in enumerate(stage_labels):
@@ -788,7 +710,7 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         ("Raw entities", _int(parsed, "study_entity_count")),
         ("Included entities", _int(included, "study_entity_count")),
         ("Deduplicated studies", _int(normalized, "study_cluster_count")),
-        ("Vector studies after WHO", _int(vector, "study_count")),
+        ("Studies after WHO deduplication", _int(vector, "study_count")),
     ]
     for index, (label, value) in enumerate(study_track):
         x = 50 + index * 380
@@ -802,7 +724,7 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         x=selected_x,
         y=430,
         width=315,
-        title="Selected studies",
+        title="MeSH evaluation studies",
         value=_fmt(_int(selected, "study_count")),
         fill="#F5F8FA",
     )
@@ -811,7 +733,7 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         ("Raw records", _int(parsed, "publication_record_count")),
         ("Included records", _int(included, "publication_record_count")),
         ("Unique PMIDs", _int(normalized, "unique_pmid_publication_count")),
-        ("Vector publications after WHO", _int(vector, "unique_publication_count")),
+        ("Full retrieval corpus", _int(vector, "unique_publication_count")),
     ]
     for index, (label, value) in enumerate(publication_track):
         x = 50 + index * 380
@@ -837,11 +759,11 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
     )
     svg.append('<text class="section" x="50" y="730">WHO Augmentation</text>')
     svg.append(f'<text class="value" x="50" y="775">{_fmt(_int(who, "who_publication_count"))} validated WHO publications</text>')
-    svg.append('<text class="small" x="50" y="805">Linked to text-eligible vector studies; selected studies inherit linked WHO publications</text>')
+    svg.append('<text class="small" x="50" y="805">Linked to studies with text-eligible PubMed publications; all retained publications require one-to-one study links</text>')
     svg.append('<text class="section" x="50" y="865">Final Dataset Views</text>')
     final_rows = [
-        ("Final vector store", final["vector"], BLUE),
-        ("Final selected evaluation", final["selected_evaluation"], MID_BLUE),
+        ("Full retrieval corpus", final["vector"], BLUE),
+        ("MeSH evaluation corpus", final["selected_evaluation"], MID_BLUE),
     ]
     for index, (label, row, color) in enumerate(final_rows):
         x = 50 + index * 430

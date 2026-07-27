@@ -100,17 +100,24 @@ def fragment_text(fragment: str) -> Optional[str]:
 
 
 def canonicalize_study_name(name: str) -> str:
-    name = re.sub(r"\s*\{[^}]+\}\s*$", "", name)
+    name = re.sub(r"\s*\{[^}]+\}.*$", "", name)
     name = clean_text(name) or ""
     return name.lower()
 
 
-def split_study_title_and_relationship(raw_title: str) -> tuple[str, Optional[str]]:
+def split_study_title_and_relationship(
+    raw_title: str,
+) -> tuple[str, Optional[str], Optional[str]]:
     title = clean_text(raw_title) or ""
-    relationship_match = re.search(r"\{([^}]+)\}\s*$", title)
+    relationship_match = re.search(r"\{([^}]+)\}", title)
     relationship_type = clean_text(relationship_match.group(1)) if relationship_match else None
-    short_name = clean_text(re.sub(r"\s*\{[^}]+\}\s*$", "", title)) or title
-    return short_name, relationship_type
+    if relationship_match:
+        short_name = clean_text(title[: relationship_match.start()]) or title
+        trailing_evidence = clean_text(title[relationship_match.end() :])
+    else:
+        short_name = title
+        trailing_evidence = None
+    return short_name, relationship_type, trailing_evidence
 
 
 def derive_comparison(interventions_raw: Optional[str]) -> Optional[str]:
@@ -147,41 +154,62 @@ def _extract_rows_from_characteristics_body(body_html: str) -> Iterable[list[str
             yield cleaned_cells
 
 
-def parse_characteristics_tables(html: str) -> dict[str, StudyCharacteristics]:
+def _characteristics_section_fragments(
+    html: str, section_classes: tuple[str, ...]
+) -> Iterable[str]:
+    for section_class in section_classes:
+        pattern = re.compile(
+            r'<section[^>]*class="[^"]*\b'
+            + re.escape(section_class)
+            + r'\b[^"]*"[^>]*>(.*?)</section>',
+            re.S,
+        )
+        yield from pattern.findall(html)
+
+
+def parse_characteristics_tables(
+    html: str, *, section_classes: tuple[str, ...]
+) -> dict[str, StudyCharacteristics]:
     table_pattern = re.compile(
         r'<div class="table" id="[^"]*">\s*<table>\s*'
         r'<div class="table-heading"><span class="table-label"></span>'
-        r'<span class="table-title">(.*?)</span></div>\s*<tbody>(.*?)</tbody>\s*</table>\s*</div>',
+        r'\s*<span class="table-title">(.*?)</span></div>\s*'
+        r'<tbody>(.*?)</tbody>\s*</table>\s*</div>',
         re.S,
     )
 
     parsed: dict[str, StudyCharacteristics] = {}
-    for raw_title, body_html in table_pattern.findall(html):
-        short_name = clean_text(fragment_text(raw_title)) or ""
-        characteristics = StudyCharacteristics()
-        for cells in _extract_rows_from_characteristics_body(body_html):
-            if len(cells) == 2:
-                label, value = cells
-                label_key = label.lower()
-                if label_key == "methods":
-                    characteristics.methods_raw = value
-                elif label_key == "participants":
-                    characteristics.participants_raw = value
-                elif label_key == "interventions":
-                    characteristics.interventions_raw = value
-                elif label_key == "outcomes":
-                    characteristics.outcomes_raw = value
-                elif label_key == "notes":
-                    characteristics.notes_raw = value
-            elif len(cells) >= 3 and cells[0].lower() != "bias":
-                characteristics.risk_of_bias.append(
-                    RiskOfBiasEntry(
-                        domain=cells[0],
-                        judgement=cells[1] if len(cells) > 1 else None,
-                        support=cells[2] if len(cells) > 2 else None,
+    for section_html in _characteristics_section_fragments(
+        html, section_classes
+    ):
+        for raw_title, body_html in table_pattern.findall(section_html):
+            short_name = clean_text(fragment_text(raw_title)) or ""
+            if not short_name:
+                continue
+            characteristics = StudyCharacteristics()
+            for cells in _extract_rows_from_characteristics_body(body_html):
+                if len(cells) == 2:
+                    label, value = cells
+                    label_key = label.lower()
+                    if label_key == "methods":
+                        characteristics.methods_raw = value
+                    elif label_key == "participants":
+                        characteristics.participants_raw = value
+                    elif label_key == "interventions":
+                        characteristics.interventions_raw = value
+                    elif label_key == "outcomes":
+                        characteristics.outcomes_raw = value
+                    elif label_key == "notes":
+                        characteristics.notes_raw = value
+                elif len(cells) >= 3 and cells[0].lower() != "bias":
+                    characteristics.risk_of_bias.append(
+                        RiskOfBiasEntry(
+                            domain=cells[0],
+                            judgement=cells[1] if len(cells) > 1 else None,
+                            support=cells[2] if len(cells) > 2 else None,
+                        )
                     )
-                )
-        parsed[canonicalize_study_name(short_name)] = characteristics
+            parsed[canonicalize_study_name(short_name)] = characteristics
     return parsed
 
 
@@ -429,7 +457,7 @@ def parse_reference_blocks(html: str, section_class: str, included_in_review: bo
         if not title_match:
             continue
 
-        short_name, relationship_type = split_study_title_and_relationship(
+        short_name, relationship_type, trailing_evidence = split_study_title_and_relationship(
             fragment_text(title_match.group(1)) or ""
         )
         canonical_key = canonicalize_study_name(short_name)
@@ -440,6 +468,7 @@ def parse_reference_blocks(html: str, section_class: str, included_in_review: bo
             source_section=source_section,
             included_in_review=included_in_review,
             relationship_type=relationship_type,
+            trial_registration_id=trailing_evidence,
         )
 
         bibliography_match = re.search(
@@ -492,7 +521,14 @@ def parse_cochrane_html(html: str, source_html_file: Optional[str] = None) -> Re
     review = ReviewMetadata(title=None, doi=None, source_html_file=source_html_file)
     review = parse_review_metadata(html, source_html_file=source_html_file)
 
-    characteristics_map = parse_characteristics_tables(html)
+    included_characteristics = parse_characteristics_tables(
+        html,
+        section_classes=("characteristicIncludedStudiesContent",),
+    )
+    excluded_characteristics = parse_characteristics_tables(
+        html,
+        section_classes=("characteristicsOfExcludedStudies",),
+    )
     included_studies = parse_reference_blocks(html, "references_includedStudies", included_in_review=True)
     excluded_studies = parse_reference_blocks(html, "references_excludedStudies", included_in_review=False)
 
@@ -500,7 +536,20 @@ def parse_cochrane_html(html: str, source_html_file: Optional[str] = None) -> Re
     studies_by_key.update(excluded_studies)
     studies_by_key.update(included_studies)
 
-    for key, characteristics in characteristics_map.items():
+    for key, characteristics in excluded_characteristics.items():
+        if key not in studies_by_key:
+            inferred_name = clean_text(key.title()) or key
+            studies_by_key[key] = Study(
+                short_name=inferred_name,
+                canonical_key=key,
+                source_section="excluded_studies",
+                included_in_review=False,
+            )
+        studies_by_key[key].characteristics = characteristics
+        if studies_by_key[key].comparison is None:
+            studies_by_key[key].comparison = derive_comparison(characteristics.interventions_raw)
+
+    for key, characteristics in included_characteristics.items():
         if key not in studies_by_key:
             inferred_name = clean_text(key.title()) or key
             studies_by_key[key] = Study(

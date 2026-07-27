@@ -6,6 +6,16 @@ LATEX_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 PROJECT_DIR=$(CDPATH= cd -- "$LATEX_DIR/.." && pwd)
 SOURCE_DIR="$PROJECT_DIR/.cache/reproducible_pipeline/07_final/visualizations"
 OUTPUT_DIR="$LATEX_DIR/figures/cochrane_pipeline"
+PIPELINE_PYTHON=${PIPELINE_PYTHON:-"$PROJECT_DIR/.venv/bin/python"}
+
+if [ ! -x "$PIPELINE_PYTHON" ]; then
+  echo "Pipeline Python is not executable: $PIPELINE_PYTHON" >&2
+  echo "Set PIPELINE_PYTHON to the project environment's Python executable." >&2
+  exit 1
+fi
+
+"$PIPELINE_PYTHON" "$PROJECT_DIR/main.py" visualize \
+  --config "$PROJECT_DIR/pipeline.toml"
 
 FILES="
 01_parse.svg
@@ -17,24 +27,6 @@ FILES="
 07_final_datasets.svg
 pipeline_overview.svg
 "
-
-needs_rendering=false
-for file in $FILES; do
-  source_path="$SOURCE_DIR/$file"
-  output_path="$OUTPUT_DIR/${file%.svg}.png"
-  if [ ! -f "$output_path" ]; then
-    needs_rendering=true
-    break
-  fi
-  if [ -f "$source_path" ] && [ "$source_path" -nt "$output_path" ]; then
-    needs_rendering=true
-    break
-  fi
-done
-
-if [ "$needs_rendering" = false ]; then
-  exit 0
-fi
 
 if [ ! -d "$SOURCE_DIR" ]; then
   echo "Missing generated pipeline visualizations: $SOURCE_DIR" >&2
@@ -65,9 +57,6 @@ for file in $FILES; do
   if [ ! -f "$source_path" ]; then
     echo "Missing source visualization: $source_path" >&2
     exit 1
-  fi
-  if [ -f "$output_path" ] && [ "$output_path" -nt "$source_path" ]; then
-    continue
   fi
 
   dimensions=$(sed -n '1s/.*width="\([0-9][0-9]*\)" height="\([0-9][0-9]*\)".*/\1,\2/p' "$source_path")

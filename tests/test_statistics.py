@@ -6,7 +6,7 @@ from cochrane_pipeline.statistics import (
     publication_year_statistics,
     summarize_study_publications,
 )
-from cochrane_pipeline.stages import _scope_rows
+from cochrane_pipeline.stages import _one_to_one_publication_links, _scope_rows
 
 
 def test_study_publication_summary_deduplicates_links() -> None:
@@ -19,6 +19,20 @@ def test_study_publication_summary_deduplicates_links() -> None:
     assert summary["study_publication_link_count"] == 3
     assert summary["studies_with_more_than_one_publication"] == 1
     assert summary["studies_with_zero_publications"] == 1
+    assert summary["publications_linked_to_one_study"] == 1
+    assert summary["publications_linked_to_multiple_studies"] == 1
+    assert summary["study_publication_links_involving_multi_study_publications"] == 2
+    assert summary["studies_linked_to_multi_study_publications"] == 2
+    assert summary["maximum_studies_per_publication"] == 2
+    assert summary["study_count_per_publication_distribution"] == {"1": 1, "2": 1}
+
+
+def test_one_to_one_filter_removes_every_link_for_shared_publications() -> None:
+    links, ambiguous = _one_to_one_publication_links(
+        [("s1", "p1"), ("s1", "p2"), ("s2", "p2"), ("s2", "p3")]
+    )
+    assert ambiguous == {"p2"}
+    assert links == {("s1", "p1"), ("s2", "p3")}
 
 
 def test_category_statistics_are_multilabel_and_count_entities() -> None:

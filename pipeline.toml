@@ -19,6 +19,7 @@ legacy_dir = "legacy"
 jaccard_threshold = 0.5
 include_high_confidence_pdf_recovery = true
 require_complete_snapshot = true
+require_one_to_one_publication_links = true
 
 [selection]
 max_publication_year = 2026

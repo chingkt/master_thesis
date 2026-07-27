@@ -16,7 +16,7 @@ pdf: check-latexmk figures
 	PATH="$(TEXBIN):$$PATH" "$(LATEXMK)" -interaction=nonstopmode -outdir=$(OUT) -pdf -halt-on-error $(FILE)
 
 .PHONY: watch
-watch: check-latexmk
+watch: check-latexmk figures
 	PATH="$(TEXBIN):$$PATH" "$(LATEXMK)" -interaction=nonstopmode -outdir=$(OUT) -pdf -pvc -halt-on-error $(FILE)
 
 .PHONY: clean

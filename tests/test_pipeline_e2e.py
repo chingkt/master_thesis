@@ -35,19 +35,26 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     final_dir = stage_dir(snapshot_config, "07-export")
     summary = read_json(final_dir / "run_summary.json")
 
-    assert summary["final"]["vector"]["study_count"] == 6
-    assert summary["final"]["vector"]["unique_publication_count"] == 8
-    assert summary["final"]["vector"]["study_publication_link_count"] == 10
-    assert summary["final"]["vector"]["studies_with_more_than_one_publication"] == 3
+    assert summary["final"]["vector"]["study_count"] == 5
+    assert summary["final"]["vector"]["unique_publication_count"] == 7
+    assert summary["final"]["vector"]["study_publication_link_count"] == 7
+    assert summary["final"]["vector"]["studies_with_more_than_one_publication"] == 2
+    assert summary["final"]["vector"]["publications_linked_to_multiple_studies"] == 0
     assert summary["final"]["vector"]["publication_type_counts"] == {
-        "pubmed_article": 6,
+        "pubmed_article": 5,
         "who_trial_registration": 2,
     }
-    assert summary["final"]["selected_evaluation"]["study_count"] == 5
-    assert summary["final"]["selected_evaluation"]["unique_publication_count"] == 7
-    assert summary["final"]["selected_evaluation"]["study_publication_link_count"] == 9
-    assert summary["final"]["selected_evaluation"]["studies_with_more_than_one_publication"] == 3
+    assert summary["final"]["selected_evaluation"]["study_count"] == 4
+    assert summary["final"]["selected_evaluation"]["unique_publication_count"] == 6
+    assert summary["final"]["selected_evaluation"]["study_publication_link_count"] == 6
+    assert summary["final"]["selected_evaluation"]["studies_with_more_than_one_publication"] == 2
     assert summary["final"]["selected_evaluation"]["studies_with_one_publication"] == 2
+    assert (
+        summary["final"]["selected_evaluation"][
+            "publications_linked_to_multiple_studies"
+        ]
+        == 0
+    )
     assert summary["final"]["vector_without_openalex"] == summary["final"]["vector"]
     assert summary["final"]["selected_evaluation_without_openalex"] == summary["final"]["selected_evaluation"]
     assert summary["final"]["vector_with_openalex"] == summary["final"]["vector"]
@@ -56,36 +63,38 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
         == summary["final"]["selected_evaluation"]
     )
     assert summary["final"]["canonical_audit_publication_type_counts"] == {
-        "pubmed_article": 6,
+        "pubmed_article": 5,
         "who_trial_registration": 2,
     }
     assert summary["final"]["candidate_pools"][
         "openalex_pdf_available_vector_after_who"
-    ]["unique_publication_count"] == 8
+    ]["unique_publication_count"] == 7
     selection_method = summary["stages"]["selected"]["selection_method"]
     assert selection_method["major_topic_required"] is False
+    assert selection_method["require_one_to_one_publication_links"] is True
+    assert selection_method["publications_excluded_for_multiple_study_links"] == 0
     assert {
         prefix
         for category in selection_method["categories"]
         for prefix in category["tree_prefixes"]
     } == {"F03", "C04", "C14", "C01"}
     pdf_summary = summary["stages"]["pdf_available"]
-    assert pdf_summary["computed_openalex_pdf_available_publication_count"] == 6
-    assert pdf_summary["stored_openalex_pdf_available_publication_count"] == 5
+    assert pdf_summary["computed_openalex_pdf_available_publication_count"] == 5
+    assert pdf_summary["stored_openalex_pdf_available_publication_count"] == 4
     assert pdf_summary["stored_signal_mismatch_count"] == 1
-    assert pdf_summary["signature_verified_publication_count"] == 5
-    assert pdf_summary["embeddable_publication_count"] == 6
+    assert pdf_summary["signature_verified_publication_count"] == 4
+    assert pdf_summary["embeddable_publication_count"] == 5
     assert pdf_summary["textless_publication_count"] == 0
-    assert pdf_summary["candidate_pool"]["unique_publication_count"] == 6
+    assert pdf_summary["candidate_pool"]["unique_publication_count"] == 5
     assert pdf_summary["confirmed_no_key_pdf_subset"][
         "unique_publication_count"
-    ] == 5
+    ] == 4
     assert "content.openalex.org excluded" in pdf_summary[
         "confirmed_no_key_pdf_policy"
     ]
     download_summary = summary["stages"]["pdf_downloaded"]
-    assert download_summary["endpoint_verified_target_publication_count"] == 5
-    assert download_summary["downloaded_verified_publication_count"] == 5
+    assert download_summary["endpoint_verified_target_publication_count"] == 4
+    assert download_summary["downloaded_verified_publication_count"] == 4
     assert download_summary["unavailable_publication_count"] == 0
     assert download_summary["pending_publication_count"] == 0
     who_summary = summary["stages"]["who"]
@@ -112,12 +121,12 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert all("arti" + "fact" not in json.dumps(row).casefold() for row in selected)
     vector = list(read_jsonl(final_dir / "vector_dataset.jsonl"))
     assert all(row["scope"] == "vector_store" for row in vector)
-    assert sum(row["who_trialsearch_publication_count"] for row in vector) == 3
-    assert len({value for row in vector for value in row["publication_ids"]}) == 8
+    assert sum(row["who_trialsearch_publication_count"] for row in vector) == 2
+    assert len({value for row in vector for value in row["publication_ids"]}) == 7
     vector_with_openalex = list(
         read_jsonl(final_dir / "vector_dataset_with_openalex.jsonl")
     )
-    assert len(vector_with_openalex) == 6
+    assert len(vector_with_openalex) == 5
     assert any(
         row["publication_ids"] == ["pmid:105"]
         for row in vector_with_openalex
@@ -148,8 +157,8 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "Unique PMID publications" in normalize_visualization
     assert "Source entities with PMID links" in normalize_visualization
     assert "Deduplicated studies" in normalize_visualization
-    assert "Accepted duplicate-entity pairs" in normalize_visualization
-    assert "accepted study-registration ID associations" in normalize_visualization
+    assert "Cross-Review Study Deduplication" in normalize_visualization
+    assert "Trial Registration Extraction" not in normalize_visualization
     pdf_visualization = stage_visualization_paths[3].read_text(encoding="utf-8")
     assert "PDF Qualification and Download Funnel" in pdf_visualization
     assert "public URL + PDF signature" in pdf_visualization
@@ -158,37 +167,35 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
         encoding="utf-8"
     )
     who_visualization = stage_visualization_paths[4].read_text(encoding="utf-8")
-    assert "Vector studies before WHO" in who_visualization
-    assert "Final vector studies" in who_visualization
-    assert "Merged duplicate studies" in who_visualization
-    assert "Local HTML Content Filtering" in who_visualization
-    assert "Useful trial records" in who_visualization
-    assert "Rejected empty/invalid" in who_visualization
+    assert "Useful WHO Publications by Source Registry" in who_visualization
+    assert "ClinicalTrials.gov" in who_visualization
     assert "Replay Status" not in who_visualization
     assert "Strict page-marker" not in who_visualization
     mesh_visualization = stage_visualization_paths[5].read_text(encoding="utf-8")
-    assert "Vector studies" in mesh_visualization
+    assert "Full-corpus studies" in mesh_visualization
     assert "pre-WHO" not in mesh_visualization
     assert "Vector candidate studies" not in mesh_visualization
     assert "Selection Rules" not in mesh_visualization
-    assert "Selected Studies by Category" in mesh_visualization
-    assert "Selected PubMed Publication Years" in mesh_visualization
+    assert "Evaluation Studies by Category" in mesh_visualization
+    assert "Evaluation PubMed Publication Years" in mesh_visualization
+    assert "Evaluation study retention" not in mesh_visualization
     overview_visualization = stage_visualization_paths[-1].read_text(
         encoding="utf-8"
     )
     assert "04 Enrich" in overview_visualization
     assert "Optional downloaded PDFs" in overview_visualization
-    assert "Selected studies, pre-WHO" not in overview_visualization
-    assert "Vector studies after WHO" in overview_visualization
-    assert "Selected candidates" not in overview_visualization
+    assert "MeSH evaluation studies" in overview_visualization
+    assert "Full retrieval corpus" in overview_visualization
     final_visualization = stage_visualization_paths[6].read_text(encoding="utf-8")
     assert "OpenAlex" not in final_visualization
     assert "API-only" not in final_visualization
-    assert "Selected Evaluation by MeSH Category" in final_visualization
-    assert "Selected PubMed Publication Years" in final_visualization
+    assert "MeSH Evaluation Corpus by Category" in final_visualization
+    assert "MeSH-Corpus PubMed Publication Years" in final_visualization
     assert ">Unknown<" not in final_visualization
-    assert "Selected Publication Composition" in final_visualization
+    assert "MeSH Corpus Publication Composition" in final_visualization
     assert "Downloaded PDF Coverage" in final_visualization
+    assert "Pubs &gt;1 study" not in final_visualization
+    assert "Multi-publication rate" not in final_visualization
     assert "canonical" not in final_visualization.casefold()
 
     canonical_paths = [

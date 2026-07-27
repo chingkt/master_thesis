@@ -29,6 +29,7 @@ def _scope(
         },
         "unique_publication_count": publications,
         "study_publication_link_count": links,
+        "publications_linked_to_multiple_studies": max(1, publications // 20),
         "studies_with_more_than_one_publication": multiple,
         "publication_year_distribution": {
             "1979": 10,
@@ -60,6 +61,7 @@ def _category(
         "openalex_api_key_route_publication_count": publications // 3,
         "who_trialsearch_publication_count": publications // 4,
         "study_publication_link_count": publications + multiple,
+        "publications_linked_to_multiple_studies": max(1, publications // 20),
     }
 
 
@@ -91,7 +93,7 @@ def test_final_dataset_svg_is_deterministic(
     assert first.read_bytes() == second.read_bytes()
     content = first.read_text(encoding="utf-8")
     assert content.startswith("<svg")
-    assert "Final Dataset Summary" in content
+    assert "Final Publication Corpora" in content
     assert "27,252" in content
     assert "OpenAlex" not in content
     assert "API-only" not in content
@@ -123,7 +125,7 @@ def test_selected_evaluation_svg_contains_detailed_comparison(
 
     assert first.read_bytes() == second.read_bytes()
     content = first.read_text(encoding="utf-8")
-    assert "Selected Evaluation Dataset" in content
+    assert "MeSH Evaluation Corpus" in content
     assert "Category Breakdown" in content
     assert "Cancer / neoplasms" in content
     assert "Publication Years" in content

@@ -17,7 +17,24 @@ def summarize_study_publications(
     if study_ids is not None:
         for study_id in study_ids:
             publications_by_study.setdefault(study_id, set())
+    studies_by_publication: dict[str, set[str]] = defaultdict(set)
+    for study_id, publication_ids in publications_by_study.items():
+        for publication_id in publication_ids:
+            studies_by_publication[publication_id].add(study_id)
     distribution = Counter(len(values) for values in publications_by_study.values())
+    study_count_by_publication = Counter(
+        len(study_ids) for study_ids in studies_by_publication.values()
+    )
+    multi_study_publication_ids = {
+        publication_id
+        for publication_id, linked_study_ids in studies_by_publication.items()
+        if len(linked_study_ids) > 1
+    }
+    studies_with_multi_study_publications = {
+        study_id
+        for publication_id in multi_study_publication_ids
+        for study_id in studies_by_publication[publication_id]
+    }
     return {
         "study_count": len(publications_by_study),
         "unique_publication_count": len(publications),
@@ -30,6 +47,25 @@ def summarize_study_publications(
         "publication_count_distribution": {
             str(publication_count): count
             for publication_count, count in sorted(distribution.items())
+        },
+        "publications_linked_to_one_study": study_count_by_publication.get(1, 0),
+        "publications_linked_to_multiple_studies": len(
+            multi_study_publication_ids
+        ),
+        "study_publication_links_involving_multi_study_publications": sum(
+            len(studies_by_publication[publication_id])
+            for publication_id in multi_study_publication_ids
+        ),
+        "studies_linked_to_multi_study_publications": len(
+            studies_with_multi_study_publications
+        ),
+        "maximum_studies_per_publication": max(
+            (len(study_ids) for study_ids in studies_by_publication.values()),
+            default=0,
+        ),
+        "study_count_per_publication_distribution": {
+            str(study_count): count
+            for study_count, count in sorted(study_count_by_publication.items())
         },
     }
 

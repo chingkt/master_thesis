@@ -28,26 +28,26 @@ def render_final_dataset_comparison(
     final = run_summary.get("final") or {}
     rows = [
         (
-            "Vector store",
+            "Full retrieval corpus",
             final.get("vector") or {},
             "#EAF4FB",
         ),
         (
-            "Selected evaluation",
+            "MeSH evaluation corpus",
             final.get("selected_evaluation") or {},
             "#F4F9FC",
         ),
     ]
     headers = [
-        "Dataset",
-        "Studies",
-        "Downloaded\nPDFs",
+        "Corpus",
+        "Studies\nrepresented",
         "WHO\npublications",
         "Total\npublications",
         "Study-publication\nlinks",
+        "Publications linked\nto >1 study",
         "Studies with\n>1 publication",
     ]
-    widths = [300, 190, 210, 200, 220, 280, 280]
+    widths = [300, 220, 180, 200, 250, 300, 310]
     table_x = 40
     table_y = 190
     header_height = 96
@@ -56,14 +56,12 @@ def render_final_dataset_comparison(
 
     svg: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{SVG_WIDTH}" height="{SVG_HEIGHT}" viewBox="0 0 {SVG_WIDTH} {SVG_HEIGHT}" role="img" aria-labelledby="title description">',
-        '<title id="title">Final dataset summary</title>',
-        '<desc id="description">Vector and selected evaluation datasets with independent PDF coverage statistics.</desc>',
+        '<title id="title">Final publication corpora</title>',
+        '<desc id="description">Full retrieval and MeSH evaluation corpora with study-publication relationship statistics.</desc>',
         '<rect width="1800" height="760" fill="#FFFFFF"/>',
         '<style>text{font-family:Arial,Helvetica,sans-serif;fill:#1A1A1A}.title{font-size:40px;font-weight:700;fill:#0065BD}.subtitle{font-size:22px;fill:#4A4A4A}.header{font-size:19px;font-weight:700;fill:#FFFFFF}.label{font-size:21px;font-weight:700}.value{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}.legend{font-size:18px;fill:#4A4A4A}</style>',
-        '<text class="title" x="40" y="62">Final Dataset Summary</text>',
-        '<text class="subtitle" x="40" y="104">Final datasets; PDF access is independent coverage</text>',
-        '<rect x="40" y="130" width="18" height="18" rx="2" fill="#0065BD"/>',
-        '<text class="legend" x="68" y="145">Downloaded public PDFs</text>',
+        '<text class="title" x="40" y="62">Final Publication Corpora</text>',
+        '<text class="subtitle" x="40" y="104">Publication membership and study-link cardinality</text>',
         f'<rect x="{table_x}" y="{table_y}" width="{table_width}" height="{header_height}" rx="6" fill="#0065BD"/>',
     ]
 
@@ -87,10 +85,10 @@ def render_final_dataset_comparison(
         values = [
             dataset,
             _format_count(_count(summary, "study_count")),
-            _format_count(_count(summary, "downloaded_pdf_publication_count")),
             _format_count(int(publication_types.get("who_trial_registration", 0))),
             _format_count(_count(summary, "unique_publication_count")),
             _format_count(_count(summary, "study_publication_link_count")),
+            _format_count(_count(summary, "publications_linked_to_multiple_studies")),
             _format_count(_count(summary, "studies_with_more_than_one_publication")),
         ]
         x = table_x
@@ -219,7 +217,7 @@ def render_selected_evaluation_comparison(
     if not isinstance(categories, list):
         raise ValueError("Category statistics must be arrays")
     if not categories:
-        raise ValueError("Selected evaluation category statistics are missing")
+        raise ValueError("MeSH evaluation category statistics are missing")
 
     width = 1800
     height = 1200
@@ -227,11 +225,11 @@ def render_selected_evaluation_comparison(
     table_width = 1680
     svg: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-labelledby="selected-title selected-description">',
-        '<title id="selected-title">Selected evaluation dataset</title>',
-        '<desc id="selected-description">Detailed selected MeSH evaluation statistics and independent PDF coverage.</desc>',
+        '<title id="selected-title">MeSH evaluation corpus</title>',
+        '<desc id="selected-description">Detailed MeSH evaluation corpus statistics and independent PDF coverage.</desc>',
         f'<rect width="{width}" height="{height}" fill="#FFFFFF"/>',
         '<style>text{font-family:Arial,Helvetica,sans-serif;fill:#1A1A1A}.title{font-size:40px;font-weight:700;fill:#0065BD}.subtitle{font-size:21px;fill:#4A4A4A}.section{font-size:27px;font-weight:700;fill:#0065BD}.header{font-size:18px;font-weight:700;fill:#FFFFFF}.label{font-size:20px;font-weight:700}.value{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.small{font-size:17px;fill:#4A4A4A}.bar-label{font-size:17px;font-weight:700}.bar-value{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}</style>',
-        '<text class="title" x="60" y="58">Selected Evaluation Dataset</text>',
+        '<text class="title" x="60" y="58">MeSH Evaluation Corpus</text>',
         '<text class="subtitle" x="60" y="98">Category-selected studies retain all text-embeddable linked publications</text>',
         '<rect x="60" y="122" width="18" height="18" rx="2" fill="#0065BD"/>',
         '<text class="small" x="88" y="137">Dataset membership</text>',
@@ -248,7 +246,7 @@ def render_selected_evaluation_comparison(
         "Studies",
         "Studies with\n>1 publication",
         "Multi-publication\nstudy rate",
-        "Downloaded\nPDFs",
+        "Publications linked\nto >1 study",
         "WHO\npublications",
         "Total\npublications",
         "Study-publication\nlinks",
@@ -264,7 +262,7 @@ def render_selected_evaluation_comparison(
         y=overall_y,
         height=overall_header_height,
     )
-    overall_rows = [("Selected evaluation", selected, "#EAF4FB")]
+    overall_rows = [("MeSH evaluation corpus", selected, "#EAF4FB")]
     for row_index, (label, summary, fill) in enumerate(overall_rows):
         y = overall_y + overall_header_height + row_index * overall_row_height
         studies = _count(summary, "study_count")
@@ -275,7 +273,7 @@ def render_selected_evaluation_comparison(
             _format_count(studies),
             _format_count(multiple),
             f"{multiple / studies * 100:.1f}%" if studies else "0.0%",
-            _format_count(_count(summary, "downloaded_pdf_publication_count")),
+            _format_count(_count(summary, "publications_linked_to_multiple_studies")),
             _format_count(int(publication_types.get("who_trial_registration", 0))),
             _format_count(_count(summary, "unique_publication_count")),
             _format_count(_count(summary, "study_publication_link_count")),
@@ -306,7 +304,7 @@ def render_selected_evaluation_comparison(
         "Studies\n>1",
         "Multi-publication\nrate",
         "Publications",
-        "Downloaded\nPDFs",
+        "Publications linked\nto >1 study",
         "WHO",
         "Study-publication\nlinks",
     ]
@@ -330,7 +328,7 @@ def render_selected_evaluation_comparison(
             _format_count(multiple),
             f"{multiple / studies * 100:.1f}%" if studies else "0.0%",
             _format_count(_count(row, "unique_publication_count")),
-            _format_count(_count(row, "downloaded_pdf_publication_count")),
+            _format_count(_count(row, "publications_linked_to_multiple_studies")),
             _format_count(int(row.get("who_trialsearch_publication_count") or 0)),
             _format_count(_count(row, "study_publication_link_count")),
         ]
@@ -395,7 +393,7 @@ def render_selected_evaluation_comparison(
         )
     composition_rows = [
         (
-            "Selected evaluation",
+            "MeSH evaluation corpus",
             pubmed,
             who,
             total,

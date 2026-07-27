@@ -86,11 +86,11 @@ flowchart TD
   B --> C[Normalize PMIDs and deduplicate publications]
   C --> D[Conservative cross-review study clustering]
   D --> E[Enrich metadata and compute PDF availability]
-  E --> F[Build vector scope]
+  E --> F[Build full retrieval corpus]
   F --> G[WHO TrialSearch augmentation]
   G --> H[Final study deduplication]
   H --> I[Select MeSH categories and year]
-  I --> J[Final vector and evaluation exports]
+  I --> J[Final retrieval and evaluation exports]
   E -. optional coverage branch .-> K[Download and verify public PDFs]
 ```
 
@@ -98,20 +98,24 @@ The final stage writes a count-aware Mermaid diagram, two final-comparison SVGs,
 
 ### Current Snapshot Results
 
-| Scope | Studies | Publications | Links | Studies with >1 publication |
-|---|---:|---:|---:|---:|
-| WHO-augmented vector scope | 75,849 | 106,124 | 110,629 | 16,997 |
-| Selected-category evaluation scope | 34,480 | 53,672 | 56,734 | 8,916 |
+| Scope | Studies | Publications | Study-publication links | Publications linked to >1 study | Studies with >1 publication |
+|---|---:|---:|---:|---:|---:|
+| Full retrieval corpus | 72,499 | 102,127 | 102,127 | 0 | 15,568 |
+| MeSH evaluation corpus | 32,375 | 50,527 | 50,527 | 0 | 7,966 |
 
-Stage 04 enriches 96,963 normalized PubMed publications: 91,559 have an
-abstract, 96,873 have a title, and 96,954 have at least one of those fields.
+A link is one distinct `(study_id, publication_id)` relationship. The
+entire full retrieval corpus requires each retained publication to have exactly
+one such study.
+
+Stage 04 enriches 93,402 one-to-one PubMed publications: 88,184 have an
+abstract, 93,321 have a title, and 93,393 have at least one of those fields.
 Only the nine records with neither title nor abstract are excluded from the
-vector scope. The 9,745 locally verified PDFs and OpenAlex routes are coverage
+full retrieval corpus. The 9,377 locally verified PDFs and OpenAlex routes are coverage
 annotations and do not control membership.
 
-The expanded vector scope contains 9,893 registration-ID candidates. The local
-snapshot contains 9,890 HTML responses: 9,170 populated trial records are
-accepted as WHO publications, 720 empty response shells are rejected, and
+The expanded full retrieval corpus contains 9,551 registration-ID candidates. The local
+snapshot contains 9,548 HTML responses: 8,850 populated trial records are
+accepted as useful WHO publications, 698 empty or invalid responses are rejected, and
 three prior terminal responses have no stored HTML.
 
 ### Stages
@@ -120,11 +124,11 @@ three prior terminal responses have no stored HTML.
 |---|---|---|
 | `01-parse` | Parse | One deterministic JSON document per Cochrane review |
 | `02-included` | Included only | Removes excluded studies and preserves the source study index |
-| `03-normalize` | Normalize and deduplicate | Strict PMIDs, global publication deduplication, link deduplication, registration extraction, conservative study clusters |
+| `03-normalize` | Normalize and deduplicate | Strict PMIDs, global publication deduplication, conservative study clusters, then removal of PMIDs linked to multiple studies |
 | `04-pdf-verify` | Metadata and PDF audit | Enriches every normalized publication, computes text eligibility, and annotates OpenAlex/PDF coverage |
 | `04b-pdf-download` | Optional local PDF corpus | Downloads public routes to the configured store, verifies complete files, and records relative paths and hashes |
-| `05-who` | WHO augmentation and final study deduplication | Reuses or fetches one page per normalized registration ID, retains populated records, and applies validated registration-ID merge evidence |
-| `06-select` | Scope selection | Builds the WHO-finalized vector scope and multi-label selected MeSH scope |
+| `05-who` | WHO augmentation and final study deduplication | Reuses or fetches one page per normalized registration ID, applies validated registration-ID merge evidence, then removes publications linked to multiple final studies |
+| `06-select` | Corpus selection | Builds the WHO-finalized full retrieval corpus and multi-label MeSH evaluation corpus |
 | `07-export` | Export and report | Stable dataset views, legacy views, CSV, Markdown, and SVG reports |
 
 Stage aliases accepted by `--from`, `--to`, and `--force-stage` are `parse`, `included`, `normalize`, `pdf-availability` (or the compatibility alias `pdf-verify`), `pdf-download`, `select`, `who`, and `export`.
@@ -134,6 +138,12 @@ Stage aliases accepted by `--from`, `--to`, and `--force-stage` are `parse`, `in
 Only rows explicitly marked `included_in_review = true` enter downstream processing. PubMed records require a digit-only PMID; leading zeros are removed, PMID zero is invalid, publications are deduplicated globally, and duplicate study-publication links are collapsed.
 
 Study entities remain immutable provenance rows. Cross-review clusters use complete PMID sets from before PDF filtering. Two entities can merge when they share a PMID and have Jaccard overlap at least `0.5`, or when they share a PMID and have compatible normalized study names. PMID-based component merges additionally require that every cross-component entity pair has this evidence, preventing a broad aggregate row from transitively bridging unrelated trials. Two entities from the same review are never automatically placed in one component. Every accepted and blocked edge is exported for audit. Validated shared WHO registration IDs can merge the initial PMID-based clusters, but cannot split them.
+
+The one-to-one publication rule is applied at the earliest stage at which the
+necessary study identities exist. Stage 03 removes every PMID linked to more
+than one PMID-based study. Stage 05 repeats the check after WHO linking and
+final registration-assisted study deduplication. A publication is removed with
+all of its links; the pipeline never chooses one study arbitrarily.
 
 Stage 04 fetches or replays PubMed metadata for every normalized publication. A
 PubMed publication is eligible for embedding when its normalized title or
@@ -147,7 +157,7 @@ Stage 04 reports the old PDF populations as `candidate_pool` and
 canonical dataset membership and can be replayed even when the configured
 external PDF store is unavailable.
 
-The selected categories are multi-label MeSH tree prefixes `F03`, `C04`, `C14`, and `C01`. For each PubMed publication, all assigned descriptor UIs from PubMed are resolved through MeSH descriptor metadata to all associated tree numbers; a descriptor does not have to be marked as a major topic. A category matches when a tree number equals its configured prefix or is a descendant such as `C04.588` under `C04`. A study receives the union of the categories matched by its selected publications. Publications after 2026 are excluded from the selected evaluation but can remain in the vector corpus.
+The selected categories are multi-label MeSH tree prefixes `F03`, `C04`, `C14`, and `C01`. For each PubMed publication, all assigned descriptor UIs from PubMed are resolved through MeSH descriptor metadata to all associated tree numbers; a descriptor does not have to be marked as a major topic. A category matches when a tree number equals its configured prefix or is a descendant such as `C04.588` under `C04`. A study receives the union of the categories matched by its selected publications. Publications after 2026 are excluded from the MeSH evaluation corpus but can remain in the full retrieval corpus. Stage 06 verifies the upstream one-to-one invariant but does not introduce another relationship filter.
 
 WHO candidates are extracted recursively from every text field in vector-scope study entities using registry-specific patterns. Context is required for ambiguous formats, and unmatched registration traces are retained. A WHO page is a publication only when its dedicated TrialSearch record ID matches the requested ID, it has a public or scientific title, and at least four record fields are populated. This rejects empty ASP.NET response shells that mention the ID only in form or navigation markup. Rejected HTML is retained separately for audit but never becomes a publication. WHO publications augment studies already admitted through embeddable PubMed text; a WHO page cannot admit a study by itself.
 
@@ -164,8 +174,8 @@ The default output root is `.cache/reproducible_pipeline`. Canonical final files
 | `publications.jsonl` | Unique publication | `publication_id`, `publication_type`, PMID or registration ID, provenance |
 | `publication_files.jsonl` | Locally verified PDF | Store ID, relative path, SHA-256, size, page count, source, and transport |
 | `study_publication_links.jsonl` | Unique link | `study_id`, `publication_id`, `scopes` |
-| `vector_dataset.jsonl` | Vector-store study | At least one text-embeddable PubMed publication, augmented by linked WHO publications |
-| `selected_evaluation_dataset.jsonl` | Evaluation study | Selected by an eligible MeSH/year PubMed trigger, augmented by all linked embeddable and WHO publications |
+| `vector_dataset.jsonl` | Full-corpus study | At least one text-embeddable PubMed publication, augmented by linked WHO publications |
+| `selected_evaluation_dataset.jsonl` | MeSH-corpus study | Selected by an eligible MeSH/year PubMed trigger, retaining only publications with a one-to-one study mapping |
 | `vector_dataset_without_openalex.jsonl` | Compatibility alias | Byte-identical alias of `vector_dataset.jsonl`; OpenAlex routes do not define membership |
 | `selected_evaluation_dataset_without_openalex.jsonl` | Compatibility alias | Byte-identical alias of `selected_evaluation_dataset.jsonl` |
 | `vector_dataset_with_openalex.jsonl` | Compatibility alias | Byte-identical alias of `vector_dataset.jsonl` |
@@ -215,7 +225,7 @@ It skips clearly when completed full outputs are unavailable.
 
 The configured local snapshot sources currently occupy roughly 7.8 GB before generated stage outputs; the complete `.cache/` tree is about 15 GB because it also retains exploratory and intermediate caches. Keep at least 12 GB free in addition to the source snapshot for a full replay because included-review JSON, canonical JSONL, manifests, and managed WHO HTML coexist during processing.
 
-Snapshot runtime is dominated by parsing/hashing the review cache and is typically minutes to tens of minutes on a workstation. A live run is network-bound and can take hours or longer. WHO requests honor the stricter of the global and per-host rates; at the configured 2 requests/second, a completely fresh 9,893-ID WHO collection requires at least about 83 minutes before retries and validation overhead.
+Snapshot runtime is dominated by parsing/hashing the review cache and is typically minutes to tens of minutes on a workstation. A live run is network-bound and can take hours or longer. WHO requests honor the stricter of the global and per-host rates; at the configured 2 requests/second, a completely fresh 9,551-ID WHO collection requires at least about 80 minutes before retries and validation overhead.
 
 ## Legacy Scripts
 

@@ -113,17 +113,17 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
     if not visualization.lstrip().startswith("<svg"):
         errors.append("Final dataset visualization is not an SVG document")
     for label in (
-        "Final Dataset Summary",
-        "Vector store",
-        "Selected evaluation",
+        "Final Publication Corpora",
+        "Full retrieval corpus",
+        "MeSH evaluation corpus",
     ):
         if label not in visualization:
             errors.append(f"Final dataset visualization lacks label: {label}")
     selected_visualization = selected_visualization_path.read_text(encoding="utf-8")
     if not selected_visualization.lstrip().startswith("<svg"):
-        errors.append("Selected evaluation visualization is not an SVG document")
+        errors.append("MeSH evaluation visualization is not an SVG document")
     for label in (
-        "Selected Evaluation Dataset",
+        "MeSH Evaluation Corpus",
         "Category Breakdown",
         "Publication Years",
         "Publication Composition",
@@ -131,7 +131,7 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
     ):
         if label not in selected_visualization:
             errors.append(
-                f"Selected evaluation visualization lacks label: {label}"
+                f"MeSH evaluation visualization lacks label: {label}"
             )
     for stage_index, stage_visualization_path in enumerate(
         stage_visualization_paths[:7], start=1
@@ -277,11 +277,11 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
             errors.append(f"Incorrect WHO publication count for {study_id}")
         expected_vector_store = vector_store_links_by_study.get(study_id, set())
         if set(row.get("vector_store_publication_ids") or []) != expected_vector_store:
-            errors.append(f"Incorrect vector-store publication IDs for {study_id}")
+            errors.append(f"Incorrect full-corpus publication IDs for {study_id}")
         if int(row.get("vector_store_publication_count") or 0) != len(
             expected_vector_store
         ):
-            errors.append(f"Incorrect vector-store publication count for {study_id}")
+            errors.append(f"Incorrect full-corpus publication count for {study_id}")
         if bool(row.get("has_multiple_publications")) != (
             len(expected_vector_store) > 1
         ):
@@ -332,19 +332,23 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
         vector_dataset_study_ids.add(study_id)
         expected = vector_store_links_by_study.get(study_id, set())
         if set(row.get("publication_ids") or []) != expected:
-            errors.append(f"Vector dataset links disagree for {study_id}")
+            errors.append(f"Full retrieval corpus links disagree for {study_id}")
         if any(
             not is_usable_vector_publication(publication_by_id[value])
             for value in row.get("publication_ids") or []
         ):
-            errors.append(f"Vector dataset contains an ineligible publication for {study_id}")
+            errors.append(
+                f"Full retrieval corpus contains an ineligible publication for {study_id}"
+            )
     expected_vector_study_ids = {
         study_id
         for study_id, publication_ids in vector_store_links_by_study.items()
         if publication_ids
     }
     if vector_dataset_study_ids != expected_vector_study_ids:
-        errors.append("Vector dataset does not contain exactly the eligible studies")
+        errors.append(
+            "Full retrieval corpus does not contain exactly the eligible studies"
+        )
     selected_dataset_study_ids: set[str] = set()
     for row in read_jsonl(selected_path):
         study_id = str(row["study_id"])
@@ -352,7 +356,7 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
         publication_count = int(row.get("publication_count") or 0)
         recorded = set(row.get("publication_ids") or [])
         if recorded != exported_selected_links_by_study.get(study_id, set()):
-            errors.append(f"Selected dataset links disagree for {study_id}")
+            errors.append(f"MeSH evaluation corpus links disagree for {study_id}")
         if publication_count != len(recorded):
             errors.append(f"Incorrect selected publication_count for {study_id}")
         if bool(row.get("evaluation_eligible")) != (publication_count > 0):
@@ -364,7 +368,9 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
                 f"Incorrect multi-publication flag for study {row.get('study_id')}"
             )
     if selected_dataset_study_ids != set(exported_selected_links_by_study):
-        errors.append("Selected dataset does not contain exactly the eligible studies")
+        errors.append(
+            "MeSH evaluation corpus does not contain exactly the eligible studies"
+        )
 
     def validate_version_dataset(
         path: Path,

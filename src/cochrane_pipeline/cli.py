@@ -57,7 +57,11 @@ STAGES = [
         "Collect WHO TrialSearch publications and finalize study clusters",
         who_stage,
     ),
-    Stage("06-select", "Build vector and selected MeSH scopes", select_stage),
+    Stage(
+        "06-select",
+        "Build full retrieval and MeSH evaluation corpora",
+        select_stage,
+    ),
     Stage("07-export", "Export datasets and statistics", export_stage),
 ]
 ALIASES = {
