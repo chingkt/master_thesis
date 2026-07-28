@@ -12,12 +12,12 @@
   "vector_dataset.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "vector_dataset_with_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "vector_dataset_without_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
-  "visualizations/01_parse.svg": "3ede55f2a03618fba3b3a1029b9f6973f5041e9f0a59043f8e2d4e89a14db1ae",
-  "visualizations/02_included_only.svg": "f59bcff6ef0f87390709f8e71770b1a562a4bf129323215f44e0548ed196c46c",
-  "visualizations/03_normalize_deduplicate.svg": "93e4d492288bf2986314191ab163abf75428e0f9105f4da5322adda55b3e4bc1",
-  "visualizations/04_pdf_acquisition.svg": "eea5fe2da1bafa48f2528df087a8adf15b9457f9a759353dd26e321deec3d0c7",
-  "visualizations/05_who_augmentation.svg": "228183801e80e8a1d8986c10b6f72de681d865145ae75679777c10e7b322f4af",
+  "visualizations/01_parse.svg": "5a1093ecd76ccac8fc08ad58d34bb026a71b7752b7d338bf6a42fb84166cd204",
+  "visualizations/02_included_only.svg": "8dc694eef2af194826ac817e8077df9b539dc74279857468ed8061500d9f449c",
+  "visualizations/03_normalize_deduplicate.svg": "2c14a62f44b711e48628aa913c88f99aca19acf9a04e96aab3f8ce63c683dd50",
+  "visualizations/04_pdf_acquisition.svg": "a9b0cb5672f51b072e0d9d78d9135a38dfcdc96d5b2826ddbc4240edf01a4af4",
+  "visualizations/05_who_augmentation.svg": "c47abee8265193409cb6fa18743b9aa560585e5cd55c9791cd22fc62ba347d1b",
   "visualizations/06_mesh_selection.svg": "b23ce5dfcc4639dd7b366941c8b937d4e7e872c86226e67611db475edcf11470",
-  "visualizations/07_final_datasets.svg": "3fdbfcd8738e1e75bd25dfdc9503342e0d7e2f29426ba41da7d8aedb704203eb",
+  "visualizations/07_final_datasets.svg": "66e1a5474b8e4dfa60b55e3861bc24674374830fbdf17c598a41ee61641b6be1",
   "visualizations/pipeline_overview.svg": "1d8d10585e9ef3cad16efaff7c63a8ace720cd820da6270ac409655d32de11e9"
 }

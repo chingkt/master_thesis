@@ -156,12 +156,10 @@ if a source cannot be parsed, if two files would have the same output name, if
 review metadata lacks both title and DOI, or if a study does not contain a
 Boolean inclusion flag and a publication list.
 
-Figure~\ref{fig:cochrane-stage-1} shows \num{7630} reviews,
-\num{376204} raw study entries, and \num{528500} raw publication records.
-The lower ``parser boundary'' repeats these three counts deliberately:
+Figure~\ref{fig:cochrane-stage-1} shows the parser boundary:
 \num{7630} input review documents become \num{7630} review JSON documents
-without filtering, and all \num{376204} study entries and \num{528500}
-citation occurrences cross that boundary. The mean is
+without filtering, while all \num{376204} study entries and \num{528500}
+citation occurrences cross the same boundary. The mean is
 \(528500/376204=1.40\) publication occurrences per study entry.
 \num{137} study entries have no parsed publication, \num{324829} have exactly
 one, and \num{51238} have more than one; the three groups sum to the
@@ -825,7 +823,7 @@ can contribute to several category rows. For example, the four displayed PDF
 counts sum to \num{4839}, while only \num{4392} distinct selected PubMed
 publications have downloaded files.
 
-\paragraph{Publication years and composition.}
+\paragraph{Publication years and PDF coverage.}
 The selected PubMed year distribution is divided into six ranges:
 \num{1434} before 1980, \num{3408} in 1980--1989, \num{7945} in
 1990--1999, \num{16000} in 2000--2009, \num{15879} in 2010--2019, and
@@ -833,14 +831,11 @@ The selected PubMed year distribution is divided into six ranges:
 ranges also explain the coarser Stage~6 ``before 2000'' count:
 \(1434+3408+7945=12787\).
 
-The composition panel makes the remaining arithmetic explicit:
-\num{46571} PubMed articles plus \num{3300} WHO publications equal
-\num{49871} selected publications. Downloaded PDF coverage is
-\num{4392} of the \num{46571} PubMed articles, or \SI{9.4}{\percent}.
-WHO pages are stored as HTML publications and are therefore excluded from the
-PDF denominator. Finally, the multiplicity panel repeats the partition of
-selected studies: \num{24632} have one publication and \num{7771} have more
-than one, giving the \SI{24.0}{\percent} multi-publication rate.
+The corpus table reports \num{46571} PubMed articles and \num{3300} WHO
+registry records separately; together they form the \num{49871} selected
+publications. Downloaded PDF coverage is \num{4392} of the \num{46571} PubMed
+articles, or \SI{9.4}{\percent}. WHO pages are stored as HTML and are therefore
+excluded from the PDF denominator.
 
 \begin{figure}[p]
   \centering
@@ -850,9 +845,9 @@ than one, giving the \SI{24.0}{\percent} multi-publication rate.
     keepaspectratio
   ]{cochrane_pipeline/07_final_datasets}
   \caption[Stage 7: final Cochrane datasets]{Stage 7 summarizes the final
-  full retrieval corpus, MeSH evaluation corpus, overlapping MeSH categories, PubMed
-  publication years, publication types, PDF coverage, and study
-  multiplicity.}
+  full retrieval corpus, MeSH evaluation corpus, overlapping MeSH categories,
+  PubMed publication years, publication types, multi-publication study counts,
+  and PDF coverage.}
   \label{fig:cochrane-stage-7}
 \end{figure}
 

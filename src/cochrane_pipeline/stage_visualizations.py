@@ -85,6 +85,30 @@ def _kpis(
         )
 
 
+def _note_box(
+    svg: list[str],
+    *,
+    x: int,
+    y: int,
+    width: int,
+    height: int,
+    title: str,
+    lines: list[str],
+) -> None:
+    svg.append(
+        f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="6" '
+        f'fill="{LIGHT_GRAY}"/>'
+    )
+    svg.append(
+        f'<text class="label" x="{x + 18}" y="{y + 31}">{escape(title)}</text>'
+    )
+    for index, line in enumerate(lines):
+        svg.append(
+            f'<text class="note" x="{x + 18}" y="{y + 61 + index * 25}">'
+            f"{escape(line)}</text>"
+        )
+
+
 def _bar(
     svg: list[str],
     *,
@@ -169,35 +193,20 @@ def _stage_01(summary: dict[str, Any], output_path: Path) -> Path:
     parsed = summary["stages"]["parsed"]
     studies = _int(parsed, "study_entity_count")
     publications = _int(parsed, "publication_record_count")
-    zero = _int(parsed, "studies_with_zero_publications")
-    one = _int(parsed, "studies_with_one_publication")
-    multiple = _int(parsed, "studies_with_more_than_one_publication")
     svg = _svg_start(
         "Stage 01",
         "Parse Cochrane Review HTML",
         "One deterministic review JSON per source HTML; no filtering is applied yet",
+        height=500,
     )
-    _kpis(
-        svg,
-        [
-            ("Cochrane reviews", _fmt(_int(parsed, "review_count"))),
-            ("Raw study entries", _fmt(studies)),
-            ("Raw publication records", _fmt(publications)),
-            ("Publications per study entry", f"{publications / studies:.2f}"),
-        ],
-    )
-    svg.append('<text class="section" x="50" y="315">Raw Study Multiplicity</text>')
-    _bar(svg, label="No publication", value=zero, maximum=studies, x=50, y=350, width=850, color=GRAY)
-    _bar(svg, label="One publication", value=one, maximum=studies, x=50, y=405, width=850, color=MID_BLUE)
-    _bar(svg, label=">1 publications", value=multiple, maximum=studies, x=50, y=460, width=850, color=GREEN)
-    svg.append('<text class="section" x="50" y="565">Parser Boundary</text>')
-    _flow_node(svg, x=50, y=600, width=310, title="Review HTML", value=_fmt(_int(parsed, "review_count")))
-    _arrow(svg, 360, 646, 415, 646)
-    _flow_node(svg, x=415, y=600, width=330, title="Review JSON files", value=_fmt(_int(parsed, "review_count")))
-    _arrow(svg, 745, 646, 800, 646)
-    _flow_node(svg, x=800, y=600, width=330, title="Study entries", value=_fmt(studies))
-    _arrow(svg, 1130, 646, 1185, 646)
-    _flow_node(svg, x=1185, y=600, width=365, title="Publication records", value=_fmt(publications))
+    svg.append('<text class="section" x="50" y="180">Parser Boundary</text>')
+    _flow_node(svg, x=50, y=220, width=310, title="Review HTML", value=_fmt(_int(parsed, "review_count")))
+    _arrow(svg, 360, 266, 415, 266)
+    _flow_node(svg, x=415, y=220, width=330, title="Review JSON files", value=_fmt(_int(parsed, "review_count")))
+    _arrow(svg, 745, 266, 800, 266)
+    _flow_node(svg, x=800, y=220, width=330, title="Study entries", value=_fmt(studies))
+    _arrow(svg, 1130, 266, 1185, 266)
+    _flow_node(svg, x=1185, y=220, width=365, title="Publication records", value=_fmt(publications))
     return _finish(svg, output_path)
 
 
@@ -215,32 +224,23 @@ def _stage_02(summary: dict[str, Any], output_path: Path) -> Path:
         "Keep Included Studies Only",
         "Excluded Cochrane studies and their publications are removed from every downstream stage",
     )
-    _kpis(
-        svg,
-        [
-            ("Included study entries", _fmt(included_studies)),
-            ("Study retention", _pct(included_studies, total_studies)),
-            ("Included publication records", _fmt(included_publications)),
-            ("Publication retention", _pct(included_publications, total_publications)),
-        ],
-    )
-    svg.append('<text class="section" x="50" y="315">Included Versus Excluded</text>')
-    _bar(svg, label="Included studies", value=included_studies, maximum=total_studies, x=50, y=350, width=900, color=BLUE)
-    _bar(svg, label="Excluded studies", value=excluded_studies, maximum=total_studies, x=50, y=405, width=900, color=GRAY)
-    _bar(svg, label="Included publications", value=included_publications, maximum=total_publications, x=50, y=480, width=900, color=BLUE)
-    _bar(svg, label="Excluded publications", value=excluded_publications, maximum=total_publications, x=50, y=535, width=900, color=GRAY)
+    svg.append('<text class="section" x="50" y="175">Included Versus Excluded</text>')
+    _bar(svg, label="Included studies", value=included_studies, maximum=total_studies, x=50, y=215, width=900, color=BLUE)
+    _bar(svg, label="Excluded studies", value=excluded_studies, maximum=total_studies, x=50, y=270, width=900, color=GRAY)
+    _bar(svg, label="Included publications", value=included_publications, maximum=total_publications, x=50, y=345, width=900, color=BLUE)
+    _bar(svg, label="Excluded publications", value=excluded_publications, maximum=total_publications, x=50, y=400, width=900, color=GRAY)
     one = _int(included, "included_studies_with_one_publication")
     multiple = _int(included, "included_studies_with_more_than_one_publication")
     zero = included_studies - one - multiple
-    svg.append('<text class="section" x="50" y="640">Included Study Multiplicity</text>')
+    svg.append('<text class="section" x="50" y="515">Included Study Multiplicity</text>')
     for index, (label, value, color) in enumerate(
         (("0 publications", zero, GRAY), ("1 publication", one, MID_BLUE), (">1 publications", multiple, GREEN))
     ):
         x = 50 + index * 500
-        svg.append(f'<rect x="{x}" y="675" width="460" height="85" rx="5" fill="{LIGHT_GRAY}"/>')
-        svg.append(f'<rect x="{x}" y="675" width="12" height="85" fill="{color}"/>')
-        svg.append(f'<text class="value" x="{x + 30}" y="710">{_fmt(value)} ({_pct(value, included_studies)})</text>')
-        svg.append(f'<text class="small" x="{x + 30}" y="740">{escape(label)}</text>')
+        svg.append(f'<rect x="{x}" y="550" width="460" height="85" rx="5" fill="{LIGHT_GRAY}"/>')
+        svg.append(f'<rect x="{x}" y="550" width="12" height="85" fill="{color}"/>')
+        svg.append(f'<text class="value" x="{x + 30}" y="585">{_fmt(value)} ({_pct(value, included_studies)})</text>')
+        svg.append(f'<text class="small" x="{x + 30}" y="615">{escape(label)}</text>')
     return _finish(svg, output_path)
 
 
@@ -253,18 +253,9 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
             "Publications deduplicate by PMID, study entries merge across "
             "reviews, and publications linked to multiple studies are removed"
         ),
+        height=760,
     )
-    _kpis(
-        svg,
-        [
-            ("Valid PMID occurrences", _fmt(_int(normalized, "source_publication_records_with_valid_pmid"))),
-            ("Unique PMID publications", _fmt(_int(normalized, "unique_pmid_publication_count"))),
-            ("Deduplicated studies", _fmt(_int(normalized, "study_cluster_count"))),
-            ("Study-publication links", _fmt(_int(normalized, "study_publication_link_count"))),
-            ("Studies with >1 publication", _fmt(_int(normalized, "studies_with_more_than_one_publication"))),
-        ],
-    )
-    svg.append('<text class="section" x="50" y="315">Publication Track</text>')
+    svg.append('<text class="section" x="50" y="175">Publication Track</text>')
     publication_nodes = [
         ("Included publication occurrences", _int(normalized, "source_publication_records_seen")),
         ("Valid PMID occurrences", _int(normalized, "source_publication_records_with_valid_pmid")),
@@ -272,10 +263,10 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
     ]
     for index, (label, value) in enumerate(publication_nodes):
         x = 50 + index * 520
-        _flow_node(svg, x=x, y=345, width=450, title=label, value=_fmt(value))
+        _flow_node(svg, x=x, y=205, width=450, title=label, value=_fmt(value))
         if index < len(publication_nodes) - 1:
-            _arrow(svg, x + 450, 391, x + 520, 391)
-    svg.append('<text class="section" x="50" y="490">Cross-Review Study Deduplication</text>')
+            _arrow(svg, x + 450, 251, x + 520, 251)
+    svg.append('<text class="section" x="50" y="350">Cross-Review Study Deduplication</text>')
     study_nodes = [
         ("Included study entries", _int(normalized, "included_study_entities_seen")),
         ("Study entries with PMID links", _int(normalized, "study_entity_count")),
@@ -289,14 +280,26 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
         _flow_node(
             svg,
             x=x,
-            y=520,
+            y=380,
             width=450,
             title=label,
             value=_fmt(value),
             fill=LIGHT_GREEN if index == 2 else LIGHT_BLUE,
         )
         if index < len(study_nodes) - 1:
-            _arrow(svg, x + 450, 566, x + 520, 566)
+            _arrow(svg, x + 450, 426, x + 520, 426)
+    _note_box(
+        svg,
+        x=50,
+        y=535,
+        width=1500,
+        height=125,
+        title="PMID ambiguity filter",
+        lines=[
+            "A PMID is ambiguous when it remains linked to more than one deduplicated study.",
+            "The publication and all of its links are removed so every retained publication has one study label.",
+        ],
+    )
     return _finish(svg, output_path)
 
 
@@ -304,28 +307,16 @@ def _stage_04(summary: dict[str, Any], output_path: Path) -> Path:
     available = summary["stages"]["pdf_available"]
     downloaded = summary["stages"]["pdf_downloaded"]
     normalized_count = _int(available, "source_normalized_publication_count")
-    embeddable_count = _int(available, "embeddable_publication_count")
-    abstract_count = _int(available, "abstract_nonempty_publication_count")
     candidate_count = _int(available, "computed_openalex_pdf_available_publication_count")
     target_count = _int(downloaded, "endpoint_verified_target_publication_count")
     downloaded_count = _int(downloaded, "downloaded_verified_publication_count")
-    failed_count = _int(downloaded, "unavailable_publication_count")
     svg = _svg_start(
         "Stage 04",
         "Enrich Metadata and Audit PDF Coverage",
         "Text determines dataset eligibility; PDF qualification is tracked independently from membership",
+        height=680,
     )
-    _kpis(
-        svg,
-        [
-            ("PubMed + OpenAlex metadata", _fmt(normalized_count)),
-            ("Text-embeddable", _fmt(embeddable_count)),
-            ("Abstract available", _fmt(abstract_count)),
-            ("Downloaded verified PDFs", _fmt(downloaded_count)),
-            ("PDF coverage", _pct(downloaded_count, embeddable_count)),
-        ],
-    )
-    svg.append('<text class="section" x="50" y="315">PDF Qualification and Download Funnel</text>')
+    svg.append('<text class="section" x="50" y="175">PDF Qualification and Download Funnel</text>')
     funnel = [
         ("Publications enriched with\nPubMed + OpenAlex metadata", normalized_count),
         ("OpenAlex availability signal", candidate_count),
@@ -337,14 +328,14 @@ def _stage_04(summary: dict[str, Any], output_path: Path) -> Path:
         _flow_node(
             svg,
             x=x,
-            y=345,
+            y=205,
             width=315,
             title=label,
             value=_fmt(value),
             fill=LIGHT_GREEN if index == 3 else LIGHT_BLUE,
         )
         if index < len(funnel) - 1:
-            _arrow(svg, x + 315, 391, x + 370, 391)
+            _arrow(svg, x + 315, 251, x + 370, 251)
     gate_labels = [
         ("route signal", 393),
         ("public URL + PDF signature", 763),
@@ -352,32 +343,49 @@ def _stage_04(summary: dict[str, Any], output_path: Path) -> Path:
     ]
     for label, x in gate_labels:
         svg.append(
-            f'<text class="small" x="{x}" y="455" text-anchor="middle">'
+            f'<text class="small" x="{x}" y="315" text-anchor="middle">'
             f"{escape(label)}</text>"
         )
-    svg.append('<text class="section" x="50" y="500">Successful Retrieval Routes</text>')
-    transports = downloaded.get("downloaded_by_transport_type") or {}
-    sources = downloaded.get("downloaded_by_source_type") or {}
-    standard_http_count = int(transports.get("standard", 0)) + int(
-        transports.get("recovered_existing", 0)
+    svg.append('<text class="section" x="50" y="385">Funnel Definitions</text>')
+    _note_box(
+        svg,
+        x=50,
+        y=420,
+        width=480,
+        height=165,
+        title="Metadata enriched",
+        lines=[
+            "PubMed title, abstract and MeSH metadata,",
+            "plus OpenAlex work and access metadata,",
+            "are joined to each PMID publication.",
+        ],
     )
-    route_rows = [
-        ("Standard HTTP", standard_http_count, BLUE),
-        ("Open-ended range", int(transports.get("open_ended_range", 0)), GREEN),
-        ("Browser recovery", int(sources.get("browser_recovered_public_url", 0)), GRAY),
-    ]
-    maximum_route = max(value for _, value, _ in route_rows)
-    for index, (label, value, color) in enumerate(route_rows):
-        _bar(
-            svg,
-            label=label,
-            value=value,
-            maximum=maximum_route,
-            x=50,
-            y=535 + index * 58,
-            width=1200,
-            color=color,
-        )
+    _note_box(
+        svg,
+        x=560,
+        y=420,
+        width=480,
+        height=165,
+        title="OpenAlex availability signal",
+        lines=[
+            "OpenAlex reports a candidate PDF location.",
+            "This is an availability hint, not proof that",
+            "the URL returns a valid PDF.",
+        ],
+    )
+    _note_box(
+        svg,
+        x=1070,
+        y=420,
+        width=480,
+        height=165,
+        title="No-API-key URL",
+        lines=[
+            "The route is accessible without an OpenAlex",
+            "content API key and must pass HTTP and",
+            "PDF-signature verification.",
+        ],
+    )
     return _finish(svg, output_path)
 
 
@@ -462,6 +470,8 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
     excluded_pairs = _int(
         association_filter, "excluded_study_registration_association_count"
     )
+    rejected = _int(who, "rejected_html_page_count")
+    missing_response = eligible_pairs - accepted - rejected
     svg = _svg_start(
         "Stage 05",
         (
@@ -486,7 +496,7 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
         y=135,
     )
     svg.append(
-        f'<text class="section" x="50" y="295">'
+        f'<text class="section" x="50" y="285">'
         f"Accepted WHO Publications by Source Registry ({_fmt(accepted)} total)</text>"
     )
     registry_display_names = {
@@ -511,10 +521,34 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
             value=value,
             maximum=registry_maximum,
             x=50,
-            y=335 + index * 60,
+            y=320 + index * 52,
             width=1050,
             color=BLUE,
         )
+    _note_box(
+        svg,
+        x=50,
+        y=750,
+        width=735,
+        height=125,
+        title="Ambiguous pairs",
+        lines=[
+            "A study has several candidate IDs, an ID maps to",
+            "several studies, or both. These pairs are excluded before lookup.",
+        ],
+    )
+    _note_box(
+        svg,
+        x=815,
+        y=750,
+        width=735,
+        height=125,
+        title="Eligible pairs versus accepted records",
+        lines=[
+            f"{_fmt(eligible_pairs)} eligible pairs yield {_fmt(accepted)} accepted records:",
+            f"{_fmt(rejected)} pages fail content checks and {_fmt(missing_response)} lack a stored response.",
+        ],
+    )
     return _finish(svg, output_path)
 
 
@@ -529,18 +563,17 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
     svg = _svg_start(
         "Stage 07",
         "Final Publication Corpora",
-        "All retained publications link to exactly one study",
-        height=1250,
+        "PubMed articles and WHO registry records are reported separately",
+        height=1120,
     )
     headers = [
         "Corpus",
         "Studies",
-        "Publications",
-        "WHO",
-        "Study-pub. links",
+        "PubMed articles",
+        "WHO registry records",
         "Studies >1 pub.",
     ]
-    widths = [360, 190, 230, 160, 280, 280]
+    widths = [440, 220, 300, 320, 220]
     x0 = 50
     y0 = 145
     header_height = 68
@@ -558,9 +591,8 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
         values = [
             dataset,
             _fmt(studies),
-            _fmt(_int(row, "unique_publication_count")),
+            _fmt(int(publication_types.get("pubmed_article", 0))),
             _fmt(int(publication_types.get("who_trial_registration", 0))),
-            _fmt(_int(row, "study_publication_link_count")),
             _fmt(multiple),
         ]
         svg.append(f'<rect x="{x0}" y="{y}" width="1500" height="{row_height}" fill="{fill}"/>')
@@ -576,11 +608,10 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
         "Category",
         "Studies",
         "Studies >1 pub.",
-        "Publications",
-        "WHO",
-        "Study-pub. links",
+        "PubMed articles",
+        "WHO registry records",
     ]
-    category_widths = [410, 190, 230, 240, 170, 260]
+    category_widths = [460, 190, 250, 270, 330]
     category_y = 410
     category_header_height = 62
     category_row_height = 58
@@ -598,13 +629,13 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
         y = category_y + category_header_height + index * category_row_height
         studies = _int(row, "study_count")
         multiple = _int(row, "studies_with_more_than_one_publication")
+        publication_types = row.get("publication_type_counts") or {}
         values = [
             str(row.get("category_name") or row.get("category_id") or ""),
             _fmt(studies),
             _fmt(multiple),
-            _fmt(_int(row, "unique_publication_count")),
-            _fmt(int(row.get("who_trialsearch_publication_count") or 0)),
-            _fmt(_int(row, "study_publication_link_count")),
+            _fmt(int(publication_types.get("pubmed_article", 0))),
+            _fmt(int(publication_types.get("who_trial_registration", 0))),
         ]
         fill = LIGHT_BLUE if index % 2 == 0 else "#F5F8FA"
         svg.append(
@@ -650,52 +681,26 @@ def _stage_07(summary: dict[str, Any], output_path: Path) -> Path:
             color=MID_BLUE,
         )
 
-    composition_x = 860
-    svg.append(
-        f'<text class="section" x="{composition_x}" y="785">MeSH Corpus Publication Composition</text>'
-    )
+    coverage_x = 860
     publication_types = selected.get("publication_type_counts") or {}
     pubmed_count = int(publication_types.get("pubmed_article", 0))
-    who_count = int(publication_types.get("who_trial_registration", 0))
-    total_count = _int(selected, "unique_publication_count")
     composition_width = 640
-    pubmed_width = composition_width * pubmed_count / total_count if total_count else 0
-    who_width = composition_width * who_count / total_count if total_count else 0
     svg.append(
-        f'<rect x="{composition_x}" y="830" width="{pubmed_width:.1f}" height="38" fill="{MID_BLUE}"/>'
-    )
-    svg.append(
-        f'<rect x="{composition_x + pubmed_width:.1f}" y="830" width="{who_width:.1f}" height="38" fill="{GRAY}"/>'
-    )
-    svg.append(
-        f'<text class="value" x="{composition_x}" y="905">'
-        f'{_fmt(pubmed_count)} PubMed + {_fmt(who_count)} WHO = {_fmt(total_count)} publications</text>'
-    )
-    svg.append(
-        f'<text class="section" x="{composition_x}" y="975">Downloaded PDF Coverage</text>'
+        f'<text class="section" x="{coverage_x}" y="785">Downloaded PDF Coverage</text>'
     )
     downloaded = _int(selected, "downloaded_pdf_publication_count")
     downloaded_width = (
         composition_width * downloaded / pubmed_count if pubmed_count else 0
     )
     svg.append(
-        f'<rect x="{composition_x}" y="1000" width="{composition_width}" height="32" rx="3" fill="{LIGHT_GRAY}"/>'
+        f'<rect x="{coverage_x}" y="830" width="{composition_width}" height="32" rx="3" fill="{LIGHT_GRAY}"/>'
     )
     svg.append(
-        f'<rect x="{composition_x}" y="1000" width="{downloaded_width:.1f}" height="32" rx="3" fill="{GREEN}"/>'
+        f'<rect x="{coverage_x}" y="830" width="{downloaded_width:.1f}" height="32" rx="3" fill="{GREEN}"/>'
     )
     svg.append(
-        f'<text class="value" x="{composition_x}" y="1068">'
+        f'<text class="value" x="{coverage_x}" y="900">'
         f'{_fmt(downloaded)} of {_fmt(pubmed_count)} PubMed publications ({_pct(downloaded, pubmed_count)})</text>'
-    )
-    one = _int(selected, "studies_with_one_publication")
-    multiple = _int(selected, "studies_with_more_than_one_publication")
-    svg.append(
-        f'<text class="section" x="{composition_x}" y="1135">MeSH Corpus Study Multiplicity</text>'
-    )
-    svg.append(
-        f'<text class="value" x="{composition_x}" y="1175">'
-        f'{_fmt(one)} with 1 publication   |   {_fmt(multiple)} with >1 publication</text>'
     )
     return _finish(svg, output_path)
 

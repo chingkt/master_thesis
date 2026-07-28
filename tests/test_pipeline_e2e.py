@@ -184,6 +184,15 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
         assert "footnote" not in content
     parse_visualization = stage_visualization_paths[0].read_text(encoding="utf-8")
     assert "Input mode" not in parse_visualization
+    assert "Parser Boundary" in parse_visualization
+    assert "Raw Study Multiplicity" not in parse_visualization
+    assert "Publications per study entry" not in parse_visualization
+    included_visualization = stage_visualization_paths[1].read_text(
+        encoding="utf-8"
+    )
+    assert "Study retention" not in included_visualization
+    assert "Publication retention" not in included_visualization
+    assert "Included Versus Excluded" in included_visualization
     normalize_visualization = stage_visualization_paths[2].read_text(
         encoding="utf-8"
     )
@@ -191,12 +200,18 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "Unique PMID publications" in normalize_visualization
     assert "Study entries with PMID links" in normalize_visualization
     assert "study entities" not in normalize_visualization.casefold()
-    assert "Deduplicated studies" in normalize_visualization
     assert "Cross-Review Study Deduplication" in normalize_visualization
+    assert "PMID ambiguity filter" in normalize_visualization
+    assert "linked to more than one deduplicated study" in normalize_visualization
+    assert "Study-publication links" not in normalize_visualization
     assert "Trial Registration Extraction" not in normalize_visualization
     pdf_visualization = stage_visualization_paths[3].read_text(encoding="utf-8")
     assert "PDF Qualification and Download Funnel" in pdf_visualization
     assert "public URL + PDF signature" in pdf_visualization
+    assert "Metadata enriched" in pdf_visualization
+    assert "OpenAlex availability signal" in pdf_visualization
+    assert "No-API-key URL" in pdf_visualization
+    assert "Successful Retrieval Routes" not in pdf_visualization
     assert "Optional PDF Coverage Branch" not in pdf_visualization
     assert "Pipeline Overview" in stage_visualization_paths[-1].read_text(
         encoding="utf-8"
@@ -204,6 +219,8 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     who_visualization = stage_visualization_paths[4].read_text(encoding="utf-8")
     assert "Accepted WHO Publications by Source Registry" in who_visualization
     assert "Eligible one-to-one pairs" in who_visualization
+    assert "Ambiguous pairs" in who_visualization
+    assert "Eligible pairs versus accepted records" in who_visualization
     assert "ClinicalTrials.gov" in who_visualization
     assert "Replay Status" not in who_visualization
     assert "Strict page-marker" not in who_visualization
@@ -228,7 +245,11 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "MeSH Evaluation Corpus by Category" in final_visualization
     assert "MeSH-Corpus PubMed Publication Years" in final_visualization
     assert ">Unknown<" not in final_visualization
-    assert "MeSH Corpus Publication Composition" in final_visualization
+    assert "PubMed articles" in final_visualization
+    assert "WHO registry records" in final_visualization
+    assert "Study-pub. links" not in final_visualization
+    assert "MeSH Corpus Publication Composition" not in final_visualization
+    assert "MeSH Corpus Study Multiplicity" not in final_visualization
     assert "Downloaded PDF Coverage" in final_visualization
     assert "Pubs &gt;1 study" not in final_visualization
     assert "Multi-publication rate" not in final_visualization
