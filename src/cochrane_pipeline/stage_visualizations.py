@@ -279,7 +279,10 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
     study_nodes = [
         ("Included study entries", _int(normalized, "included_study_entities_seen")),
         ("Study entries with PMID links", _int(normalized, "study_entity_count")),
-        ("Deduplicated studies", _int(normalized, "study_cluster_count")),
+        (
+            "Studies retained after\nPMID ambiguity filter",
+            _int(normalized, "study_cluster_count"),
+        ),
     ]
     for index, (label, value) in enumerate(study_nodes):
         x = 50 + index * 520
@@ -449,6 +452,16 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
     who = summary["stages"]["who"]
     in_progress = who.get("collection_status") == "in_progress"
     accepted = _int(who, "who_publication_count")
+    association_filter = who.get("trial_registration_association_filter") or {}
+    pre_filter_ids = _int(
+        association_filter, "pre_filter_candidate_trial_registration_id_count"
+    )
+    eligible_pairs = _int(
+        association_filter, "eligible_study_registration_association_count"
+    )
+    excluded_pairs = _int(
+        association_filter, "excluded_study_registration_association_count"
+    )
     svg = _svg_start(
         "Stage 05",
         (
@@ -459,12 +472,22 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
         (
             "Read-only progress snapshot; validated HTML is retained while the live collector continues"
             if in_progress
-            else "Reuse cached HTML and retain only structurally populated TrialSearch records as publications"
+            else "Require a unique study-ID association, then retain only populated TrialSearch records"
         ),
     )
+    _kpis(
+        svg,
+        [
+            ("Candidate registration IDs", _fmt(pre_filter_ids)),
+            ("Eligible one-to-one pairs", _fmt(eligible_pairs)),
+            ("Excluded ambiguous pairs", _fmt(excluded_pairs)),
+            ("Accepted WHO publications", _fmt(accepted)),
+        ],
+        y=135,
+    )
     svg.append(
-        f'<text class="section" x="50" y="175">'
-        f"Useful WHO Publications by Source Registry ({_fmt(accepted)} total)</text>"
+        f'<text class="section" x="50" y="295">'
+        f"Accepted WHO Publications by Source Registry ({_fmt(accepted)} total)</text>"
     )
     registry_display_names = {
         "Clinical Trials Registry India": "CTRI",
@@ -488,7 +511,7 @@ def _stage_05_who(summary: dict[str, Any], output_path: Path) -> Path:
             value=value,
             maximum=registry_maximum,
             x=50,
-            y=220 + index * 68,
+            y=335 + index * 60,
             width=1050,
             color=BLUE,
         )
@@ -700,7 +723,7 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         ("02 Included", "remove excluded studies"),
         ("03 Normalize", "PMID and study dedup"),
         ("04 Enrich", "metadata and PDF audit"),
-        ("05 WHO", "augment and finalize studies"),
+        ("05 WHO", "strict study-ID augmentation"),
         ("06 MeSH", "evaluation corpus"),
         ("07 Export", "final views"),
     ]
@@ -715,8 +738,11 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
     study_track = [
         ("Raw study entries", _int(parsed, "study_entity_count")),
         ("Included study entries", _int(included, "study_entity_count")),
-        ("Deduplicated studies", _int(normalized, "study_cluster_count")),
-        ("Studies after WHO deduplication", _int(vector, "study_count")),
+        (
+            "Studies retained after\nPMID ambiguity filter",
+            _int(normalized, "study_cluster_count"),
+        ),
+        ("Final full-corpus studies", _int(vector, "study_count")),
     ]
     for index, (label, value) in enumerate(study_track):
         x = 50 + index * 380
@@ -738,7 +764,10 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
     publication_track = [
         ("Raw records", _int(parsed, "publication_record_count")),
         ("Included records", _int(included, "publication_record_count")),
-        ("Unique PMIDs", _int(normalized, "unique_pmid_publication_count")),
+        (
+            "PMID publications after\nambiguity filter",
+            _int(normalized, "unique_pmid_publication_count"),
+        ),
         ("Full retrieval corpus", _int(vector, "unique_publication_count")),
     ]
     for index, (label, value) in enumerate(publication_track):
@@ -764,7 +793,7 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         fill=LIGHT_GREEN,
     )
     svg.append('<text class="section" x="50" y="730">WHO Augmentation</text>')
-    svg.append(f'<text class="value" x="50" y="775">{_fmt(_int(who, "who_publication_count"))} validated WHO publications</text>')
+    svg.append(f'<text class="value" x="50" y="775">{_fmt(_int(who, "who_publication_count"))} verified WHO publications</text>')
     svg.append(
         '<text class="small" x="50" y="805">Linked to studies with '
         "text-eligible PubMed publications; each retained publication links "

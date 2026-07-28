@@ -2010,34 +2010,47 @@ def _pre_who_vector_scope(
     return vector_publications, vector_studies, vector_links
 
 
-def _candidate_trial_ids(config: PipelineConfig) -> dict[str, dict[str, Any]]:
-    _, vector_studies, _ = _pre_who_vector_scope(config)
-    vector_entities = {
-        str(entity_id)
-        for study in vector_studies
-        for entity_id in study.get("study_entity_ids") or []
+def select_unique_trial_registration_candidates(
+    vector_studies: Iterable[dict[str, Any]],
+    evidence_rows: Iterable[dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    studies = list(vector_studies)
+    study_by_id = {str(row["study_id"]): row for row in studies}
+    study_id_by_entity = {
+        str(entity_id): study_id
+        for study_id, row in study_by_id.items()
+        for entity_id in row.get("study_entity_ids") or []
     }
-    candidates: dict[str, dict[str, Any]] = {}
-    for row in read_jsonl(
-        stage_dir(config, "03-normalize") / "trial_registration_evidence.jsonl"
-    ):
+    raw_candidates: dict[str, dict[str, Any]] = {}
+    study_registration_ids: dict[str, set[str]] = defaultdict(set)
+    registration_study_ids: dict[str, set[str]] = defaultdict(set)
+    association_entity_ids: dict[tuple[str, str], set[str]] = defaultdict(set)
+
+    for row in evidence_rows:
         entity_id = str(row["study_entity_id"])
-        if entity_id not in vector_entities:
+        study_id = study_id_by_entity.get(entity_id)
+        if study_id is None:
             continue
         trial_id = str(row["trial_registration_id"])
-        entry = candidates.setdefault(
+        study_registration_ids[study_id].add(trial_id)
+        registration_study_ids[trial_id].add(study_id)
+        association_entity_ids[(study_id, trial_id)].add(entity_id)
+        entry = raw_candidates.setdefault(
             trial_id,
             {
                 "trial_registration_id": trial_id,
                 "registries": set(),
                 "study_entity_ids": set(),
+                "study_ids": set(),
                 "evidence": [],
             },
         )
         entry["registries"].add(str(row.get("registry") or "unknown"))
         entry["study_entity_ids"].add(entity_id)
+        entry["study_ids"].add(study_id)
         entry["evidence"].append(
             {
+                "study_entity_id": entity_id,
                 "registry": row.get("registry"),
                 "confidence": row.get("confidence"),
                 "source_fields": sorted(
@@ -2049,14 +2062,105 @@ def _candidate_trial_ids(config: PipelineConfig) -> dict[str, dict[str, Any]]:
                 ),
             }
         )
-    return {
-        trial_id: {
-            **entry,
-            "registries": sorted(entry["registries"]),
-            "study_entity_ids": sorted(entry["study_entity_ids"]),
-        }
-        for trial_id, entry in sorted(candidates.items())
+
+    eligible_candidates: dict[str, dict[str, Any]] = {}
+    excluded_associations: list[dict[str, Any]] = []
+    exclusion_reason_counts: Counter[str] = Counter()
+    for study_id in sorted(study_registration_ids):
+        study_trial_ids = study_registration_ids[study_id]
+        for trial_id in sorted(study_trial_ids):
+            trial_study_ids = registration_study_ids[trial_id]
+            reasons = []
+            if len(study_trial_ids) != 1:
+                reasons.append("study_has_multiple_registration_ids")
+            if len(trial_study_ids) != 1:
+                reasons.append("registration_id_links_multiple_studies")
+            if reasons:
+                exclusion_reason_counts.update(reasons)
+                excluded_associations.append(
+                    {
+                        "study_id": study_id,
+                        "trial_registration_id": trial_id,
+                        "study_registration_id_count": len(study_trial_ids),
+                        "registration_id_study_count": len(trial_study_ids),
+                        "study_entity_ids": sorted(
+                            association_entity_ids[(study_id, trial_id)]
+                        ),
+                        "reasons": reasons,
+                    }
+                )
+                continue
+
+            raw = raw_candidates[trial_id]
+            eligible_candidates[trial_id] = {
+                **raw,
+                "registries": sorted(raw["registries"]),
+                "study_entity_ids": sorted(raw["study_entity_ids"]),
+                "study_ids": sorted(raw["study_ids"]),
+            }
+
+    eligible_study_ids = {
+        str(candidate["study_ids"][0]) for candidate in eligible_candidates.values()
     }
+    excluded_study_ids = {
+        str(row["study_id"]) for row in excluded_associations
+    }
+    excluded_trial_ids = {
+        str(row["trial_registration_id"]) for row in excluded_associations
+    }
+    statistics = {
+        "policy": {
+            "requires_exactly_one_registration_id_per_study": True,
+            "requires_exactly_one_study_per_registration_id": True,
+            "evaluated_before_trialsearch_lookup": True,
+            "excluded_studies_remain_in_pubmed_corpus": True,
+        },
+        "pre_filter_candidate_study_count": len(study_registration_ids),
+        "pre_filter_candidate_trial_registration_id_count": len(
+            registration_study_ids
+        ),
+        "pre_filter_study_registration_association_count": sum(
+            len(values) for values in study_registration_ids.values()
+        ),
+        "eligible_candidate_study_count": len(eligible_study_ids),
+        "eligible_candidate_trial_registration_id_count": len(
+            eligible_candidates
+        ),
+        "eligible_study_registration_association_count": len(
+            eligible_candidates
+        ),
+        "excluded_candidate_study_count": len(excluded_study_ids),
+        "excluded_candidate_trial_registration_id_count": len(
+            excluded_trial_ids
+        ),
+        "excluded_study_registration_association_count": len(
+            excluded_associations
+        ),
+        "exclusion_reason_counts": dict(sorted(exclusion_reason_counts.items())),
+    }
+    return (
+        dict(sorted(eligible_candidates.items())),
+        excluded_associations,
+        statistics,
+    )
+
+
+def _trial_registration_candidate_scope(
+    config: PipelineConfig,
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    _, vector_studies, _ = _pre_who_vector_scope(config)
+    return select_unique_trial_registration_candidates(
+        vector_studies,
+        read_jsonl(
+            stage_dir(config, "03-normalize")
+            / "trial_registration_evidence.jsonl"
+        ),
+    )
+
+
+def _candidate_trial_ids(config: PipelineConfig) -> dict[str, dict[str, Any]]:
+    candidates, _, _ = _trial_registration_candidate_scope(config)
+    return candidates
 
 
 def _configured_manifest_rows(
@@ -2295,9 +2399,14 @@ def who_stage(context: StageContext) -> StageResult:
     manifest_path = output_dir / "manifest.jsonl"
     publication_path = output_dir / "who_publications.jsonl"
     link_path = output_dir / "study_entity_publication_links.jsonl"
+    excluded_association_path = (
+        output_dir / "excluded_trial_registration_associations.jsonl"
+    )
     missing_path = output_dir / "missing_trial_registration_ids.jsonl"
     summary_path = output_dir / "summary.json"
-    candidates = _candidate_trial_ids(config)
+    candidates, excluded_associations, association_statistics = (
+        _trial_registration_candidate_scope(config)
+    )
     old_manifest = _configured_manifest_rows(config, manifest_path)
     fetched_html_dir.mkdir(parents=True, exist_ok=True)
     rejected_html_dir.mkdir(parents=True, exist_ok=True)
@@ -2418,6 +2527,7 @@ def who_stage(context: StageContext) -> StageResult:
             {
                 **result,
                 "registries": candidate["registries"],
+                "study_ids": candidate["study_ids"],
                 "study_entity_ids": candidate["study_entity_ids"],
             }
         )
@@ -2492,6 +2602,7 @@ def who_stage(context: StageContext) -> StageResult:
         for row in manifest_rows
     )
     summary = {
+        "trial_registration_association_filter": association_statistics,
         "acceptance_policy": {
             "matching_dedicated_record_id": True,
             "requires_public_or_scientific_title": True,
@@ -2534,6 +2645,7 @@ def who_stage(context: StageContext) -> StageResult:
     write_jsonl(manifest_path, sorted(manifest_rows, key=lambda row: row["trial_registration_id"]))
     write_jsonl(publication_path, sorted(publication_rows, key=lambda row: row["publication_id"]))
     write_jsonl(link_path, sorted(link_rows, key=lambda row: (row["study_entity_id"], row["publication_id"])))
+    write_jsonl(excluded_association_path, excluded_associations)
     write_jsonl(
         missing_path,
         [
@@ -2582,6 +2694,7 @@ def who_stage(context: StageContext) -> StageResult:
             manifest_path,
             publication_path,
             link_path,
+            excluded_association_path,
             missing_path,
             summary_path,
             *vector_outputs,
@@ -2952,7 +3065,7 @@ def _finalize_who_vector_scope(
             "vector_scope_after_who": after_summary,
             "one_to_one_publication_link_filter": {
                 "applied": config.require_one_to_one_publication_links,
-                "stage": "after WHO study deduplication and publication linking",
+                "stage": "after strict WHO publication linking",
                 "publications_excluded": len(ambiguous_final_publication_ids),
                 "remaining_publications_linked_to_multiple_studies": (
                     after_summary["publications_linked_to_multiple_studies"]
@@ -2962,6 +3075,7 @@ def _finalize_who_vector_scope(
             "study_reduction_from_verified_registration_ids": (
                 before_summary["study_count"] - after_summary["study_count"]
             ),
+            "registration_id_assisted_study_merging_enabled": False,
         },
     )
 
@@ -4144,9 +4258,11 @@ def export_stage(context: StageContext) -> StageResult:
             "",
             "Only studies marked included by Cochrane are retained. PubMed publications are deduplicated by normalized PMID. WHO TrialSearch publications are deduplicated by normalized registration ID and accepted only when a populated TrialSearch record has a matching dedicated record ID, a title, and at least four populated fields.",
             "",
-            "Studies are conservatively deduplicated across reviews using complete pre-filter PMID sets: a shared PMID with Jaccard overlap of at least the configured threshold, or a shared PMID with compatible normalized names. PMID component merges use complete-link evidence to prevent aggregate rows from bridging unrelated trials. Same-review entities are never merged automatically. Validated shared trial IDs may merge existing clusters during WHO augmentation without splitting the initial PMID-based clusters.",
+            "Studies are conservatively deduplicated across reviews using complete pre-filter PMID sets: a shared PMID with Jaccard overlap of at least the configured threshold, or a shared PMID with compatible normalized names. PMID component merges use complete-link evidence to prevent aggregate rows from bridging unrelated studies. Same-review entities are never merged automatically.",
             "",
-            "A publication is embeddable when its normalized title or abstract is non-empty. PDF availability, downloaded files, and OpenAlex API-key routes are retained as independent coverage annotations and never determine dataset membership. Validated WHO TrialSearch publications augment embeddable studies.",
+            "Before WHO lookup, registration associations must be one-to-one in both directions: the deduplicated study must have exactly one candidate registration ID, and that ID must occur in exactly one deduplicated study. Ambiguous associations are exported for audit but cannot create a WHO publication or merge studies. The underlying studies and their PubMed publications remain in the corpus.",
+            "",
+            "A publication is embeddable when its normalized title or abstract is non-empty. PDF availability, downloaded files, and OpenAlex API-key routes are retained as independent coverage annotations and never determine dataset membership. Verified WHO TrialSearch publications augment embeddable studies.",
             "",
             f"The MeSH evaluation corpus is multi-label and uses MeSH prefixes {', '.join(prefix for category in config.categories for prefix in category.tree_prefixes)} with trigger publications no later than {config.max_publication_year}. PubMed MeSH descriptor UIs are resolved to descriptor tree numbers; exact prefix matches and descendants are accepted. A matching publication selects its study, after which all linked full-corpus publications are retained. The one-to-one relationship rule has already been enforced in Stages 03 and 05. One-publication and multi-publication counts are reported separately.",
         ]
@@ -4170,7 +4286,7 @@ def export_stage(context: StageContext) -> StageResult:
         f"  B[\"Included only<br/>{funnel_labels['included_only']}\"]",
         f"  C[\"PMID and study deduplication<br/>{funnel_labels['pmid_normalized_and_study_deduplicated']}\"]",
         f"  D[\"Embeddable PubMed vector<br/>{funnel_labels['embeddable_pubmed_vector']}\"]",
-        f"  E[\"WHO augmentation and final study dedup<br/>{funnel_labels['who_augmented_vector']}\"]",
+        f"  E[\"Strict one-to-one WHO augmentation<br/>{funnel_labels['who_augmented_vector']}\"]",
         f"  F[\"Selected MeSH evaluation<br/>{funnel_labels['selected_evaluation']}\"]",
         f"  G[\"Optional downloaded PDFs<br/>{funnel_labels['downloaded_verified_public_pdfs']}\"]",
         "  A --> B --> C --> D",

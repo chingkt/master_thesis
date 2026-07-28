@@ -14,10 +14,10 @@
   "vector_dataset_without_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "visualizations/01_parse.svg": "3ede55f2a03618fba3b3a1029b9f6973f5041e9f0a59043f8e2d4e89a14db1ae",
   "visualizations/02_included_only.svg": "f59bcff6ef0f87390709f8e71770b1a562a4bf129323215f44e0548ed196c46c",
-  "visualizations/03_normalize_deduplicate.svg": "78399f0d53a73f712a50085862c95045f6290b71ae4773e970dcc7c382852198",
+  "visualizations/03_normalize_deduplicate.svg": "93e4d492288bf2986314191ab163abf75428e0f9105f4da5322adda55b3e4bc1",
   "visualizations/04_pdf_acquisition.svg": "eea5fe2da1bafa48f2528df087a8adf15b9457f9a759353dd26e321deec3d0c7",
-  "visualizations/05_who_augmentation.svg": "2da1d2bf57dc90a3a4843fd7cce80fb9350e630fe4b742a69ab10c9475350944",
+  "visualizations/05_who_augmentation.svg": "228183801e80e8a1d8986c10b6f72de681d865145ae75679777c10e7b322f4af",
   "visualizations/06_mesh_selection.svg": "b23ce5dfcc4639dd7b366941c8b937d4e7e872c86226e67611db475edcf11470",
   "visualizations/07_final_datasets.svg": "3fdbfcd8738e1e75bd25dfdc9503342e0d7e2f29426ba41da7d8aedb704203eb",
-  "visualizations/pipeline_overview.svg": "0f7b6670ab3141903d62dc30c1e5be5af9a21830a6a1225cdddf0938b6282665"
+  "visualizations/pipeline_overview.svg": "1d8d10585e9ef3cad16efaff7c63a8ace720cd820da6270ac409655d32de11e9"
 }

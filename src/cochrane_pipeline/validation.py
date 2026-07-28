@@ -444,6 +444,24 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
     linked_publications = {publication_id for _, publication_id in link_keys}
     if linked_publications != known_publications:
         errors.append("Canonical publications are not exactly the linked publications")
+    publication_type_by_id = {
+        str(row["publication_id"]): str(row["publication_type"])
+        for row in publications
+    }
+    who_counts_by_study: Counter[str] = Counter(
+        study_id
+        for study_id, publication_id in link_keys
+        if publication_type_by_id.get(publication_id)
+        == "who_trial_registration"
+    )
+    studies_with_multiple_who = sorted(
+        study_id for study_id, count in who_counts_by_study.items() if count > 1
+    )
+    if studies_with_multiple_who:
+        errors.append(
+            "Studies have multiple WHO TrialSearch publications despite the "
+            f"strict association policy: {studies_with_multiple_who[:5]}"
+        )
     return errors
 
 

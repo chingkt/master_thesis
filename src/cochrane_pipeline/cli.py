@@ -54,7 +54,7 @@ STAGES = [
     ),
     Stage(
         "05-who",
-        "Collect WHO TrialSearch publications and finalize study clusters",
+        "Collect WHO TrialSearch publications from unique study-ID associations",
         who_stage,
     ),
     Stage(

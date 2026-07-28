@@ -125,6 +125,16 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert who_summary["useful_trial_page_count"] == 2
     assert who_summary["rejected_html_page_count"] == 0
     assert who_summary["empty_shell_page_count"] == 0
+    association_filter = who_summary["trial_registration_association_filter"]
+    assert association_filter["policy"] == {
+        "requires_exactly_one_registration_id_per_study": True,
+        "requires_exactly_one_study_per_registration_id": True,
+        "evaluated_before_trialsearch_lookup": True,
+        "excluded_studies_remain_in_pubmed_corpus": True,
+    }
+    assert association_filter["eligible_candidate_study_count"] == 2
+    assert association_filter["eligible_candidate_trial_registration_id_count"] == 2
+    assert association_filter["excluded_study_registration_association_count"] == 0
     assert validate_final_outputs(snapshot_config) == []
 
     snapshot_manifest = create_snapshot_manifest(snapshot_config)
@@ -145,6 +155,7 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     vector = list(read_jsonl(final_dir / "vector_dataset.jsonl"))
     assert all(row["scope"] == "vector_store" for row in vector)
     assert sum(row["who_trialsearch_publication_count"] for row in vector) == 2
+    assert all(row["who_trialsearch_publication_count"] <= 1 for row in vector)
     assert len({value for row in vector for value in row["publication_ids"]}) == 7
     vector_with_openalex = list(
         read_jsonl(final_dir / "vector_dataset_with_openalex.jsonl")
@@ -191,7 +202,8 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
         encoding="utf-8"
     )
     who_visualization = stage_visualization_paths[4].read_text(encoding="utf-8")
-    assert "Useful WHO Publications by Source Registry" in who_visualization
+    assert "Accepted WHO Publications by Source Registry" in who_visualization
+    assert "Eligible one-to-one pairs" in who_visualization
     assert "ClinicalTrials.gov" in who_visualization
     assert "Replay Status" not in who_visualization
     assert "Strict page-marker" not in who_visualization

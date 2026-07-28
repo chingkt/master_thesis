@@ -52,7 +52,7 @@ The construction pipeline consequently preserves five different units:
       One or more study entries conservatively judged to describe the same
       underlying study. \\
     Publication &
-      A globally identified PubMed article or a validated WHO TrialSearch
+      A globally identified PubMed article or a verified WHO TrialSearch
       registration page. \\
     Study--publication link &
       One distinct edge connecting a deduplicated study to a publication. \\
@@ -96,19 +96,19 @@ study track starts with \num{376204} review-specific study entries, retains
 studies. At this point, a publication is \emph{ambiguous} if its identifier
 remains linked to more than one deduplicated study, because it would not have a
 unique study label for evaluation. Removing these publications and all their
-links, applying metadata eligibility, and augmenting with WHO
-records yield \num{72474} final studies represented in the full retrieval
-corpus, of which \num{32365} enter
+links, applying metadata eligibility, and augmenting eligible studies with WHO
+records yield \num{72545} final studies represented in the full retrieval
+corpus, of which \num{32403} enter
 the MeSH evaluation corpus.
 The publication track starts with \num{528500} citation occurrences, retains
 \num{214840} occurrences attached to included study entries, and deduplicates these
 to \num{96963} PMIDs. The Stage~3 publication-ambiguity filter retains \num{93506} of
 them; nine are subsequently excluded because both title and abstract are
-empty. After adding \num{8594} unambiguously linked WHO publications, the full retrieval
-corpus comprises \num{102091} publication records. The \num{9374} downloaded
+empty. After adding \num{7396} unambiguously linked WHO publications, the full retrieval
+corpus comprises \num{100893} publication records. The \num{9374} downloaded
 PDFs are shown as a side branch representing available full text. The full
-retrieval and MeSH evaluation corpora contain, respectively, \num{15443} and
-\num{7915}
+retrieval and MeSH evaluation corpora contain, respectively, \num{15066} and
+\num{7771}
 studies with more than one linked publication. Each of these transitions is
 detailed below.
 
@@ -488,8 +488,9 @@ a registration ID. Hints are not submitted to WHO TrialSearch and are not used
 to merge studies.
 
 Table~\ref{tab:cochrane-registration-multiplicity} quantifies both directions.
-After the PMID and publication-ambiguity filters, \num{9651} associations
-remain between \num{8709} deduplicated studies and \num{9424} candidate IDs.
+After the PMID publication-ambiguity filter and the title-or-abstract
+eligibility rule, \num{9651} associations remain between \num{8709}
+deduplicated studies and \num{9424} candidate IDs.
 Of these IDs, \num{9226} (\SI{97.9}{\percent}) link to one deduplicated study
 and \num{198} (\SI{2.1}{\percent}) link to more than one before TrialSearch
 page verification. This verification, performed in Stage~5, means that the
@@ -522,18 +523,24 @@ the extracted association between that ID and the Cochrane study.
   \end{tabular}
 \end{table}
 
-Multiplicity alone is not sufficient grounds for exclusion. The same study
-can appear in several reviews, so the same ID recurring across study entries
-is expected and can support deduplication. A study entry can also cite more
-than one registry ID, for example because registrations in different
-registries or related protocol registrations are mentioned together. The
-pipeline therefore treats multiplicity as auditable evidence rather than
-automatically choosing or discarding an ID. Stage~5 applies the TrialSearch
-page checks to each candidate, retains the
-same-review merge safeguard, and finally removes any WHO publication that
-still links to more than one deduplicated study. In this run that final rule
-removes \num{126} WHO publications, leaving no ambiguous WHO publication in
-either final corpus.
+Multiplicity is tolerated while evidence is extracted because the same
+underlying study can appear in several reviews and a source field can mention
+registrations for related studies. It is not, however, sufficiently precise
+for automatic WHO augmentation. Before any TrialSearch lookup, Stage~5
+therefore requires a one-to-one association in both directions: a
+deduplicated study must have exactly one candidate registration ID, and that
+ID must occur in exactly one deduplicated study. Of the \num{9651} extracted
+study--ID associations, \num{7693} satisfy both conditions. The remaining
+\num{1958} associations, involving \num{1016} studies and \num{1731} IDs, are
+excluded from WHO augmentation and retained in an audit file. The reason
+counts overlap: \num{1627} excluded associations involve a study with several
+IDs, and \num{425} involve an ID linked to several studies. An association can
+satisfy both descriptions.
+
+This filter removes only the uncertain registration association. It does not
+remove the study or its PubMed publications from the corpus. It also prevents
+a shared registration ID from merging studies and guarantees that no study
+can receive several WHO publications.
 
 The extractor's confidence is syntactic, not a calibrated probability that the
 identifier denotes exactly the study represented by the entry in which it
@@ -543,9 +550,9 @@ WHO TrialSearch page establishes only that the registry record exists and has
 useful content; it does not prove that the Cochrane study entry and registry
 record describe the same underlying study. The association rests on the
 conjunction of the source-text occurrence and the valid registry record. The
-pipeline retains the original context for audit and preserves the same-review
-safeguard, but treats this association as operational evidence rather than
-independent clinical verification.
+pipeline retains the original context for audit and treats a passing
+one-to-one association as operational evidence rather than independent
+clinical verification.
 
 \begin{figure}[p]
   \centering
@@ -633,30 +640,33 @@ and verification state; machine-specific absolute paths are excluded.
   \label{fig:cochrane-stage-4}
 \end{figure}
 
-\subsection{Stage 5: WHO TrialSearch augmentation and final study deduplication}
+\subsection{Stage 5: WHO TrialSearch augmentation}
 \label{subsec:cochrane-stage-5}
 
 After applying the title-or-abstract rule, \num{93497} PubMed publications link
 to \num{72545} studies. The reduction from \num{72554} retained studies in
 Stage~3 to \num{72545} is caused by the nine textless publications: each was the only
 embeddable publication of its study. Trial-registration lookup is performed on
-this complete retrieval scope, before MeSH selection, so registration
-evidence can stabilize study identity once for every downstream view.
+this complete retrieval scope, before MeSH selection, so the same
+high-confidence augmentation policy applies to every downstream view.
 
 The WHO International Clinical Trials Registry Platform (ICTRP) provides one
 search point over registration records supplied by multiple registries
 worldwide~\parencite{whoIctrp}. WHO describes trial registration as the
 publication of an internationally agreed set of information about a study's
 design, conduct, and administration on a public website
-~\parencite{whoTrialRegistration}. For this dataset, a validated TrialSearch
+~\parencite{whoTrialRegistration}. For this dataset, a verified TrialSearch
 record is consequently represented as a publication with type
 \texttt{who\_trial\_registration}; it remains distinguishable from a PubMed
 article.
 
-The registration associations from Stage~3 reduce to \num{9424} unique IDs
-linked to studies in the full retrieval corpus. The pipeline requests each
-normalized ID once and reuses locally stored HTML after validation. \num{9421}
-candidate IDs have stored HTML, leaving three candidates without a stored page.
+The registration associations from Stage~3 contain \num{9424} unique IDs
+linked to \num{8709} studies in the full retrieval corpus. The one-to-one
+association filter described above retains \num{7693} study--ID pairs and
+therefore \num{7693} IDs for lookup. The pipeline requests each eligible
+normalized ID once and reuses locally stored HTML after verification.
+\num{7692} candidate IDs have stored HTML, leaving one prior terminal response
+without a stored page.
 Merely finding the requested string is insufficient because TrialSearch can
 return an empty ASP.NET response shell that echoes the query. A page is useful
 only if its dedicated record field contains the normalized requested ID, it has
@@ -665,37 +675,20 @@ populated. The parsed fields are source registry, registration ID, registration
 date, primary sponsor, public title, scientific title, recruitment status, and
 study type. For example, a page with the matching registration ID, source
 registry, public title, and recruitment status meets the four-field count and
-the separate title requirement. This accepts \num{8720} useful records and
-rejects \num{701} empty, mismatched, or insufficient records. The accepted and
-rejected counts sum to the \num{9421} locally available HTML pages.
+the separate title requirement. This accepts \num{7396} useful records and
+rejects \num{296} empty, mismatched, or insufficient records. The accepted and
+rejected counts sum to the \num{7692} locally available HTML pages.
 
 The registry bars in Figure~\ref{fig:cochrane-stage-5} show the seven largest
 sources among accepted publications: ClinicalTrials.gov contributes
-\num{6563}, ISRCTN \num{829}, ANZCTR \num{380}, IRCT \num{271}, EUCTR
-\num{212}, the Clinical Trials Registry--India (CTRI) \num{142}, and ChiCTR
-\num{129}. These sum to \num{8526}; the remaining \num{194} accepted
-publications come from eight smaller registry groups and bring the total to
-\num{8720}.
+\num{5666}, ISRCTN \num{719}, ANZCTR \num{343}, IRCT \num{256}, the Clinical
+Trials Registry--India (CTRI) \num{119}, ChiCTR \num{118}, and DRKS \num{36}.
+These sum to \num{7257}; the remaining \num{139} accepted publications come
+from seven smaller registry groups and bring the total to \num{7396}.
 
-Each WHO publication is linked to every study entry from which its validated
-registration ID was extracted. When two study entries from different reviews contain the same
-ID and that ID resolves to a populated WHO record, the pipeline treats the
-shared association as additional merge evidence. This is an operational
-assumption, not proof that either study entry is semantically identical to the WHO
-record. The final deduplication pass starts from the deduplicated studies
-produced by Stage~3, so it
-can merge but never split them, and it retains the same-review safeguard.
-Registration evidence merges \num{71} duplicate studies, reducing the number
-of studies represented in the full retrieval corpus from \num{72545} to
-\num{72474}. At this point the pipeline repeats the publication-ambiguity
-filter, because WHO linking can introduce new multi-study publications. It
-removes \num{126} such WHO records from the \num{8720} useful pages. The
-retained \num{8594} WHO publications combine with \num{93497} PubMed
-publications to produce \num{102091} publications and exactly \num{102091}
-links. Thus the full retrieval corpus itself, not only its MeSH subset, has
-zero publications linked to multiple studies.
-Of the final \num{72474} deduplicated studies, \num{64512} originate from one
-study entry and \num{7962} combine two or more review-specific study entries.
+Each accepted WHO publication is linked to exactly one existing deduplicated
+study. Consequently, WHO augmentation preserves the \num{72545} study
+identities and assigns at most one WHO publication to each study.
 
 \begin{figure}[p]
   \centering
@@ -704,9 +697,9 @@ study entry and \num{7962} combine two or more review-specific study entries.
     height=0.78\textheight,
     keepaspectratio
   ]{cochrane_pipeline/05_who_augmentation}
-  \caption[Stage 5: WHO TrialSearch augmentation]{Stage 5 validates cached WHO
-  TrialSearch pages, creates registration publications, and performs the final
-  registration-ID-assisted study deduplication.}
+  \caption[Stage 5: WHO TrialSearch augmentation]{Stage 5 requires a unique
+  study--registration-ID association, verifies cached WHO TrialSearch pages,
+  and creates at most one registration publication per study.}
   \label{fig:cochrane-stage-5}
 \end{figure}
 
@@ -727,29 +720,30 @@ Category assignment is a two-step operation. First, a PubMed publication is a
 selection trigger if it has embeddable text, matches at least one configured
 MeSH category, and has a publication year no later than 2026. Second, every
 other full-corpus publication linked to that study is retained, including
-non-triggering PubMed articles and validated WHO publications. A WHO page
+non-triggering PubMed articles and verified WHO publications. A WHO page
 cannot admit a study by itself. Stage~6 does not need another ambiguity filter:
-the Stage~3 and Stage~5 filters have already removed publications linked to
-more than one study throughout the full retrieval corpus.
+the Stage~3 publication filter and Stage~5 registration-association filter
+already guarantee that every publication links to exactly one study throughout
+the full retrieval corpus.
 
-The WHO-finalized full retrieval corpus represents \num{72474} studies and
-comprises \num{102091} publications. MeSH/year selection retains
-\num{32365} studies and \num{50540} publications. Study retention is
-\(32365/72474\), or approximately \SI{44.7}{\percent}; publication retention
-is approximately \SI{49.5}{\percent}, because selected studies have more publications on
+The WHO-augmented full retrieval corpus represents \num{72545} studies and
+comprises \num{100893} publications. MeSH/year selection retains
+\num{32403} studies and \num{49871} publications. Study retention is
+\(32403/72545\), or approximately \SI{44.7}{\percent}; publication retention
+is approximately \SI{49.4}{\percent}, because selected studies have more publications on
 average.
 
-The evaluation is multi-label. Cancer/neoplasms contains \num{7858} studies,
-cardiovascular diseases \num{9213}, infections \num{9878}, and mental
-disorders \num{7484}. Their sum, \num{34433}, exceeds the \num{32365} unique
+The evaluation is multi-label. Cancer/neoplasms contains \num{7867} studies,
+cardiovascular diseases \num{9225}, infections \num{9884}, and mental
+disorders \num{7495}. Their sum, \num{34471}, exceeds the \num{32403} unique
 selected studies because \num{1956} studies have two selected labels and
-\num{56} have three; \num{30353} have one.
+\num{56} have three; \num{30391} have one.
 
 The Stage~6 year chart contains PubMed publications only. The broad ranges are
-\num{12787} publications before 2000, \num{16002} from 2000--2009,
-\num{15900} from 2010--2019, and \num{1906} from 2020--2026. They sum to
-\num{46595}, the PubMed component of the MeSH evaluation corpus. The remaining
-\num{3945} selected publications are WHO records and have no journal
+\num{12787} publications before 2000, \num{16000} from 2000--2009,
+\num{15879} from 2010--2019, and \num{1905} from 2020--2026. They sum to
+\num{46571}, the PubMed component of the MeSH evaluation corpus. The remaining
+\num{3300} selected publications are WHO records and have no journal
 publication-year field in this schema.
 
 \begin{figure}[p]
@@ -760,7 +754,7 @@ publication-year field in this schema.
     keepaspectratio
   ]{cochrane_pipeline/06_mesh_selection}
   \caption[Stage 6: MeSH selection]{Stage 6 selects the multi-label MeSH
-  evaluation from the WHO-finalized deduplicated studies. Category totals
+  evaluation from the WHO-augmented deduplicated studies. Category totals
   overlap.}
   \label{fig:cochrane-stage-6}
 \end{figure}
@@ -776,19 +770,19 @@ every link to reference an existing study and publication, every study count
 to agree with its distinct links, and every selected study to carry at least
 one configured category.
 
-The full retrieval corpus represents \num{72474} studies through \num{102091}
-unique publication records and \num{102091} study--publication links. Of the
-publications, \num{8594} are WHO records and therefore \num{93497} are PubMed
-articles. \num{15443} studies have more than one publication, a rate of
-\SI{21.3}{\percent}; \num{57031} have exactly one. The corpus also has
+The full retrieval corpus represents \num{72545} studies through \num{100893}
+unique publication records and \num{100893} study--publication links. Of the
+publications, \num{7396} are WHO records and therefore \num{93497} are PubMed
+articles. \num{15066} studies have more than one publication, a rate of
+\SI{20.8}{\percent}; \num{57479} have exactly one. The corpus also has
 \num{9374} downloaded PDFs.
 
-The MeSH evaluation corpus contains \num{32365} studies, \num{50540}
-publications, and \num{50540} links. Its \num{3945} WHO records imply
-\num{46595} PubMed articles. \num{7915} studies have more than one
-publication, or \SI{24.5}{\percent}, while \num{24450} have exactly one.
-The equality \(24450+7915=32365\) confirms that every selected study has at
-least one retained publication. The evaluation corpus contains \num{4393}
+The MeSH evaluation corpus contains \num{32403} studies, \num{49871}
+publications, and \num{49871} links. Its \num{3300} WHO records imply
+\num{46571} PubMed articles. \num{7771} studies have more than one
+publication, or \SI{24.0}{\percent}, while \num{24632} have exactly one.
+The equality \(24632+7771=32403\) confirms that every selected study has at
+least one retained publication. The evaluation corpus contains \num{4392}
 downloaded PDFs.
 
 Neither final corpus contains a study with zero retained publications.
@@ -806,47 +800,47 @@ erroneous; a publication can legitimately describe multiple underlying
 studies, but retaining it would introduce an ambiguous target label.
 
 \paragraph{Category-specific results.}
-For cancer/neoplasms, \num{7858} studies connect to \num{12073} unique
-publications through \num{12073} links. This includes \num{926} WHO
-publications and \num{1005} downloaded PDFs. \num{1740} studies have more than
-one publication, corresponding to \SI{22.1}{\percent}.
+For cancer/neoplasms, \num{7867} studies connect to \num{11875} unique
+publications through \num{11875} links. This includes \num{735} WHO
+publications and \num{1005} downloaded PDFs. \num{1697} studies have more than
+one publication, corresponding to \SI{21.6}{\percent}.
 
-For cardiovascular diseases, \num{9213} studies connect to \num{17410}
-publications through \num{17410} links. The category contains \num{1354} WHO
-publications, \num{1433} downloaded PDFs, and \num{2810}
-multi-publication studies, corresponding to \SI{30.5}{\percent}.
+For cardiovascular diseases, \num{9225} studies connect to \num{17129}
+publications through \num{17129} links. The category contains \num{1086} WHO
+publications, \num{1432} downloaded PDFs, and \num{2774}
+multi-publication studies, corresponding to \SI{30.1}{\percent}.
 
-For infections, \num{9878} studies connect to \num{13364} publications
-through \num{13364} links. Of these publications, \num{921} are WHO records
-and \num{1396} have downloaded PDFs. \num{1653} studies are
-multi-publication studies, or \SI{16.7}{\percent}.
+For infections, \num{9884} studies connect to \num{13164} publications
+through \num{13164} links. Of these publications, \num{745} are WHO records
+and \num{1395} have downloaded PDFs. \num{1611} studies are
+multi-publication studies, or \SI{16.3}{\percent}.
 
-For mental disorders, \num{7484} studies connect to \num{13135}
-publications through \num{13135} links. The category includes \num{1132} WHO
-publications and \num{1011} downloaded PDFs. Its \num{2453}
+For mental disorders, \num{7495} studies connect to \num{12980}
+publications through \num{12980} links. The category includes \num{994} WHO
+publications and \num{1007} downloaded PDFs. Its \num{2422}
 multi-publication studies produce the largest displayed category rate,
-\SI{32.8}{\percent}. Category columns must not be summed to obtain the
+\SI{32.3}{\percent}. Category columns must not be summed to obtain the
 evaluation total: the same multi-label study, its links, and its publications
 can contribute to several category rows. For example, the four displayed PDF
-counts sum to \num{4845}, while only \num{4393} distinct selected PubMed
+counts sum to \num{4839}, while only \num{4392} distinct selected PubMed
 publications have downloaded files.
 
 \paragraph{Publication years and composition.}
 The selected PubMed year distribution is divided into six ranges:
 \num{1434} before 1980, \num{3408} in 1980--1989, \num{7945} in
-1990--1999, \num{16002} in 2000--2009, \num{15900} in 2010--2019, and
-\num{1906} in 2020--2026. These values sum to \num{46595}. The first three
+1990--1999, \num{16000} in 2000--2009, \num{15879} in 2010--2019, and
+\num{1905} in 2020--2026. These values sum to \num{46571}. The first three
 ranges also explain the coarser Stage~6 ``before 2000'' count:
 \(1434+3408+7945=12787\).
 
 The composition panel makes the remaining arithmetic explicit:
-\num{46595} PubMed articles plus \num{3945} WHO publications equal
-\num{50540} selected publications. Downloaded PDF coverage is
-\num{4393} of the \num{46595} PubMed articles, or \SI{9.4}{\percent}.
+\num{46571} PubMed articles plus \num{3300} WHO publications equal
+\num{49871} selected publications. Downloaded PDF coverage is
+\num{4392} of the \num{46571} PubMed articles, or \SI{9.4}{\percent}.
 WHO pages are stored as HTML publications and are therefore excluded from the
 PDF denominator. Finally, the multiplicity panel repeats the partition of
-selected studies: \num{24450} have one publication and \num{7915} have more
-than one, giving the \SI{24.5}{\percent} multi-publication rate.
+selected studies: \num{24632} have one publication and \num{7771} have more
+than one, giving the \SI{24.0}{\percent} multi-publication rate.
 
 \begin{figure}[p]
   \centering
@@ -881,8 +875,12 @@ Review-specific study entries are not overwritten by deduplication;
 deduplicated studies list their source entries, while accepted and blocked
 merge decisions are
 separate audit outputs. Trial-registration matches retain the source field, raw
-text match, and local context. WHO validation records distinguish accepted
-pages from rejected or incomplete responses. Downloaded PDF manifests store a
+text match, and local context. TrialSearch page-verification records
+distinguish accepted pages from rejected or incomplete responses, and the
+Stage~5 association audit
+records every registration link excluded by the strict bidirectional
+association filter.
+Downloaded PDF manifests store a
 relative path, byte size, page count, source route, and SHA-256 rather than a
 machine-specific absolute path. Final statistics are recomputed from the
 exported studies, publications, and links rather than copied from intermediate
@@ -932,10 +930,12 @@ study, which is useful for an evaluation with a unique target. However, a
 publication can legitimately describe multiple underlying studies. Removing
 all such publications sacrifices recall: Stage~3 removes \num{3457}
 publications and leaves \num{3353} studies without a retained publication.
-Likewise, a registration ID occurring in a Cochrane study entry and resolving to a
-WHO record is useful identity evidence but not clinical proof that both records
-describe the same study. The Stage~5 registration-based merges inherit this
-uncertainty.
+Likewise, a registration ID occurring in a Cochrane study entry and resolving
+to a WHO record is useful linking evidence but not clinical proof that both
+records describe the same study. Stage~5 therefore excludes \num{1958}
+non-unique study--ID associations from WHO augmentation. This precision-first
+rule prevents WHO-based study merges and multiple WHO publications per study,
+but it can discard legitimate secondary or cross-registry registrations.
 
 Finally, full-text coverage is incomplete. Only \num{9374} of the
 \num{93506} enriched PubMed publications have a locally downloaded and
