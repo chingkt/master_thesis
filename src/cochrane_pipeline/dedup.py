@@ -168,7 +168,7 @@ def conservative_clusters(
         if study_pmids[left] & study_pmids[right]
     ]
     threshold_tolerance = 1e-12
-    reported_jaccard_thresholds = tuple(value / 10 for value in range(5, 11))
+    reported_jaccard_thresholds = tuple(value / 10 for value in range(11))
     pmid_jaccard_below_threshold = 0
     pmid_jaccard_at_threshold = 0
     pmid_jaccard_above_threshold = 0
@@ -190,19 +190,6 @@ def conservative_clusters(
         )
         for threshold in reported_jaccard_thresholds
     }
-    pmid_jaccard_interval_counts = {
-        f"{lower / 10:.1f}_to_below_{(lower + 1) / 10:.1f}": 0
-        for lower in range(10)
-    }
-    pmid_jaccard_interval_counts["1.0"] = 0
-    for score in pmid_jaccard_scores:
-        if abs(score - 1.0) <= threshold_tolerance:
-            pmid_jaccard_interval_counts["1.0"] += 1
-            continue
-        lower = min(int(score * 10), 9)
-        key = f"{lower / 10:.1f}_to_below_{(lower + 1) / 10:.1f}"
-        pmid_jaccard_interval_counts[key] += 1
-
     for left, right in sorted(candidate_pairs):
         shared_pmids = study_pmids[left] & study_pmids[right]
         shared_trial_ids = verified_trial_ids.get(left, set()) & verified_trial_ids.get(
@@ -320,7 +307,6 @@ def conservative_clusters(
         "pmid_jaccard_cumulative_threshold_counts": (
             pmid_jaccard_cumulative_threshold_counts
         ),
-        "pmid_jaccard_interval_counts": pmid_jaccard_interval_counts,
         "accepted_edge_count": len(accepted),
         "accepted_edge_reasons": dict(sorted(reason_counts.items())),
         "skipped_same_review_pair_count": len(skipped),

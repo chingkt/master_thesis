@@ -14,7 +14,7 @@
   "vector_dataset_without_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "visualizations/01_parse.svg": "3ede55f2a03618fba3b3a1029b9f6973f5041e9f0a59043f8e2d4e89a14db1ae",
   "visualizations/02_included_only.svg": "f59bcff6ef0f87390709f8e71770b1a562a4bf129323215f44e0548ed196c46c",
-  "visualizations/03_normalize_deduplicate.svg": "a72564d080d09f8df899f38108e49b3c268680bdb94eda17d6579cd90b476eb2",
+  "visualizations/03_normalize_deduplicate.svg": "78399f0d53a73f712a50085862c95045f6290b71ae4773e970dcc7c382852198",
   "visualizations/04_pdf_acquisition.svg": "eea5fe2da1bafa48f2528df087a8adf15b9457f9a759353dd26e321deec3d0c7",
   "visualizations/05_who_augmentation.svg": "2da1d2bf57dc90a3a4843fd7cce80fb9350e630fe4b742a69ab10c9475350944",
   "visualizations/06_mesh_selection.svg": "b23ce5dfcc4639dd7b366941c8b937d4e7e872c86226e67611db475edcf11470",

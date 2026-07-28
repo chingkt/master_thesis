@@ -366,6 +366,15 @@ def _one_to_one_publication_links(
     )
 
 
+def _set_size_distribution(values_by_key: dict[str, set[str]]) -> dict[str, int]:
+    return {
+        str(size): count
+        for size, count in sorted(
+            Counter(len(values) for values in values_by_key.values()).items()
+        )
+    }
+
+
 def normalized_stage(context: StageContext) -> StageResult:
     config = context.config
     input_dir = stage_dir(config, "02-included") / "reviews"
@@ -562,6 +571,76 @@ def normalized_stage(context: StageContext) -> StageResult:
     link_summary = summarize_study_publications(
         cluster_links, study_ids=retained_study_ids
     )
+    registration_ids_by_entry: dict[str, set[str]] = defaultdict(set)
+    entries_by_registration_id: dict[str, set[str]] = defaultdict(set)
+    for row in registration_evidence:
+        entry_id = str(row["study_entity_id"])
+        registration_id = str(row["trial_registration_id"])
+        registration_ids_by_entry[entry_id].add(registration_id)
+        entries_by_registration_id[registration_id].add(entry_id)
+
+    registration_ids_by_study = {
+        str(row["study_id"]): set(row.get("trial_registration_ids") or [])
+        for row in cluster_rows
+        if row.get("trial_registration_ids")
+    }
+    studies_by_registration_id: dict[str, set[str]] = defaultdict(set)
+    for study_id, registration_ids in registration_ids_by_study.items():
+        for registration_id in registration_ids:
+            studies_by_registration_id[registration_id].add(study_id)
+
+    registration_multiplicity = {
+        "all_included_study_entries": {
+            "association_count": sum(
+                len(values) for values in registration_ids_by_entry.values()
+            ),
+            "study_entry_count": len(registration_ids_by_entry),
+            "registration_id_count": len(entries_by_registration_id),
+            "study_entries_with_one_registration_id": sum(
+                len(values) == 1 for values in registration_ids_by_entry.values()
+            ),
+            "study_entries_with_multiple_registration_ids": sum(
+                len(values) > 1 for values in registration_ids_by_entry.values()
+            ),
+            "registration_ids_in_one_study_entry": sum(
+                len(values) == 1 for values in entries_by_registration_id.values()
+            ),
+            "registration_ids_in_multiple_study_entries": sum(
+                len(values) > 1 for values in entries_by_registration_id.values()
+            ),
+            "registration_ids_per_study_entry_distribution": (
+                _set_size_distribution(registration_ids_by_entry)
+            ),
+            "study_entries_per_registration_id_distribution": (
+                _set_size_distribution(entries_by_registration_id)
+            ),
+        },
+        "retained_pmid_studies": {
+            "association_count": sum(
+                len(values) for values in registration_ids_by_study.values()
+            ),
+            "study_count": len(registration_ids_by_study),
+            "registration_id_count": len(studies_by_registration_id),
+            "studies_with_one_registration_id": sum(
+                len(values) == 1 for values in registration_ids_by_study.values()
+            ),
+            "studies_with_multiple_registration_ids": sum(
+                len(values) > 1 for values in registration_ids_by_study.values()
+            ),
+            "registration_ids_linked_to_one_study": sum(
+                len(values) == 1 for values in studies_by_registration_id.values()
+            ),
+            "registration_ids_linked_to_multiple_studies": sum(
+                len(values) > 1 for values in studies_by_registration_id.values()
+            ),
+            "registration_ids_per_study_distribution": (
+                _set_size_distribution(registration_ids_by_study)
+            ),
+            "studies_per_registration_id_distribution": (
+                _set_size_distribution(studies_by_registration_id)
+            ),
+        },
+    }
     summary = {
         "included_study_entities_seen": included_studies_seen,
         "source_publication_records_seen": source_publications_seen,
@@ -588,6 +667,7 @@ def normalized_stage(context: StageContext) -> StageResult:
         ),
         "trial_registration_id_evidence_count": len(registration_evidence),
         "trial_registration_trace_hint_count": len(trace_hints),
+        "trial_registration_evidence_multiplicity": registration_multiplicity,
         **dedup.diagnostics,
         "study_cluster_count": len(cluster_rows),
         **link_summary,

@@ -249,7 +249,10 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
     svg = _svg_start(
         "Stage 03",
         "Normalize PMIDs and Deduplicate",
-        "Publications deduplicate by PMID, study entries merge across reviews, and ambiguous publication links are removed",
+        (
+            "Publications deduplicate by PMID, study entries merge across "
+            "reviews, and publications linked to multiple studies are removed"
+        ),
     )
     _kpis(
         svg,

@@ -60,6 +60,11 @@ def test_jaccard_threshold_diagnostics_partition_shared_pmid_pairs() -> None:
         == 2
     )
     assert result.diagnostics["pmid_jaccard_cumulative_threshold_counts"] == {
+        "0.0": 3,
+        "0.1": 3,
+        "0.2": 3,
+        "0.3": 3,
+        "0.4": 2,
         "0.5": 2,
         "0.6": 1,
         "0.7": 1,
@@ -67,11 +72,6 @@ def test_jaccard_threshold_diagnostics_partition_shared_pmid_pairs() -> None:
         "0.9": 1,
         "1.0": 1,
     }
-    interval_counts = result.diagnostics["pmid_jaccard_interval_counts"]
-    assert interval_counts["0.3_to_below_0.4"] == 1
-    assert interval_counts["0.5_to_below_0.6"] == 1
-    assert interval_counts["1.0"] == 1
-    assert sum(interval_counts.values()) == 3
 
 
 def test_low_overlap_aggregate_row_does_not_overmerge() -> None:

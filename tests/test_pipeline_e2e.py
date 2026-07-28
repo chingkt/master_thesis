@@ -69,6 +69,29 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert summary["final"]["candidate_pools"][
         "openalex_pdf_available_vector_after_who"
     ]["unique_publication_count"] == 7
+    registration_multiplicity = summary["stages"]["normalized"][
+        "trial_registration_evidence_multiplicity"
+    ]
+    all_entries = registration_multiplicity["all_included_study_entries"]
+    assert sum(
+        all_entries["registration_ids_per_study_entry_distribution"].values()
+    ) == all_entries["study_entry_count"]
+    assert sum(
+        int(size) * count
+        for size, count in all_entries[
+            "registration_ids_per_study_entry_distribution"
+        ].items()
+    ) == all_entries["association_count"]
+    retained_studies = registration_multiplicity["retained_pmid_studies"]
+    assert sum(
+        retained_studies["studies_per_registration_id_distribution"].values()
+    ) == retained_studies["registration_id_count"]
+    assert sum(
+        int(size) * count
+        for size, count in retained_studies[
+            "studies_per_registration_id_distribution"
+        ].items()
+    ) == retained_studies["association_count"]
     selection_method = summary["stages"]["selected"]["selection_method"]
     assert selection_method["major_topic_required"] is False
     assert selection_method["require_one_to_one_publication_links"] is True
