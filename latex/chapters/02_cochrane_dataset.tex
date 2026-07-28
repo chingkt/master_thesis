@@ -17,13 +17,14 @@ overview of the available evidence rather than the result of one isolated
 experiment~\parencite{cochraneWhatWeDo}.
 
 The distinction between a \emph{study} and a \emph{publication} is central to
-this thesis. The Cochrane Handbook states that studies, rather than reports of
-studies, are the unit of interest. One study may be described by several
-journal articles, abstracts, follow-up reports, corrections, or other
-records~\parencite{cochraneHandbookSearching}. Conversely, one publication can
-occasionally be associated with more than one study entry, for example when a
-report summarizes several trials. A review therefore contains a many-to-many
-relationship between studies and publications. Cochrane also records
+this thesis. The Cochrane Handbook distinguishes a study from the one or more
+reports that describe it~\parencite{cochraneHandbookSearching}. To keep the
+dataset terminology consistent, this chapter calls each such bibliographic
+item a \emph{publication}. One study may therefore be described by several
+journal articles, conference abstracts, follow-up articles, or corrections.
+Conversely, one publication can occasionally describe more than one study. A
+review can therefore contain a many-to-many relationship between studies and
+publications. Cochrane also records
 \emph{excluded studies}: studies considered during review preparation but
 judged not to meet that review's eligibility criteria. They are useful for
 documenting the review process, but they are not evidence included in the
@@ -43,11 +44,12 @@ The construction pipeline consequently preserves five different units:
     \midrule
     Review &
       One parsed Cochrane review and its review-level metadata. \\
-    Study entity &
-      One study row as represented in one review. It is a provenance record
-      and is not assumed to be globally unique. \\
+    Review-specific study entry &
+      One labelled study entry as represented in one review. It preserves
+      provenance and is not assumed to be globally unique. After this
+      definition, ``study entry'' denotes this unit. \\
     Deduplicated study &
-      A conservative cluster of study entities judged to describe the same
+      One or more study entries conservatively judged to describe the same
       underlying study. \\
     Publication &
       A globally identified PubMed article or a validated WHO TrialSearch
@@ -60,9 +62,10 @@ The construction pipeline consequently preserves five different units:
 
 In particular, ``publication records'' in the early figures are citation
 \emph{occurrences}, whereas ``publications'' in the later figures are unique
-records. Likewise, the number of study entities can exceed the number of
-deduplicated studies. These definitions explain why the study, publication,
-and link counts must not be compared as though they measured the same unit.
+records. Likewise, the number of study entries can exceed the number of
+deduplicated studies. These definitions explain why study-entry, deduplicated
+study, publication, and link counts must not be compared as though they
+measured the same unit.
 
 \section{Pipeline Design}
 \label{sec:cochrane-pipeline-design}
@@ -83,15 +86,15 @@ records eligible for downstream indexing, together with their study links. The
 \emph{MeSH evaluation corpus} is the topic-selected subset used for evaluation.
 
 Figure~\ref{fig:cochrane-pipeline-overview} gives the complete data flow. The
-study track starts with \num{376204} review-specific entities, retains
-\num{129409} included entities, and produces \num{75907} PMID-based study
-clusters before ambiguous publication links are removed. Removing publications linked
+study track starts with \num{376204} review-specific study entries, retains
+\num{129409} included study entries, and produces \num{75907} deduplicated
+studies before ambiguous publication links are removed. Removing publications linked
 to more than one study, applying metadata eligibility, and augmenting with WHO
 records yield \num{72474} final studies represented in the full retrieval
 corpus, of which \num{32365} enter
 the MeSH evaluation corpus.
 The publication track starts with \num{528500} citation occurrences, retains
-\num{214840} occurrences attached to included entities, and deduplicates these
+\num{214840} occurrences attached to included study entries, and deduplicates these
 to \num{96963} PMIDs. The Stage~3 publication-ambiguity filter retains \num{93506} of
 them; nine are subsequently excluded because both title and abstract are
 empty. After adding \num{8594} unambiguously linked WHO publications, the full retrieval
@@ -146,16 +149,16 @@ if a source cannot be parsed, if two files would have the same output name, if
 review metadata lacks both title and DOI, or if a study does not contain a
 Boolean inclusion flag and a publication list.
 
-Figure~\ref{fig:cochrane-stage-1} reports \num{7630} reviews,
-\num{376204} raw study entities, and \num{528500} raw publication records.
+Figure~\ref{fig:cochrane-stage-1} shows \num{7630} reviews,
+\num{376204} raw study entries, and \num{528500} raw publication records.
 The lower ``parser boundary'' repeats these three counts deliberately:
 \num{7630} input review documents become \num{7630} review JSON documents
-without filtering, and all \num{376204} study entities and \num{528500}
+without filtering, and all \num{376204} study entries and \num{528500}
 citation occurrences cross that boundary. The mean is
-\(528500/376204=1.40\) publication occurrences per study entity.
-\num{137} entities have no parsed publication, \num{324829} have exactly
+\(528500/376204=1.40\) publication occurrences per study entry.
+\num{137} study entries have no parsed publication, \num{324829} have exactly
 one, and \num{51238} have more than one; the three groups sum to the
-\num{376204} raw entities. At this point, repeated PMIDs and the same
+\num{376204} raw study entries. At this point, repeated PMIDs and the same
 underlying study appearing in several reviews are intentionally still counted
 several times.
 
@@ -183,45 +186,52 @@ review-specific: the same underlying study can be eligible for one review but
 not another.
 
 The exclusion is necessary for both semantic and structural reasons. Excluded
-entries describe candidate reports that the review authors considered but
+entries describe candidate publications that the review authors considered but
 rejected; they are not part of the review's eligible evidence base. In this
-snapshot, none of the \num{246795} excluded entities contains a populated
+snapshot, none of the \num{246795} excluded study entries contains a populated
 method, participant, intervention, outcome, notes, or risk-of-bias field in the
 parsed study-characteristics schema. They nevertheless account for
 \num{313660} citation occurrences. They are therefore citation-level records
 of rejected candidates rather than described studies suitable for the
 study--publication dataset. Retaining them would both contradict the review
-authors' eligibility decisions and introduce entities without the study-level
+authors' eligibility decisions and introduce study entries without the study-level
 information available for included evidence.
 
-Only study entities explicitly marked \texttt{included\_in\_review = true} are
+Only study entries explicitly marked \texttt{included\_in\_review = true} are
 eligible downstream. The stage writes an included-only copy of every review
 and retains the original study index for provenance. This implements the
 review authors' eligibility decision instead of attempting to reinterpret the
 clinical inclusion criteria automatically.
 
-Of the \num{376204} raw entities, \num{129409} are included and
-\num{246795} are excluded. Thus \SI{34.4}{\percent} of study entities remain.
+Of the \num{376204} raw study entries, \num{129409} are included and
+\num{246795} are excluded. Thus \SI{34.4}{\percent} of study entries remain.
 Their publication occurrences divide analogously: \num{214840} are attached
-to included entities and \num{313660} to excluded entities, so
+to included study entries and \num{313660} to excluded study entries, so
 \SI{40.7}{\percent} remain.
 
-Among the included entities, \num{120} (\SI{0.1}{\percent}) have no parsed
+Among the included study entries, \num{120} (\SI{0.1}{\percent}) have no parsed
 publication, \num{96653} (\SI{74.7}{\percent}) have one, and \num{32636}
 (\SI{25.2}{\percent}) have more than one. The \num{120} zero-publication
-entities are explicit entries in the included-reference section whose
-bibliography block is empty. A Cochrane review can represent one source study
-with several separately labelled entries to distinguish intervention arms,
-doses, populations, countries, or analyses. Here, a \emph{review-specific
+study entries are explicit entries in the included-reference section whose
+bibliography block is empty. A Cochrane review can represent one underlying study
+with several separately labelled entries to distinguish treatment groups,
+doses, populations, countries, or analyses. A treatment group is a set of
+participants assigned to receive the same intervention or control condition.
+Here, a \emph{review-specific
 variant entry} means one of these labels; it is not necessarily a separate
-trial or a separate bibliographic report. For example, one entry may hold the
-citation for ``Dijkstra 1999'', while related entries distinguish intervention
-variants such as ``DM + B'' and ``SI + B'' and retain characteristics without
-repeating the citation. Other empty entries are placeholders or unpublished
-study records without a citation of their own. A zero count therefore means
-only that this particular review entry contains no parsed citation; it does not
-imply that the underlying trial was never published. Because none supplies a
-PMID-linked publication, these entities cannot pass Stage~3.
+underlying study or a separate publication. For example, one entry may hold the
+citation for ``Ausems 2004 (In school)'', while the same parsed review contains
+the related ``Ausems 2004 (Combined)'' and ``Ausems 2004 (Out School)''
+entries with characteristics but no repeated citation. Another review contains
+six citations under ``Russell 1987'' and none under the related ``Russell
+1987a'', ``Russell 1987b'', and ``Russell 1987c'' entries. These examples were
+verified in the parsed input snapshot. Other empty study entries are
+placeholders or descriptions of unpublished studies without a citation of
+their own. A zero count
+therefore means only that this particular review entry contains no parsed
+citation; it does not imply that the underlying study was never published.
+Because none supplies a PMID-linked publication, these study entries cannot pass
+Stage~3.
 
 \begin{figure}[p]
   \centering
@@ -231,7 +241,7 @@ PMID-linked publication, these entities cannot pass Stage~3.
     keepaspectratio
   ]{cochrane_pipeline/02_included_only}
   \caption[Stage 2: retaining included studies]{Stage 2 removes excluded
-  Cochrane study entities and all publication occurrences attached only to
+  Cochrane study entries and all publication occurrences attached only to
   them.}
   \label{fig:cochrane-stage-2}
 \end{figure}
@@ -264,49 +274,106 @@ The \num{214840} included citation occurrences contain \num{114196} valid PMID
 occurrences. Consequently, \num{100644} occurrences have no valid PMID. Global
 PMID deduplication leaves \num{96963} unique PubMed publications; the
 difference of \num{17233} is the number of repeated valid PMID occurrences.
-At the study level, \num{85717} of the \num{129409} included source entities
-have at least one valid PMID link. The other \num{43692} entities disappear
-from this PMID-based stage. This set comprises the \num{120} entities with
-no parsed citation and \num{43572} additional entities whose citations do not
+At the study-entry level, \num{85717} of the \num{129409} included study
+entries have at least one valid PMID link. The other \num{43692} study entries disappear
+from this PMID-based stage. This set comprises the \num{120} study entries with
+no parsed citation and \num{43572} additional study entries whose citations do not
 carry a valid PMID.
 
-Study deduplication is intentionally conservative. Each review-specific entity
+Study deduplication is intentionally conservative. Each review-specific study entry
 is represented by the complete set of valid PMIDs extracted before filtering.
-Only entities that share at least one PMID become candidates. For PMID sets
+Only study entries that share at least one PMID become candidates. For PMID sets
 \(A\) and \(B\), their Jaccard similarity is
 \[
   J(A,B)=\frac{|A\cap B|}{|A\cup B|}.
 \]
-The configured threshold \(J(A,B)\geq 0.5\) requires shared reports to comprise
-at least half of the distinct reports observed across the pair. This threshold
-is a deterministic design choice rather than a learned probability. It
-tolerates a small amount of asymmetric reporting---for example
+The configured threshold \(J(A,B)\geq 0.5\) requires shared publications to
+comprise at least half of the distinct publications observed across the pair.
+This threshold is a deterministic design choice rather than a learned
+probability. It tolerates a small amount of asymmetric publication
+assignment---for example
 \(\{p_1\}\) and \(\{p_1,p_2\}\) score \(0.5\)---but rejects a single coincident
-report among otherwise different report sets, such as
+publication among otherwise different publication sets, such as
 \(\{p_1,p_2\}\) and \(\{p_1,p_3\}\), which score \(1/3\).
+
+The observed distribution supports reporting the threshold separately from
+the later safeguards. Among the \num{17044} pairs of review-specific study
+entries that share at least one PMID, \num{11959} (\SI{70.2}{\percent}) score
+above \(0.5\),
+\num{1992} (\SI{11.7}{\percent}) score exactly \(0.5\), and \num{3093}
+(\SI{18.1}{\percent}) score below \(0.5\). Thus \num{13951}
+(\SI{81.9}{\percent}) meet the numerical threshold. These are candidate-pair
+statistics, not accepted-merge counts: same-review and complete-link
+safeguards can still reject a pair, while compatible names can support a
+below-threshold pair that shares a PMID.
+
+\begin{table}[htbp]
+  \caption{Jaccard-score distribution for the \num{17044} pairs of
+  review-specific study entries sharing at least one PMID. Cumulative columns
+  count pairs at or above each threshold; interval columns are non-overlapping
+  and sum to the total.}
+  \label{tab:cochrane-jaccard-distribution}
+  \centering
+  \begin{tabular}{r r r r r r}
+    \toprule
+    Threshold & Pairs & Share & Interval & Pairs & Share \\
+    \midrule
+    \(\geq 0.5\) & \num{13951} & \SI{81.9}{\percent} &
+      \([0.0,0.1)\) & \num{404} & \SI{2.4}{\percent} \\
+    \(\geq 0.6\) & \num{11919} & \SI{69.9}{\percent} &
+      \([0.1,0.2)\) & \num{657} & \SI{3.9}{\percent} \\
+    \(\geq 0.7\) & \num{11575} & \SI{67.9}{\percent} &
+      \([0.2,0.3)\) & \num{873} & \SI{5.1}{\percent} \\
+    \(\geq 0.8\) & \num{11461} & \SI{67.2}{\percent} &
+      \([0.3,0.4)\) & \num{1029} & \SI{6.0}{\percent} \\
+    \(\geq 0.9\) & \num{11390} & \SI{66.8}{\percent} &
+      \([0.4,0.5)\) & \num{130} & \SI{0.8}{\percent} \\
+    \(=1.0\) & \num{11374} & \SI{66.7}{\percent} &
+      \([0.5,0.6)\) & \num{2032} & \SI{11.9}{\percent} \\
+    & & & \([0.6,0.7)\) & \num{344} & \SI{2.0}{\percent} \\
+    & & & \([0.7,0.8)\) & \num{114} & \SI{0.7}{\percent} \\
+    & & & \([0.8,0.9)\) & \num{71} & \SI{0.4}{\percent} \\
+    & & & \([0.9,1.0)\) & \num{16} & \SI{0.1}{\percent} \\
+    & & & \(1.0\) & \num{11374} & \SI{66.7}{\percent} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The concentration at \(1.0\) means that two thirds of candidate pairs have
+identical PMID sets. Raising the threshold above \(0.6\) changes the candidate
+count only gradually because relatively few pairs occupy the intervals between
+\(0.6\) and \(1.0\). The largest non-identical group is \([0.5,0.6)\), which
+contains the \num{1992} pairs exactly at \(0.5\) and 40 additional pairs with
+scores between \(0.5\) and \(0.6\).
 
 A candidate is merged when its Jaccard score reaches \(0.5\), or when it shares
 a PMID and its normalized study names are compatible. Name normalization
 removes bracketed qualifiers, punctuation, years, and generic terms such as
-``trial'' and ``study'', then compares at most the first six informative
-tokens. Names are compatible when the normalized forms are equal or when they
-share at least two tokens covering at least two thirds of the shorter name.
-The name rule can support shared-PMID evidence, but a name alone can never
-create a merge.
+``trial'' and ``study''. The words and alphanumeric strings that remain are the
+comparison tokens. The implementation compares at most the first six because
+Cochrane labels usually place the author or study label first, while longer
+trailing text often describes a subgroup or analysis. Six is a fixed,
+precision-oriented heuristic, not an empirically learned optimum. Names are
+compatible when the normalized forms are equal or when they share at least two
+tokens covering at least two thirds of the shorter name. This name rule is only
+supplementary evidence for a pair that already shares a PMID; a name alone can
+never create a merge.
 
-Two safeguards reduce over-merging. Entities from the same review are never
+Two safeguards reduce over-merging. Study entries from the same review are never
 merged automatically because separate entries within one review often denote
-different arms or analyses intentionally. After pairwise matches start forming
-clusters, a proposed PMID-based cluster join is accepted only if every entity
-on one side is compatible with every entity on the other. This complete-link
-requirement prevents one broad aggregate entry from connecting otherwise
-unrelated trials through a transitive chain.
+different treatment groups or analyses intentionally. After pairwise matches
+start forming groups, a proposed PMID-based group join is accepted only if
+every study entry on one side is compatible with every study entry on the
+other. This
+complete-link requirement prevents one broad aggregate entry from connecting
+otherwise unrelated studies through a transitive chain.
 
-The \num{85717} PMID-linked source entities initially become \num{75907}
-deduplicated studies, a reduction of \num{9810} entities. Before forming these clusters, the
-algorithm makes pairwise decisions between review-specific source entities. An
-\emph{accepted duplicate-entity pair} means that two such entities have enough
-evidence to be treated as descriptions of the same underlying study; it is
+The \num{85717} PMID-linked study entries initially become \num{75907}
+deduplicated studies, a reduction of \num{9810} entries. Before forming these
+deduplicated studies, the algorithm makes pairwise decisions between
+review-specific study entries. An \emph{accepted duplicate-entry pair} means
+that two such entries have enough evidence to be treated as descriptions of
+the same underlying study; it is
 neither a publication count nor a count of final studies. The audit records
 \num{11792} accepted pairs. Of these, \num{10697} have a PMID-set Jaccard
 similarity of at least \(0.5\). The remaining \num{1095} share at least one PMID
@@ -314,29 +381,30 @@ and have compatible normalized study names, but do not meet the Jaccard
 threshold.
 
 The number of accepted pairs is larger than the reduction of \num{9810}
-entities because several pairwise relations can occur within one cluster. For
-example, combining three mutually matching entities reduces the study count by
+entries because several pairwise relations can occur within one deduplicated
+study. For example, combining three mutually matching entries reduces the study count by
 two, although the audit can contain three accepted pairs among them. The
 pipeline also records evidence it deliberately does not use: \num{3855}
 candidate pairs come from the same review and are therefore not merged, while
 \num{228} proposed joins between existing groups are blocked because not every
-cross-group pair has compatible evidence. The resulting \num{75907} studies
-include \num{8260} clusters represented by more than one source entity.
+cross-group pair has compatible evidence. Of the resulting \num{75907}
+deduplicated studies, \num{8260} are represented by more than one study entry.
 
 These rules do not produce a calibrated probability that a merge is correct.
 They are conservative deterministic evidence rules designed to prioritize
-precision: names alone cannot merge entities, same-review entities are
+precision: names alone cannot merge study entries, same-review entries are
 protected, and group joins require compatible evidence across the complete
 pair of groups. The audit therefore reports the evidence route and blocked
 decisions rather than a numerical confidence score.
 
-Only after these study identities exist can the pipeline determine whether a
-publication maps unambiguously to one study. Conservative deduplication can
-leave two clusters separate even though they share a publication, and a single
-report can also describe more than one trial. Either case would give one
-publication several possible study labels. Such a publication is unsuitable
-for evaluating publication-to-study assignment because there is no unique
-target.
+Only after these deduplicated study identities exist can the pipeline determine
+whether a publication maps unambiguously to one study. Conservative
+deduplication can leave two studies separate even though they share a
+publication, and a single
+publication can describe outcomes from more than one underlying study. Either
+case would give one publication several possible study labels. Such a
+publication is unsuitable for evaluating publication-to-study assignment
+because there is no unique target.
 
 Stage~3 therefore counts the distinct deduplicated studies linked to every
 PMID. If a PMID is linked to more than one study, the publication and all of its
@@ -348,38 +416,46 @@ links. The represented study count falls from \num{75907} to \num{72554}
 because \num{3353} studies have no publication after the filter. The resulting
 Stage~3 scope contains \num{93506} publications, \num{93506} links, and zero
 publications mapped to multiple studies. Complete pre-filter PMID sets remain
-attached to source entities as deduplication evidence; only downstream corpus
+attached to study entries as deduplication evidence; only downstream corpus
 membership is filtered.
 
 Trial registration evidence is collected in the same pass, before any text
 field can be discarded. The extractor recursively scans every string in an
-included study entity, including citation text, characteristics, notes, and
+included study entry, including citation text, characteristics, notes, and
 explicit registration fields. Registry-specific regular expressions encode
 the prefixes, separators, and identifier lengths used by the supported
 registries. Distinctive formats such as \texttt{NCT} followed by eight digits
-are accepted directly. Ambiguous formats, including an unprefixed EudraCT
-number or a short Netherlands identifier, are accepted only when nearby text
-within the extracted context contains terms such as ``trial'',
-``registration'', or ``registry''. Unicode dashes, spacing, punctuation, and
-case are normalized before IDs are compared.
+are accepted directly. Some numeric formats need additional context. EudraCT,
+the European Union Drug Regulating Authorities Clinical Trials database, uses
+identifiers of the form \texttt{YYYY-NNNNNN-NN}; without the registry prefix,
+that number pattern is not self-identifying. The Netherlands Trial Register
+also used short identifiers such as \texttt{NL2921}, which can resemble other
+codes. For these contextual formats, the extractor takes up to 90 characters
+before and 90 characters after the candidate and searches that window
+case-insensitively for whole terms such as ``trial'', ``study'', ``protocol'',
+``registration'', ``registered'', ``registry'', or a recognized registry
+name. Unicode dashes, spacing, punctuation, and case are normalized before IDs
+are compared.
 
 Every accepted association retains the normalized ID, registry, source field,
 raw match, and surrounding text. This produces \num{14508}
-study-entity--registration-ID associations. The count is not the number of
-unique trials: one ID can occur in several review entities, and one entity can
-mention several IDs. A further \num{16424} contexts contain a registration
+study-entry--registration-ID associations. The count is not the number of
+unique studies: one ID can occur in several study entries, and one study entry
+can mention several IDs. A further \num{16424} contexts contain a registration
 hint but no string satisfying a registry pattern; these are retained for audit
 rather than guessed.
 
 The extractor's confidence is syntactic, not a calibrated probability that the
-identifier denotes exactly the study entity in which it appears. An accepted
-match establishes that a well-formed registry ID occurs in that entity's
-source text. It may still refer to a related study or report. Stage~5 therefore
-checks that the ID resolves to a populated WHO TrialSearch record before using
-it as publication or deduplication evidence, retains the original context for
-manual audit, and preserves the same-review safeguard. These checks increase
-precision but do not constitute an independent clinical verification of study
-identity.
+identifier denotes exactly the study represented by the entry in which it
+appears. An accepted match establishes that a well-formed registry ID occurs
+literally in that study entry's source text. Resolving the ID to a populated WHO TrialSearch page
+establishes only that the registry record exists and has useful content; it
+does not prove that the Cochrane study entry and registry record describe the same
+underlying study. The association rests on the conjunction of the source-text
+occurrence and the valid registry record. The pipeline retains the original
+context for audit and preserves the same-review safeguard, but treats this
+association as operational evidence rather than independent clinical
+verification.
 
 \begin{figure}[p]
   \centering
@@ -390,7 +466,7 @@ identity.
   ]{cochrane_pipeline/03_normalize_deduplicate}
   \caption[Stage 3: PMID and study deduplication]{Stage 3 normalizes PMIDs,
   deduplicates publications and links, constructs conservative cross-review
-  study clusters, and records trial-registration evidence.}
+  deduplicated studies, and records trial-registration evidence.}
   \label{fig:cochrane-stage-3}
 \end{figure}
 
@@ -480,7 +556,7 @@ evidence can stabilize study identity once for every downstream view.
 The WHO International Clinical Trials Registry Platform (ICTRP) provides one
 search point over registration records supplied by multiple registries
 worldwide~\parencite{whoIctrp}. WHO describes trial registration as the
-publication of an internationally agreed set of information about a trial's
+publication of an internationally agreed set of information about a study's
 design, conduct, and administration on a public website
 ~\parencite{whoTrialRegistration}. For this dataset, a validated TrialSearch
 record is consequently represented as a publication with type
@@ -494,7 +570,7 @@ candidate IDs have stored HTML, leaving three candidates without a stored page.
 Merely finding the requested string is insufficient because TrialSearch can
 return an empty ASP.NET response shell that echoes the query. A page is useful
 only if its dedicated record field contains the normalized requested ID, it has
-a public or scientific title, and at least four structured trial fields are
+a public or scientific title, and at least four structured registry fields are
 populated. This accepts \num{8720} useful records and rejects \num{701} empty,
 mismatched, or insufficient records. The accepted and rejected counts sum to
 the \num{9421} locally available HTML pages.
@@ -507,21 +583,25 @@ sources among accepted publications: ClinicalTrials.gov contributes
 publications come from eight smaller registry groups and bring the total to
 \num{8720}.
 
-Each WHO publication is linked to every source entity from which its validated
-registration ID was extracted. A shared validated ID also supplies a second,
-strong study-identity signal. The final deduplication pass seeds the PMID
-clusters from Stage~3, so it can merge but never split them, and it retains the
-same-review safeguard. Registration evidence merges \num{71} duplicate
-studies, reducing the number of studies represented in the full retrieval corpus
-from \num{72545} to \num{72474}. At this point the pipeline repeats the
-publication-ambiguity filter, because WHO linking can introduce new
-multi-study publications. It removes \num{126} such WHO records from the \num{8720} useful
-pages. The retained \num{8594} WHO publications combine with \num{93497}
-PubMed publications to produce \num{102091} publications and exactly
-\num{102091} links. Thus the full retrieval corpus itself, not only its MeSH
-subset, has zero publications linked to multiple studies.
-Of the final \num{72474} study clusters, \num{64512} contain one source entity
-and \num{7962} combine two or more review-specific entities.
+Each WHO publication is linked to every study entry from which its validated
+registration ID was extracted. When two study entries from different reviews contain the same
+ID and that ID resolves to a populated WHO record, the pipeline treats the
+shared association as additional merge evidence. This is an operational
+assumption, not proof that either study entry is semantically identical to the WHO
+record. The final deduplication pass starts from the deduplicated studies
+produced by Stage~3, so it
+can merge but never split them, and it retains the same-review safeguard.
+Registration evidence merges \num{71} duplicate studies, reducing the number
+of studies represented in the full retrieval corpus from \num{72545} to
+\num{72474}. At this point the pipeline repeats the publication-ambiguity
+filter, because WHO linking can introduce new multi-study publications. It
+removes \num{126} such WHO records from the \num{8720} useful pages. The
+retained \num{8594} WHO publications combine with \num{93497} PubMed
+publications to produce \num{102091} publications and exactly \num{102091}
+links. Thus the full retrieval corpus itself, not only its MeSH subset, has
+zero publications linked to multiple studies.
+Of the final \num{72474} deduplicated studies, \num{64512} originate from one
+study entry and \num{7962} combine two or more review-specific study entries.
 
 \begin{figure}[p]
   \centering
@@ -586,7 +666,8 @@ publication-year field in this schema.
     keepaspectratio
   ]{cochrane_pipeline/06_mesh_selection}
   \caption[Stage 6: MeSH selection]{Stage 6 selects the multi-label MeSH
-  evaluation from the WHO-finalized study clusters. Category totals overlap.}
+  evaluation from the WHO-finalized deduplicated studies. Category totals
+  overlap.}
   \label{fig:cochrane-stage-6}
 \end{figure}
 
@@ -616,8 +697,9 @@ The equality \(24450+7915=32365\) confirms that every selected study has at
 least one retained publication. The evaluation corpus contains \num{4393}
 downloaded PDFs.
 
-Neither final corpus contains a study with zero retained publications. Empty
-study clusters are discarded after the Stage~3 publication-ambiguity filter,
+Neither final corpus contains a study with zero retained publications.
+Deduplicated studies without publications are discarded after the Stage~3
+publication-ambiguity filter,
 and Stage~7 verifies the invariant again when exporting the final views.
 
 A link is one distinct study--publication edge, not a file. The equality
@@ -626,8 +708,8 @@ invariant: every retained publication has exactly one study. A study may still
 have several publications, which is the intended signal for the
 publication-linking evaluation. The publication-ambiguity filter is a
 high-precision policy rather than a claim that every removed relation was
-erroneous; a report can legitimately describe multiple trials, but retaining
-it would introduce an ambiguous target label.
+erroneous; a publication can legitimately describe multiple underlying
+studies, but retaining it would introduce an ambiguous target label.
 
 \paragraph{Category-specific results.}
 For cancer/neoplasms, \num{7858} studies connect to \num{12073} unique
@@ -701,15 +783,16 @@ completion state. A stage can be resumed only after its checkpoint and output
 files pass validation.
 
 The pipeline also preserves the evidence behind non-trivial transformations.
-Review-specific entities are not overwritten by deduplication; study clusters
-list their source members, while accepted and blocked merge decisions are
+Review-specific study entries are not overwritten by deduplication;
+deduplicated studies list their source entries, while accepted and blocked
+merge decisions are
 separate audit outputs. Trial-registration matches retain the source field, raw
 text match, and local context. WHO validation records distinguish accepted
 pages from rejected or incomplete responses. Downloaded PDF manifests store a
 relative path, byte size, page count, source route, and SHA-256 rather than a
 machine-specific absolute path. Final statistics are recomputed from the
 exported studies, publications, and links rather than copied from intermediate
-reports.
+summaries.
 
 The scraped HTML, external-response caches, generated dataset, WHO pages, and
 downloaded PDFs are not distributed with the source code. The software is
@@ -729,5 +812,52 @@ HTML challenge page as a PDF. Nevertheless, a future live run may retrieve
 fewer WHO pages or PDFs than the counts reported in this chapter. These counts
 describe the verified outputs of the present run; the released pipeline makes
 the procedure and any later differences observable.
+
+\section{Limitations}
+\label{sec:cochrane-limitations}
+
+The pipeline prioritizes publications that can be joined reliably across
+external sources. This excludes \num{100644} included citation occurrences
+without a valid PMID and removes \num{43692} included study entries from the
+PMID-based stage because none of their citations carries a valid PMID. Some of
+these records may describe relevant evidence that is not indexed by PubMed.
+The resulting corpora therefore represent the PMID-identifiable portion of the
+included Cochrane evidence rather than every publication cited by the reviews.
+
+Study deduplication uses deterministic evidence rules rather than manually
+verified study-identity labels. The Jaccard threshold, the name-compatibility
+rule, and the six-token limit are precision-oriented heuristics and have not
+been calibrated against a representative gold standard. The score distribution
+in Table~\ref{tab:cochrane-jaccard-distribution} measures sensitivity to
+alternative numerical thresholds, but it does not measure merge accuracy.
+The same-review and complete-link safeguards reduce over-merging at the cost of
+leaving some duplicate study entries separate.
+
+The publication-ambiguity filter makes every retained publication map to one
+study, which is useful for an evaluation with a unique target. However, a
+publication can legitimately describe multiple underlying studies. Removing
+all such publications sacrifices recall: Stage~3 removes \num{3457}
+publications and leaves \num{3353} studies without a retained publication.
+Likewise, a registration ID occurring in a Cochrane study entry and resolving to a
+WHO record is useful identity evidence but not clinical proof that both records
+describe the same study. The Stage~5 registration-based merges inherit this
+uncertainty.
+
+WHO TrialSearch pages and PubMed articles are both represented as publications
+for the linking task, but they are not equivalent evidence types. A registry
+page describes trial registration information and may not contain peer-reviewed
+results. The publication type must therefore remain available to downstream
+analyses. Similarly, MeSH evaluation categories depend on PubMed's indexing,
+the configured tree prefixes, and the publication-year rule. Their overlapping
+counts should not be interpreted as disjoint epidemiological totals.
+
+Finally, full-text coverage is incomplete. Only \num{9374} of the
+\num{93506} enriched PubMed publications have a locally downloaded and
+structurally verified PDF in this run. Publisher access controls, changed URLs,
+CAPTCHAs, firewall rules, and transient failures can alter this number in
+future runs. Because the scraped data and downloaded files are not distributed,
+the released software supports methodological reproduction and construction of
+a comparable corpus, but exact numerical reproduction requires the same input
+and external-response snapshot.
 
 \clearpage

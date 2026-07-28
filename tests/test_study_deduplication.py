@@ -23,6 +23,57 @@ def test_high_overlap_merges_cross_review_entities() -> None:
     assert result.accepted_edges[0]["reason"] == "shared_pmid_high_overlap"
 
 
+def test_jaccard_threshold_diagnostics_partition_shared_pmid_pairs() -> None:
+    result = conservative_clusters(
+        {
+            "below-a": {"1", "2"},
+            "below-b": {"1", "3"},
+            "equal-a": {"4"},
+            "equal-b": {"4", "5"},
+            "above-a": {"6"},
+            "above-b": {"6"},
+        },
+        {
+            "below-a": {"Alpha"},
+            "below-b": {"Beta"},
+            "equal-a": {"Gamma"},
+            "equal-b": {"Delta"},
+            "above-a": {"Epsilon"},
+            "above-b": {"Zeta"},
+        },
+        {
+            "below-a": "review-a",
+            "below-b": "review-b",
+            "equal-a": "review-c",
+            "equal-b": "review-d",
+            "above-a": "review-e",
+            "above-b": "review-f",
+        },
+    )
+
+    assert result.diagnostics["shared_pmid_candidate_pair_count"] == 3
+    assert result.diagnostics["pmid_jaccard_below_threshold_pair_count"] == 1
+    assert result.diagnostics["pmid_jaccard_at_threshold_pair_count"] == 1
+    assert result.diagnostics["pmid_jaccard_above_threshold_pair_count"] == 1
+    assert (
+        result.diagnostics["pmid_jaccard_at_or_above_threshold_pair_count"]
+        == 2
+    )
+    assert result.diagnostics["pmid_jaccard_cumulative_threshold_counts"] == {
+        "0.5": 2,
+        "0.6": 1,
+        "0.7": 1,
+        "0.8": 1,
+        "0.9": 1,
+        "1.0": 1,
+    }
+    interval_counts = result.diagnostics["pmid_jaccard_interval_counts"]
+    assert interval_counts["0.3_to_below_0.4"] == 1
+    assert interval_counts["0.5_to_below_0.6"] == 1
+    assert interval_counts["1.0"] == 1
+    assert sum(interval_counts.values()) == 3
+
+
 def test_low_overlap_aggregate_row_does_not_overmerge() -> None:
     result = conservative_clusters(
         {"aggregate": {str(value) for value in range(1, 21)}, "single": {"1"}},

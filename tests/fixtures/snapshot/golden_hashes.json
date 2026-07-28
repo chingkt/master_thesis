@@ -12,12 +12,12 @@
   "vector_dataset.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "vector_dataset_with_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "vector_dataset_without_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
-  "visualizations/01_parse.svg": "57461a53eb52ffa7f361c2a2c1673d8226779371d31e78f9863994b4114a77dc",
-  "visualizations/02_included_only.svg": "a7fc6c8fc148e9836b28497c1773652cdc6b8510e974aa76c5b7f6e1d70e6aa4",
-  "visualizations/03_normalize_deduplicate.svg": "55943a54f29956ddecdfd62ea47f8d187d92221222ee8824d9c1408409c725a9",
+  "visualizations/01_parse.svg": "3ede55f2a03618fba3b3a1029b9f6973f5041e9f0a59043f8e2d4e89a14db1ae",
+  "visualizations/02_included_only.svg": "f59bcff6ef0f87390709f8e71770b1a562a4bf129323215f44e0548ed196c46c",
+  "visualizations/03_normalize_deduplicate.svg": "a72564d080d09f8df899f38108e49b3c268680bdb94eda17d6579cd90b476eb2",
   "visualizations/04_pdf_acquisition.svg": "eea5fe2da1bafa48f2528df087a8adf15b9457f9a759353dd26e321deec3d0c7",
   "visualizations/05_who_augmentation.svg": "2da1d2bf57dc90a3a4843fd7cce80fb9350e630fe4b742a69ab10c9475350944",
-  "visualizations/06_mesh_selection.svg": "08b85f64fe5d987c4665097a57a254123879be4aad3abb063811de548612b8b7",
+  "visualizations/06_mesh_selection.svg": "b23ce5dfcc4639dd7b366941c8b937d4e7e872c86226e67611db475edcf11470",
   "visualizations/07_final_datasets.svg": "3fdbfcd8738e1e75bd25dfdc9503342e0d7e2f29426ba41da7d8aedb704203eb",
-  "visualizations/pipeline_overview.svg": "7ba06fa1fd8b21d4945b410d26df943d5a10dc5948f1f2eca426802a388ba178"
+  "visualizations/pipeline_overview.svg": "0f7b6670ab3141903d62dc30c1e5be5af9a21830a6a1225cdddf0938b6282665"
 }

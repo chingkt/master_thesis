@@ -162,6 +162,47 @@ def conservative_clusters(
     for study_ids in identifier_studies.values():
         candidate_pairs.update(tuple(sorted(pair)) for pair in combinations(sorted(study_ids), 2))
 
+    shared_pmid_candidate_pairs = [
+        (left, right)
+        for left, right in sorted(candidate_pairs)
+        if study_pmids[left] & study_pmids[right]
+    ]
+    threshold_tolerance = 1e-12
+    reported_jaccard_thresholds = tuple(value / 10 for value in range(5, 11))
+    pmid_jaccard_below_threshold = 0
+    pmid_jaccard_at_threshold = 0
+    pmid_jaccard_above_threshold = 0
+    pmid_jaccard_scores: list[float] = []
+    for left, right in shared_pmid_candidate_pairs:
+        overlap = jaccard(study_pmids[left], study_pmids[right])
+        pmid_jaccard_scores.append(overlap)
+        if abs(overlap - jaccard_threshold) <= threshold_tolerance:
+            pmid_jaccard_at_threshold += 1
+        elif overlap < jaccard_threshold:
+            pmid_jaccard_below_threshold += 1
+        else:
+            pmid_jaccard_above_threshold += 1
+
+    pmid_jaccard_cumulative_threshold_counts = {
+        f"{threshold:.1f}": sum(
+            score + threshold_tolerance >= threshold
+            for score in pmid_jaccard_scores
+        )
+        for threshold in reported_jaccard_thresholds
+    }
+    pmid_jaccard_interval_counts = {
+        f"{lower / 10:.1f}_to_below_{(lower + 1) / 10:.1f}": 0
+        for lower in range(10)
+    }
+    pmid_jaccard_interval_counts["1.0"] = 0
+    for score in pmid_jaccard_scores:
+        if abs(score - 1.0) <= threshold_tolerance:
+            pmid_jaccard_interval_counts["1.0"] += 1
+            continue
+        lower = min(int(score * 10), 9)
+        key = f"{lower / 10:.1f}_to_below_{(lower + 1) / 10:.1f}"
+        pmid_jaccard_interval_counts[key] += 1
+
     for left, right in sorted(candidate_pairs):
         shared_pmids = study_pmids[left] & study_pmids[right]
         shared_trial_ids = verified_trial_ids.get(left, set()) & verified_trial_ids.get(
@@ -265,6 +306,21 @@ def conservative_clusters(
     size_distribution = Counter(len(members) for members in clusters.values())
     diagnostics = {
         "candidate_pair_count": len(candidate_pairs),
+        "shared_pmid_candidate_pair_count": len(shared_pmid_candidate_pairs),
+        "pmid_jaccard_below_threshold_pair_count": (
+            pmid_jaccard_below_threshold
+        ),
+        "pmid_jaccard_at_threshold_pair_count": pmid_jaccard_at_threshold,
+        "pmid_jaccard_above_threshold_pair_count": (
+            pmid_jaccard_above_threshold
+        ),
+        "pmid_jaccard_at_or_above_threshold_pair_count": (
+            pmid_jaccard_at_threshold + pmid_jaccard_above_threshold
+        ),
+        "pmid_jaccard_cumulative_threshold_counts": (
+            pmid_jaccard_cumulative_threshold_counts
+        ),
+        "pmid_jaccard_interval_counts": pmid_jaccard_interval_counts,
         "accepted_edge_count": len(accepted),
         "accepted_edge_reasons": dict(sorted(reason_counts.items())),
         "skipped_same_review_pair_count": len(skipped),

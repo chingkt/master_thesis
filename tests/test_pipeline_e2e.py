@@ -155,7 +155,8 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     )
     assert "Valid PMID occurrences" in normalize_visualization
     assert "Unique PMID publications" in normalize_visualization
-    assert "Source entities with PMID links" in normalize_visualization
+    assert "Study entries with PMID links" in normalize_visualization
+    assert "study entities" not in normalize_visualization.casefold()
     assert "Deduplicated studies" in normalize_visualization
     assert "Cross-Review Study Deduplication" in normalize_visualization
     assert "Trial Registration Extraction" not in normalize_visualization

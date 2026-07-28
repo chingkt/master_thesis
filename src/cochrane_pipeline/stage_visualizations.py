@@ -181,9 +181,9 @@ def _stage_01(summary: dict[str, Any], output_path: Path) -> Path:
         svg,
         [
             ("Cochrane reviews", _fmt(_int(parsed, "review_count"))),
-            ("Raw study entities", _fmt(studies)),
+            ("Raw study entries", _fmt(studies)),
             ("Raw publication records", _fmt(publications)),
-            ("Publications per study entity", f"{publications / studies:.2f}"),
+            ("Publications per study entry", f"{publications / studies:.2f}"),
         ],
     )
     svg.append('<text class="section" x="50" y="315">Raw Study Multiplicity</text>')
@@ -195,7 +195,7 @@ def _stage_01(summary: dict[str, Any], output_path: Path) -> Path:
     _arrow(svg, 360, 646, 415, 646)
     _flow_node(svg, x=415, y=600, width=330, title="Review JSON files", value=_fmt(_int(parsed, "review_count")))
     _arrow(svg, 745, 646, 800, 646)
-    _flow_node(svg, x=800, y=600, width=330, title="Study entities", value=_fmt(studies))
+    _flow_node(svg, x=800, y=600, width=330, title="Study entries", value=_fmt(studies))
     _arrow(svg, 1130, 646, 1185, 646)
     _flow_node(svg, x=1185, y=600, width=365, title="Publication records", value=_fmt(publications))
     return _finish(svg, output_path)
@@ -218,7 +218,7 @@ def _stage_02(summary: dict[str, Any], output_path: Path) -> Path:
     _kpis(
         svg,
         [
-            ("Included study entities", _fmt(included_studies)),
+            ("Included study entries", _fmt(included_studies)),
             ("Study retention", _pct(included_studies, total_studies)),
             ("Included publication records", _fmt(included_publications)),
             ("Publication retention", _pct(included_publications, total_publications)),
@@ -249,7 +249,7 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
     svg = _svg_start(
         "Stage 03",
         "Normalize PMIDs and Deduplicate",
-        "Publications deduplicate by PMID, study entities merge across reviews, and ambiguous publication links are removed",
+        "Publications deduplicate by PMID, study entries merge across reviews, and ambiguous publication links are removed",
     )
     _kpis(
         svg,
@@ -274,8 +274,8 @@ def _stage_03(summary: dict[str, Any], output_path: Path) -> Path:
             _arrow(svg, x + 450, 391, x + 520, 391)
     svg.append('<text class="section" x="50" y="490">Cross-Review Study Deduplication</text>')
     study_nodes = [
-        ("Included source study entities", _int(normalized, "included_study_entities_seen")),
-        ("Source entities with PMID links", _int(normalized, "study_entity_count")),
+        ("Included study entries", _int(normalized, "included_study_entities_seen")),
+        ("Study entries with PMID links", _int(normalized, "study_entity_count")),
         ("Deduplicated studies", _int(normalized, "study_cluster_count")),
     ]
     for index, (label, value) in enumerate(study_nodes):
@@ -383,7 +383,10 @@ def _stage_06_mesh(summary: dict[str, Any], output_path: Path) -> Path:
     svg = _svg_start(
         "Stage 06",
         "Select MeSH Categories",
-        "Create a multi-label evaluation corpus using one-to-one study-publication relationships",
+        (
+            "Create a multi-label evaluation corpus in which each publication "
+            "links to exactly one study"
+        ),
     )
     _kpis(
         svg,
@@ -707,8 +710,8 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
             _arrow(svg, x + 215, 181, x + 245, 181)
     svg.append('<text class="section" x="50" y="280">Study Track</text>')
     study_track = [
-        ("Raw entities", _int(parsed, "study_entity_count")),
-        ("Included entities", _int(included, "study_entity_count")),
+        ("Raw study entries", _int(parsed, "study_entity_count")),
+        ("Included study entries", _int(included, "study_entity_count")),
         ("Deduplicated studies", _int(normalized, "study_cluster_count")),
         ("Studies after WHO deduplication", _int(vector, "study_count")),
     ]
@@ -759,7 +762,11 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
     )
     svg.append('<text class="section" x="50" y="730">WHO Augmentation</text>')
     svg.append(f'<text class="value" x="50" y="775">{_fmt(_int(who, "who_publication_count"))} validated WHO publications</text>')
-    svg.append('<text class="small" x="50" y="805">Linked to studies with text-eligible PubMed publications; all retained publications require one-to-one study links</text>')
+    svg.append(
+        '<text class="small" x="50" y="805">Linked to studies with '
+        "text-eligible PubMed publications; each retained publication links "
+        "to exactly one study</text>"
+    )
     svg.append('<text class="section" x="50" y="865">Final Dataset Views</text>')
     final_rows = [
         ("Full retrieval corpus", final["vector"], BLUE),
