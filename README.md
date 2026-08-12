@@ -93,7 +93,10 @@ flowchart TD
   E -. optional coverage branch .-> K[Download and verify public PDFs]
 ```
 
-The final stage writes a count-aware Mermaid diagram, two final-comparison SVGs, seven stage reports, and an end-to-end overview under `.cache/reproducible_pipeline/07_final/visualizations/`.
+The final stage writes a count-aware Mermaid diagram, two final-comparison
+SVGs, seven stage reports, an end-to-end overview, and conceptual diagrams for
+the data model, study deduplication, and MeSH selection under
+`.cache/reproducible_pipeline/07_final/visualizations/`.
 
 ### Current Snapshot Results
 
@@ -191,7 +194,12 @@ Publication IDs are stable namespace keys:
 - `pmid:<PMID>` with `publication_type = "pubmed_article"`
 - `who_trialsearch:<registration_id>` with `publication_type = "who_trial_registration"`
 
-Reports include `run_summary.json`, `pipeline_funnel.csv`, `category_statistics.csv`, `report.md`, `pipeline_diagram.md`, the deterministic final comparison SVGs, and `visualizations/01_parse.svg` through `07_final_datasets.svg` plus `pipeline_overview.svg`. Legacy-compatible nested JSON is under `07_final/legacy/`.
+Reports include `run_summary.json`, `pipeline_funnel.csv`,
+`category_statistics.csv`, `report.md`, `pipeline_diagram.md`, the deterministic
+final comparison SVGs, `visualizations/01_parse.svg` through
+`07_final_datasets.svg`, `pipeline_overview.svg`, `data_model.svg`,
+`03_study_deduplication_logic.svg`, and `06_mesh_selection_logic.svg`.
+Legacy-compatible nested JSON is under `07_final/legacy/`.
 
 ## Checkpoints
 

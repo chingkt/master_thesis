@@ -14,10 +14,13 @@
   "vector_dataset_without_openalex.jsonl": "ffde6041f1239243d14d7b4a2e3206fb4293f40d3ff926d957fa6836b5d2b6f8",
   "visualizations/01_parse.svg": "5a1093ecd76ccac8fc08ad58d34bb026a71b7752b7d338bf6a42fb84166cd204",
   "visualizations/02_included_only.svg": "8dc694eef2af194826ac817e8077df9b539dc74279857468ed8061500d9f449c",
-  "visualizations/03_normalize_deduplicate.svg": "2c14a62f44b711e48628aa913c88f99aca19acf9a04e96aab3f8ce63c683dd50",
+  "visualizations/03_normalize_deduplicate.svg": "5ef7b3e5a8575eeed32b1903d7d102f1bb8d80bb74527daa9d9e5d05512c44cd",
+  "visualizations/03_study_deduplication_logic.svg": "5b053d0a3a60d17517811c715023fd3f5b29388154c39e2ce8982e35a96d83f9",
   "visualizations/04_pdf_acquisition.svg": "a9b0cb5672f51b072e0d9d78d9135a38dfcdc96d5b2826ddbc4240edf01a4af4",
-  "visualizations/05_who_augmentation.svg": "c47abee8265193409cb6fa18743b9aa560585e5cd55c9791cd22fc62ba347d1b",
+  "visualizations/05_who_augmentation.svg": "8c2075730b728eadc04cb4f89551bb7107d6e518e97fc92b25987cda9b48cb7b",
   "visualizations/06_mesh_selection.svg": "b23ce5dfcc4639dd7b366941c8b937d4e7e872c86226e67611db475edcf11470",
+  "visualizations/06_mesh_selection_logic.svg": "98669d1f6ef5806b084c05df32931fd18b047592d6f44f86f11f9c7ddc95b93c",
   "visualizations/07_final_datasets.svg": "66e1a5474b8e4dfa60b55e3861bc24674374830fbdf17c598a41ee61641b6be1",
+  "visualizations/data_model.svg": "cf3a2b8aef20aec4d5e6414ebc9ef016dedf63c11005918316865ab4e95dcf1c",
   "visualizations/pipeline_overview.svg": "1d8d10585e9ef3cad16efaff7c63a8ace720cd820da6270ac409655d32de11e9"
 }

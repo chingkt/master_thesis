@@ -26,6 +26,9 @@ FILES="
 06_mesh_selection.svg
 07_final_datasets.svg
 pipeline_overview.svg
+data_model.svg
+03_study_deduplication_logic.svg
+06_mesh_selection_logic.svg
 "
 
 if [ ! -d "$SOURCE_DIR" ]; then
@@ -64,6 +67,7 @@ for file in $FILES; do
     echo "Could not read SVG dimensions: $source_path" >&2
     exit 1
   fi
+  source_hash=$(shasum -a 256 "$source_path" | cut -d ' ' -f 1)
 
   file_profile="$profile_dir/${file%.svg}"
   mkdir -p "$file_profile"
@@ -71,6 +75,9 @@ for file in $FILES; do
   "$chrome" \
     --headless=new \
     --disable-gpu \
+    --disable-cache \
+    --disk-cache-size=1 \
+    --media-cache-size=1 \
     --hide-scrollbars \
     --no-first-run \
     --no-default-browser-check \
@@ -82,11 +89,11 @@ for file in $FILES; do
     --metrics-recording-only \
     --mute-audio \
     --disable-features=OptimizationHints,MediaRouter,Translate,GlobalMediaControls,PaintHolding \
-    --virtual-time-budget=1000 \
+    --virtual-time-budget=3000 \
     --user-data-dir="$file_profile" \
     --window-size="$dimensions" \
     --screenshot="$output_path" \
-    "file://$source_path" >/dev/null 2>&1 &
+    "file://$source_path?sha256=$source_hash" >/dev/null 2>&1 &
   chrome_pid=$!
 
   elapsed=0

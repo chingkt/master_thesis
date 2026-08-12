@@ -72,6 +72,33 @@ subsequent study counts represent the cross-review deduplicated studies. A
 study--publication link is one distinct association between a deduplicated
 study and a unique publication.
 
+Figure~\ref{fig:cochrane-data-model} uses the ARCTOS trial from the processed
+corpus to show how both identity tracks evolve. Three review-specific entries
+occur in reviews of darbepoetin, continuous erythropoiesis receptor activator,
+and erythropoiesis-stimulating agents for anaemia in chronic kidney disease.
+Each entry cites PMID 18287255 and PMID 19888948. Their PMID sets are therefore
+identical, giving every pair a Jaccard similarity of 1.0, and their compatible
+ARCTOS labels support resolving them to one deduplicated study. The six
+citation occurrences independently collapse to two unique PubMed articles.
+The third entry also contains NCT00081471 in both its structured registration
+field and its notes; its populated WHO TrialSearch page becomes the third
+publication linked to the study. Review titles are shortened in the figure for
+readability.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/data_model}
+  \caption[Cochrane dataset units and relationships]{Evolution of three
+  review-specific ARCTOS entries and six citation occurrences into one
+  deduplicated study, two unique PubMed articles, one accepted WHO registry
+  record, and the final study--publication links.}
+  \label{fig:cochrane-data-model}
+\end{figure}
+
 \section{Pipeline Design}
 \label{sec:cochrane-pipeline-design}
 
@@ -380,20 +407,38 @@ similarity between Cochrane labels, not clinical equivalence between studies.
 Two safeguards reduce over-merging. Study entries from the same review are never
 merged automatically because separate entries within one review often denote
 different treatment groups or analyses intentionally. Candidate pairs are
-processed in a deterministic order, and accepted pairs form groups
-incrementally. A proposed PMID-based join between two existing groups is
-accepted only if every study entry in the first group is compatible with every
-study entry in the second.
+sorted by their stable study-entry identifiers, and accepted pairs form groups
+incrementally. The procedure is therefore deterministic but greedy: an earlier
+accepted pair establishes a group against which later candidates are checked.
+A proposed PMID-based join between two existing groups is accepted only if
+every study entry in the first group is compatible with every study entry in
+the second.
 
 For example, suppose \(A\) is compatible with both \(B\) and \(C\), but \(B\)
-is not compatible with \(C\). If \(A\) and \(B\) are merged first, that
-two-entry group remains accepted. When the algorithm later considers adding
-\(C\), it checks both \(A\)--\(C\) and \(B\)--\(C\). The failed
+is not compatible with \(C\). In the illustrative identifier order,
+\(A\)--\(B\) is considered and accepted first. When the algorithm later
+considers adding \(C\), it checks both \(A\)--\(C\) and \(B\)--\(C\). The failed
 \(B\)--\(C\) comparison blocks only this proposed group join, leaving
 \(\{A,B\}\) and \(\{C\}\) as separate final groups. The algorithm therefore
 does not first create \(\{A,B,C\}\) and then split it. This complete-link
 requirement prevents one broad aggregate entry from connecting otherwise
 unrelated studies through a transitive chain.
+
+Figure~\ref{fig:cochrane-study-deduplication-logic} summarizes the complete
+decision process and visualizes this three-entry example.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.82\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/03_study_deduplication_logic}
+  \caption[Conservative study-deduplication logic]{Decision process for
+  conservative cross-review study deduplication and the complete-link
+  safeguard that blocks a transitive group join.}
+  \label{fig:cochrane-study-deduplication-logic}
+\end{figure}
 
 The \num{85717} PMID-linked study entries initially become \num{75907}
 deduplicated studies, a reduction of \num{9810} entries. Before forming these
@@ -697,7 +742,9 @@ identities and assigns at most one WHO publication to each study.
   ]{cochrane_pipeline/05_who_augmentation}
   \caption[Stage 5: WHO TrialSearch augmentation]{Stage 5 requires a unique
   study--registration-ID association, verifies cached WHO TrialSearch pages,
-  and creates at most one registration publication per study.}
+  and creates at most one registration publication per study. The figure also
+  defines the ambiguous associations and non-substantive pages excluded by the
+  two filters.}
   \label{fig:cochrane-stage-5}
 \end{figure}
 
@@ -723,6 +770,23 @@ cannot admit a study by itself. Stage~6 does not need another ambiguity filter:
 the Stage~3 publication filter and Stage~5 registration-association filter
 already guarantee that every publication links to exactly one study throughout
 the full retrieval corpus.
+
+Figure~\ref{fig:cochrane-mesh-selection-logic} summarizes the three conditions
+that make a PubMed article a selection trigger and spells out the clinical
+meaning of the four configured MeSH tree roots.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[
+    width=\textwidth,
+    height=0.78\textheight,
+    keepaspectratio
+  ]{cochrane_pipeline/06_mesh_selection_logic}
+  \caption[MeSH evaluation selection logic]{A PubMed article selects its
+  linked study when text is available, a descriptor matches one of the four
+  configured MeSH branches, and its publication year is in scope.}
+  \label{fig:cochrane-mesh-selection-logic}
+\end{figure}
 
 The WHO-augmented full retrieval corpus represents \num{72545} studies and
 comprises \num{100893} publications. MeSH/year selection retains

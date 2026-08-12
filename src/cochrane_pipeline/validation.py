@@ -86,6 +86,9 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
             "06_mesh_selection.svg",
             "07_final_datasets.svg",
             "pipeline_overview.svg",
+            "data_model.svg",
+            "03_study_deduplication_logic.svg",
+            "06_mesh_selection_logic.svg",
         )
     ]
     required = [
@@ -145,9 +148,17 @@ def validate_final_outputs(config: PipelineConfig) -> list[str]:
             errors.append(
                 f"Stage {stage_index:02d} visualization lacks its stage label"
             )
-    overview = stage_visualization_paths[-1].read_text(encoding="utf-8")
+    overview = stage_visualization_paths[7].read_text(encoding="utf-8")
     if "Pipeline Overview" not in overview or "Study Track" not in overview:
         errors.append("Pipeline overview visualization lacks required sections")
+    for index, label in (
+        (8, "Dataset Units and Relationships"),
+        (9, "Conservative Study Deduplication"),
+        (10, "MeSH Evaluation Selection Logic"),
+    ):
+        content = stage_visualization_paths[index].read_text(encoding="utf-8")
+        if label not in content:
+            errors.append(f"Conceptual visualization lacks label: {label}")
     publications = list(read_jsonl(publication_path))
     publication_files = list(read_jsonl(publication_file_path))
     entities = list(read_jsonl(entity_path))

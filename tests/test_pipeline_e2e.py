@@ -176,6 +176,9 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
             "06_mesh_selection.svg",
             "07_final_datasets.svg",
             "pipeline_overview.svg",
+            "data_model.svg",
+            "03_study_deduplication_logic.svg",
+            "06_mesh_selection_logic.svg",
         )
     ]
     for stage_index, path in enumerate(stage_visualization_paths[:7], start=1):
@@ -198,7 +201,9 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     )
     assert "Valid PMID occurrences" in normalize_visualization
     assert "Unique PMID publications" in normalize_visualization
+    assert "Publications after" in normalize_visualization
     assert "Study entries with PMID links" in normalize_visualization
+    assert "Deduplicated studies" in normalize_visualization
     assert "study entities" not in normalize_visualization.casefold()
     assert "Cross-Review Study Deduplication" in normalize_visualization
     assert "PMID ambiguity filter" in normalize_visualization
@@ -213,14 +218,19 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "No-API-key URL" in pdf_visualization
     assert "Successful Retrieval Routes" not in pdf_visualization
     assert "Optional PDF Coverage Branch" not in pdf_visualization
-    assert "Pipeline Overview" in stage_visualization_paths[-1].read_text(
+    assert "Pipeline Overview" in stage_visualization_paths[7].read_text(
         encoding="utf-8"
     )
     who_visualization = stage_visualization_paths[4].read_text(encoding="utf-8")
-    assert "Accepted WHO Publications by Source Registry" in who_visualization
-    assert "Eligible one-to-one pairs" in who_visualization
-    assert "Ambiguous pairs" in who_visualization
-    assert "Eligible pairs versus accepted records" in who_visualization
+    assert "Accepted WHO Registry Records by Source" in who_visualization
+    assert "Candidate study-ID" in who_visualization
+    assert "Eligible one-to-one" in who_visualization
+    assert "ambiguous excluded" in who_visualization
+    assert "pages rejected" in who_visualization
+    assert "Ambiguous association" in who_visualization
+    assert "one study has multiple candidate IDs" in who_visualization
+    assert "Rejected page" in who_visualization
+    assert "fewer than four populated registry fields" in who_visualization
     assert "ClinicalTrials.gov" in who_visualization
     assert "Replay Status" not in who_visualization
     assert "Strict page-marker" not in who_visualization
@@ -232,7 +242,7 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "Evaluation Studies by Category" in mesh_visualization
     assert "Evaluation PubMed Publication Years" in mesh_visualization
     assert "Evaluation study retention" not in mesh_visualization
-    overview_visualization = stage_visualization_paths[-1].read_text(
+    overview_visualization = stage_visualization_paths[7].read_text(
         encoding="utf-8"
     )
     assert "04 Enrich" in overview_visualization
@@ -254,6 +264,58 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "Pubs &gt;1 study" not in final_visualization
     assert "Multi-publication rate" not in final_visualization
     assert "canonical" not in final_visualization.casefold()
+    data_model_visualization = stage_visualization_paths[8].read_text(
+        encoding="utf-8"
+    )
+    assert "Dataset Units and Relationships" in data_model_visualization
+    assert "Concrete corpus example" in data_model_visualization
+    assert "Review 1" in data_model_visualization
+    assert "ARCTOS Study" in data_model_visualization
+    assert "ARCTOS 2008" in data_model_visualization
+    assert "ESA network" in data_model_visualization
+    assert "Citation occurrences" not in data_model_visualization
+    assert "Macdougall 2008" in data_model_visualization
+    assert "Kessler 2010" in data_model_visualization
+    assert "Occurrence counting" not in data_model_visualization
+    assert "Study deduplication" in data_model_visualization
+    assert "PMID-set Jaccard = 1.0 for every pair" in data_model_visualization
+    assert "Publication deduplication by PMID" in data_model_visualization
+    assert "Macdougall 2008 x 3  -&gt;  PMID 18287255" in data_model_visualization
+    assert "Kessler 2010 x 3  -&gt;  PMID 19888948" in data_model_visualization
+    assert data_model_visualization.count("PMID 18287255") == 1
+    assert data_model_visualization.count("PMID 19888948") == 1
+    assert "NCT00081471" in data_model_visualization
+    assert ">study</text>" in data_model_visualization
+    assert "PubMed article" in data_model_visualization
+    assert "WHO registry record" in data_model_visualization
+    assert "ClinicalTrials.gov" not in data_model_visualization
+    assert ">2010</text>" not in data_model_visualization
+    assert "Concrete example from the processed corpus" in data_model_visualization
+    dedup_logic_visualization = stage_visualization_paths[9].read_text(
+        encoding="utf-8"
+    )
+    assert "Complete-Link Example" in dedup_logic_visualization
+    assert "Block group join" in dedup_logic_visualization
+    assert "join blocked" in dedup_logic_visualization
+    assert 'stroke="#C4071B"' in dedup_logic_visualization
+    assert "Existing accepted group" in dedup_logic_visualization
+    assert "Ordering cue" in dedup_logic_visualization
+    assert "stable ID order" in dedup_logic_visualization
+    assert "Why A and B remain together" not in dedup_logic_visualization
+    mesh_logic_visualization = stage_visualization_paths[10].read_text(
+        encoding="utf-8"
+    )
+    assert "MeSH Evaluation Selection Logic" in mesh_logic_visualization
+    assert "Eligibility gate: every condition must pass" in mesh_logic_visualization
+    assert "F03 = Mental disorders" in mesh_logic_visualization
+    assert "C04 = Cancer / neoplasms" in mesh_logic_visualization
+    assert "C14 = Cardiovascular diseases" in mesh_logic_visualization
+    assert "C01 = Infections" in mesh_logic_visualization
+    assert "The study linked to the" in mesh_logic_visualization
+    assert "article is selected for" in mesh_logic_visualization
+    assert "Retain linked PubMed articles" not in mesh_logic_visualization
+    assert "Retain linked WHO registry record" not in mesh_logic_visualization
+    assert "MeSH evaluation corpus" not in mesh_logic_visualization
 
     canonical_paths = [
         final_dir / "study_entities.jsonl",
