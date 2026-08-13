@@ -1327,42 +1327,45 @@ def _pipeline_overview(summary: dict[str, Any], output_path: Path) -> Path:
         _flow_node(svg, x=x, y=590, width=315, title=label, value=_fmt(value))
         if index < len(publication_track) - 1:
             _arrow(svg, x + 315, 636, x + 380, 636)
+    who_transition_x = 50 + 2 * 380 + 347
+    svg.append(
+        f'<text class="small" x="{who_transition_x}" y="704" '
+        'text-anchor="middle">metadata eligibility</text>'
+    )
+    svg.append(
+        f'<text class="value" x="{who_transition_x}" y="730" '
+        f'text-anchor="middle">+{_fmt(_int(who, "who_publication_count"))} '
+        'verified WHO publications</text>'
+    )
     coverage_x = 50 + (len(publication_track) - 1) * 380
     _vertical_arrow(
         svg,
         x=coverage_x + 157,
         y1=682,
-        y2=710,
+        y2=760,
         dashed=True,
     )
     _flow_node(
         svg,
         x=coverage_x,
-        y=710,
+        y=760,
         width=315,
         title="Optional downloaded PDFs",
         value=_fmt(_int(downloaded, "downloaded_verified_publication_count")),
         fill=LIGHT_GREEN,
     )
-    svg.append('<text class="section" x="50" y="730">WHO Augmentation</text>')
-    svg.append(f'<text class="value" x="50" y="775">{_fmt(_int(who, "who_publication_count"))} verified WHO publications</text>')
-    svg.append(
-        '<text class="small" x="50" y="805">Linked to studies with '
-        "text-eligible PubMed publications; each retained publication links "
-        "to exactly one study</text>"
-    )
-    svg.append('<text class="section" x="50" y="865">Final Dataset Views</text>')
+    svg.append('<text class="section" x="50" y="900">Final Dataset Views</text>')
     final_rows = [
         ("Full retrieval corpus", final["vector"], BLUE),
         ("MeSH evaluation corpus", final["selected_evaluation"], MID_BLUE),
     ]
     for index, (label, row, color) in enumerate(final_rows):
         x = 50 + index * 430
-        svg.append(f'<rect x="{x}" y="895" width="395" height="155" rx="6" fill="#F5F8FA" stroke="{color}" stroke-width="3"/>')
-        svg.append(f'<text class="label" x="{x + 18}" y="930">{escape(label)}</text>')
-        svg.append(f'<text class="node-value" x="{x + 18}" y="970">{_fmt(_int(row, "study_count"))} studies</text>')
-        svg.append(f'<text class="value" x="{x + 18}" y="1005">{_fmt(_int(row, "unique_publication_count"))} publications</text>')
-        svg.append(f'<text class="small" x="{x + 18}" y="1033">{_fmt(_int(row, "studies_with_more_than_one_publication"))} multi-publication studies</text>')
+        svg.append(f'<rect x="{x}" y="930" width="395" height="155" rx="6" fill="#F5F8FA" stroke="{color}" stroke-width="3"/>')
+        svg.append(f'<text class="label" x="{x + 18}" y="965">{escape(label)}</text>')
+        svg.append(f'<text class="node-value" x="{x + 18}" y="1005">{_fmt(_int(row, "study_count"))} studies</text>')
+        svg.append(f'<text class="value" x="{x + 18}" y="1040">{_fmt(_int(row, "unique_publication_count"))} publications</text>')
+        svg.append(f'<text class="small" x="{x + 18}" y="1068">{_fmt(_int(row, "studies_with_more_than_one_publication"))} multi-publication studies</text>')
     return _finish(svg, output_path)
 
 

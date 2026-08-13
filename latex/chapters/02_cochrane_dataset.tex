@@ -119,25 +119,24 @@ records eligible for downstream indexing, together with their study links. The
 
 Figure~\ref{fig:cochrane-pipeline-overview} gives the complete data flow. The
 study track starts with \num{376204} review-specific study entries, retains
-\num{129409} included study entries, and produces \num{75907} deduplicated
-studies. At this point, a publication is \emph{ambiguous} if its identifier
-remains linked to more than one deduplicated study, because it would not have a
-unique study label for evaluation. Removing these publications and all their
-links, applying metadata eligibility, and augmenting eligible studies with WHO
-records yield \num{72545} final studies represented in the full retrieval
-corpus, of which \num{32403} enter
-the MeSH evaluation corpus.
+\num{129409} included study entries, and retains \num{72554} studies after PMID
+normalization, study deduplication, and the publication-ambiguity filter. A
+publication is \emph{ambiguous} if its identifier remains linked to more than
+one deduplicated study, because it would not have a unique study label for
+evaluation. Metadata eligibility subsequently retains \num{72545} studies;
+WHO augmentation adds registry publications to these existing studies without
+introducing additional studies. Of this full retrieval corpus, \num{32403}
+studies enter the MeSH evaluation corpus.
 The publication track starts with \num{528500} citation occurrences, retains
-\num{214840} occurrences attached to included study entries, and deduplicates these
-to \num{96963} PMIDs. The Stage~3 publication-ambiguity filter retains \num{93506} of
-them; nine are subsequently excluded because both title and abstract are
-empty. After adding \num{7396} unambiguously linked WHO publications, the full retrieval
-corpus comprises \num{100893} publication records. The \num{9374} downloaded
-PDFs are shown as a side branch representing available full text. The full
-retrieval and MeSH evaluation corpora contain, respectively, \num{15066} and
-\num{7771}
-studies with more than one linked publication. Each of these transitions is
-detailed below.
+\num{214840} occurrences attached to included study entries, and retains
+\num{93506} PMID publications after normalization, deduplication, and ambiguity
+filtering. After metadata eligibility and the addition of \num{7396}
+unambiguously linked WHO publications, the full retrieval corpus comprises
+\num{100893} publications. The MeSH evaluation corpus contains \num{49871} of
+these publications. The \num{9374} downloaded PDFs are shown as a side branch
+representing available full text. The full retrieval and MeSH evaluation
+corpora contain, respectively, \num{15066} and \num{7771} studies with more
+than one linked publication. Each displayed transition is detailed below.
 
 \begin{figure}[p]
   \centering

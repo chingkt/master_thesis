@@ -249,6 +249,8 @@ def test_complete_snapshot_run_is_deterministic_and_referentially_valid(snapshot
     assert "Optional downloaded PDFs" in overview_visualization
     assert "MeSH evaluation studies" in overview_visualization
     assert "Full retrieval corpus" in overview_visualization
+    assert "verified WHO publications" in overview_visualization
+    assert "WHO Augmentation" not in overview_visualization
     final_visualization = stage_visualization_paths[6].read_text(encoding="utf-8")
     assert "OpenAlex" not in final_visualization
     assert "API-only" not in final_visualization
