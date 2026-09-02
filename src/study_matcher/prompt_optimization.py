@@ -501,8 +501,10 @@ def run_prompt_optimization(
         "max_metric_calls": budget,
         "engine": {
             "max_workers": settings.max_workers,
+            "max_candidate_proposals": settings.max_candidate_proposals,
             "cache_evaluation": settings.cache_evaluation,
             "reflection_minibatch_size": settings.reflection_minibatch_size,
+            "skip_perfect_score": settings.skip_perfect_score,
             "max_prompt_chars": settings.max_prompt_chars,
         },
         "input_sha256": {
@@ -544,6 +546,7 @@ def run_prompt_optimization(
                 run_dir=str(run_dir / "gepa"),
                 seed=int(sha256_text(settings.seed)[:8], 16),
                 max_metric_calls=budget,
+                max_candidate_proposals=settings.max_candidate_proposals,
                 parallel=settings.max_workers > 1,
                 max_workers=settings.max_workers,
                 cache_evaluation=settings.cache_evaluation,
@@ -552,6 +555,8 @@ def run_prompt_optimization(
             reflection=ReflectionConfig(
                 reflection_lm=settings.reflection_model,
                 reflection_minibatch_size=settings.reflection_minibatch_size,
+                skip_perfect_score=settings.skip_perfect_score,
+                perfect_score=1.0 if settings.skip_perfect_score else None,
             ),
         )
         result = optimizer(

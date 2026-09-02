@@ -77,8 +77,10 @@ train_studies = 3
 validation_studies = 2
 reflection_model = "fake/reflection"
 max_metric_calls = 4
+max_candidate_proposals = 2
 max_workers = 1
 reflection_minibatch_size = 1
+skip_perfect_score = true
 cache_evaluation = true
 max_prompt_chars = 4000
 

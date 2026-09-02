@@ -47,23 +47,98 @@ reported as failures rather than silently treated as new studies.
 
 Specialist capabilities planned for the complete system are:
 
-- grouped semantic candidate retrieval;
-- exact trial-registration lookup;
-- deterministic metadata comparison;
-- verified-PDF full-text search;
-- clinical comparison of population, intervention, comparator, outcomes and design;
+- grouped hybrid candidate retrieval using dense embeddings, lexical search,
+  and normalized exact identifiers;
+- AI-based, structured comparison of population, intervention, comparator,
+  outcomes, design, sample size, authorship and dates;
+- deterministic checks that sufficient evidence was collected before a
+  `create_new` decision;
+- targeted search over verified local full text;
 - contradiction-focused decision verification.
 
 Each capability can be removed from the manager's tool set for an ablation. The
 report distinguishes tool availability from actual calls because the manager
 decides autonomously whether a tool is needed.
 
+### Planned evidence-tool extension
+
+The next matcher iteration keeps the manager as the only planning agent and
+extends the evidence available to it through five narrowly scoped tools:
+
+1. `search_candidate_studies` performs hybrid retrieval. Dense retrieval means
+   cosine-similarity search over publication embedding vectors and supports
+   semantically similar wording. A lexical BM25 or sparse-vector retrieval leg
+   preserves exact biomedical terms such as drug names, trial acronyms and
+   author names. A deterministic identifier leg normalizes and looks up DOI,
+   trial-registration number, protocol identifier and canonical URL variants.
+   Results from the three legs are fused and grouped by study, while retaining
+   each leg's rank and evidence contribution for audit and ablation.
+2. `get_candidate_study` returns complete profiles only for studies disclosed
+   by candidate search. This preserves the existing candidate-access boundary.
+3. `compare_candidate_studies` invokes an AI evidence verifier. It classifies
+   every available comparison dimension as supporting, conflicting or unknown
+   and cites the source fields or publication IDs behind the judgment. Code may
+   normalize dates, identifiers and numeric sample sizes first, but the model
+   interprets whether population, intervention, comparator, outcomes, design,
+   recruitment period and other clinical descriptions are compatible. It must
+   not collapse missing information into disagreement or force a match.
+4. `check_evidence_coverage` is deterministic. Before accepting a `create_new`
+   decision, it reports whether candidate search was performed at adequate
+   depth, whether identifier and lexical retrieval ran, which disclosed
+   candidates were inspected and compared, whether contradictory evidence is
+   unresolved, and which evidence routes were unavailable. The manager may
+   continue gathering evidence after this check, but the final trace records
+   any uncovered requirement.
+5. `read_full_text_evidence` searches locally verified PDFs for a focused
+   question. It returns short excerpts with publication ID, page number,
+   extraction method and file hash rather than adding an entire PDF to the
+   manager context. Full text is optional evidence: its absence cannot count as
+   evidence against a match.
+
+Identifier resolution is deterministic but is part of hybrid search rather
+than a separate agent-facing tool. Formatting variants such as a DOI URL and a
+bare DOI resolve to one normalized key. A key associated with exactly one study
+is returned as unique exact evidence; a key associated with multiple studies is
+marked ambiguous and cannot establish a match by itself. This makes exact
+retrieval inexpensive and reproducible while leaving clinical interpretation
+to the model.
+
+The AI evidence verifier is the only additional specialist required by this
+iteration; it evolves the existing candidate-comparison subagent rather than
+adding an overlapping agent. A separate planner is deferred because the manager
+already selects and sequences tools. Explanations are rendered after the final
+decision from structured evidence, reason codes and provenance and therefore do
+not require a decision-making agent. A full-text analyst, table/figure parser,
+and independent final-decision auditor remain optional later ablations.
+
+The final architecture does not include Reflexion, an Action Reflector, or a
+reflection ablation. Reflexion and GEPA differ operationally, but both use
+model-generated feedback from evaluated behavior to improve later behavior.
+For a focused thesis experiment, GEPA is the sole prompt-improvement method.
+GEPA runs only on the development splits, produces a versioned optimized prompt,
+and the selected prompt is then frozen before held-out evaluation. The runtime
+matcher has no reflector model, episodic reflection memory, or access to
+evaluation labels.
+
+Year, language, location, trial status and publication type are normally soft
+ranking or comparison evidence rather than hard filters. Publications from one
+study can appear in different years or languages, report different sites, or
+describe status at different points in time. Hard filtering is reserved for
+constraints whose incompatibility is defined and tested explicitly.
+
 ## Vector Store
 
-Qdrant stores one dense embedding point per publication. The payload contains
-only stable lookup fields: publication ID and type, study ID, year, and the hash
-of the text that was embedded. Full publication and study profiles remain in
-deterministic local JSONL files.
+The implemented MVP stores one dense embedding point per publication in Qdrant.
+The payload contains only stable lookup fields: publication ID and type, study
+ID, year, and the hash of the text that was embedded. Full publication and
+study profiles remain in deterministic local JSONL files.
+
+The planned hybrid extension keeps one logical point per publication and adds a
+sparse lexical representation alongside the dense vector. Normalized exact
+identifiers are stored in indexed payload fields or a deterministic local
+inverted index. The collection name and manifest include the dense model,
+sparse model or tokenizer, fusion configuration, and identifier-normalization
+schema so that retrieval changes cannot silently reuse an incompatible index.
 
 Search excludes the incoming publication ID and groups nearest publication
 points by study ID. WHO TrialSearch records are candidate evidence but are never
@@ -352,6 +427,11 @@ Candidate prompts containing sampled identifiers, confidence-output requests,
 or excessive text are rejected. The reflection feedback discloses failure type,
 retrieval rank, inspection/comparison coverage, and tool counts, but not study,
 publication, or registry identifiers.
+
+The default live run evaluates at most 300 matcher cases and proposes at most
+eight new prompts. Reflection skips cases on which the current prompt is already
+perfect, concentrating proposals on observed failures. Every accepted proposal
+is still evaluated against the complete validation split.
 
 `evaluate` always writes `cost_estimate.json` beside the run metrics. The
 standalone estimator recalculates the same report without rerunning retrieval

@@ -6,6 +6,7 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+GEPAAgentOptmization.ipynb
 
 # LaTeX build products. Source figures and logo PDFs remain tracked.
 latex/build/

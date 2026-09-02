@@ -40,8 +40,10 @@ train_studies = 120
 validation_studies = 30
 reflection_model = "${GEPA_REFLECTION_MODEL}"
 max_metric_calls = 300
+max_candidate_proposals = 8
 max_workers = 8
 reflection_minibatch_size = 3
+skip_perfect_score = true
 cache_evaluation = true
 max_prompt_chars = 16000
 

@@ -94,8 +94,10 @@ class PromptOptimizationConfig:
     validation_studies: int
     reflection_model: str
     max_metric_calls: int
+    max_candidate_proposals: int
     max_workers: int
     reflection_minibatch_size: int
+    skip_perfect_score: bool
     cache_evaluation: bool
     max_prompt_chars: int
 
@@ -226,9 +228,15 @@ def load_config(path: str | Path) -> MatcherConfig:
             max_metric_calls=int(
                 prompt_optimization.get("max_metric_calls", 300)
             ),
+            max_candidate_proposals=int(
+                prompt_optimization.get("max_candidate_proposals", 8)
+            ),
             max_workers=int(prompt_optimization.get("max_workers", 8)),
             reflection_minibatch_size=int(
                 prompt_optimization.get("reflection_minibatch_size", 3)
+            ),
+            skip_perfect_score=bool(
+                prompt_optimization.get("skip_perfect_score", True)
             ),
             cache_evaluation=bool(
                 prompt_optimization.get("cache_evaluation", True)
@@ -275,6 +283,8 @@ def load_config(path: str | Path) -> MatcherConfig:
         raise ValueError("Prompt-optimization split counts must be positive")
     if result.prompt_optimization.max_metric_calls <= 0:
         raise ValueError("Prompt-optimization max_metric_calls must be positive")
+    if result.prompt_optimization.max_candidate_proposals <= 0:
+        raise ValueError("Prompt-optimization max_candidate_proposals must be positive")
     if result.prompt_optimization.max_workers <= 0:
         raise ValueError("Prompt-optimization max_workers must be positive")
     if result.prompt_optimization.reflection_minibatch_size <= 0:
