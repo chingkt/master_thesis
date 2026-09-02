@@ -4,6 +4,30 @@ This repository builds study-publication datasets from Cochrane review HTML. It 
 
 WHO TrialSearch HTML records are publications throughout the schemas, links, statistics, and evaluation rules. Their `publication_type` distinguishes them from PubMed articles.
 
+The standalone agentic publication-to-study matcher is documented in
+[`docs/study_matcher_plan.md`](docs/study_matcher_plan.md). Its MVP uses a
+deterministic 100-study sample from the final MeSH evaluation corpus, Qdrant for
+publication embeddings, and a provider-configurable LangChain manager agent.
+
+The manager prompt can be optimized directly with GEPA while keeping the tools,
+comparison subagent, response schema, and 100-study test benchmark fixed. Install
+the optional optimizer dependencies and configure `GEPA_REFLECTION_MODEL` in the
+ignored `.env` before the live optimization command:
+
+```bash
+.venv/bin/pip install -r requirements-optimizer.txt
+.venv/bin/python matcher.py optimize-prepare --config matcher.toml
+.venv/bin/python matcher.py optimize-index --config matcher.toml
+.venv/bin/python matcher.py optimize-prompt --config matcher.toml --budget 300
+.venv/bin/python matcher.py optimize-evaluate --config matcher.toml \
+  --optimization-run latest
+```
+
+The first command is offline. Indexing uses the embedding API, and optimization
+uses both the configured matcher model and the GEPA reflection model. The final
+command evaluates the winning prompt once on the held-out MVP test set and writes
+metrics, visualizations, provenance, token usage, and cost estimates.
+
 ## Quick Start
 
 Python 3.12 is required.

@@ -1,0 +1,60 @@
+[paths]
+final_dir = ".cache/reproducible_pipeline/07_final"
+work_dir = ".cache/study_matcher"
+pdf_store_dir = "${COCHRANE_PDF_STORE_DIR}"
+
+[sample]
+name = "mvp"
+seed = "study-matcher-mvp-v1"
+multi_studies = 80
+singleton_studies = 20
+
+[embedding]
+provider = "openai"
+model = "text-embedding-3-small"
+dimensions = 1536
+
+[qdrant]
+url = "${QDRANT_URL}"
+collection_prefix = "cochrane_matcher"
+timeout_seconds = 30
+
+[agent]
+provider = "${MATCHER_LLM_PROVIDER}"
+model = "${MATCHER_LLM_MODEL}"
+max_steps = 12
+default_top_k = 10
+max_top_k = 20
+timeout_seconds = 120
+max_retries = 2
+evaluation_workers = 8
+
+[failure_analysis]
+audit_top_k = 100
+manual_review_all_failures = true
+
+[prompt_optimization]
+name = "manager-prompt-v1"
+seed = "study-matcher-prompt-opt-v1"
+train_studies = 120
+validation_studies = 30
+reflection_model = "${GEPA_REFLECTION_MODEL}"
+max_metric_calls = 300
+max_workers = 8
+reflection_minibatch_size = 3
+cache_evaluation = true
+max_prompt_chars = 16000
+
+[cost]
+currency = "USD"
+pricing_as_of = "2026-08-14"
+llm_provider = "openai"
+llm_model = "gpt-5.6-luna"
+llm_input_usd_per_million = 0.20
+llm_cached_input_usd_per_million = 0.02
+llm_output_usd_per_million = 1.20
+embedding_provider = "openai"
+embedding_model = "text-embedding-3-small"
+embedding_input_usd_per_million = 0.02
+llm_pricing_url = "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+embedding_pricing_url = "https://developers.openai.com/api/docs/models/text-embedding-3-small"
