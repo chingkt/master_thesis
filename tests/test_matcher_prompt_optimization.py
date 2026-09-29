@@ -177,12 +177,6 @@ def _fake_query_runner(
     decision = {
         "decision": "match_existing" if existing else "create_new",
         "matched_study_id": source["study_id"] if existing else None,
-        "new_study_suggestion": None
-        if existing
-        else {
-            "suggested_label": "new study",
-            "seed_publication_id": query_profile["publication_id"],
-        },
         "evidence_publication_ids": [query_profile["publication_id"]],
         "reason_codes": ["test"],
     }
@@ -385,10 +379,6 @@ def test_matcher_evaluations_run_concurrently_but_write_in_query_order(
             "decision": {
                 "decision": "create_new",
                 "matched_study_id": None,
-                "new_study_suggestion": {
-                    "suggested_label": "new",
-                    "seed_publication_id": query_profile["publication_id"],
-                },
                 "evidence_publication_ids": [query_profile["publication_id"]],
                 "reason_codes": ["no_match"],
             },

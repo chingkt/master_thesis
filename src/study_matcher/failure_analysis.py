@@ -8,10 +8,11 @@ from typing import Any, Iterable, Sequence
 
 from .config import MatcherConfig
 from .io import read_json, read_jsonl, sha256_file, write_json, write_jsonl, write_text
+from .retrieval import merge_independent_rankings
 from .vector_store import StudyVectorStore, collection_name
 
 
-FAILURE_ANALYSIS_SCHEMA_VERSION = "1.0"
+FAILURE_ANALYSIS_SCHEMA_VERSION = "1.3"
 
 
 def _by_id(rows: Iterable[dict[str, Any]], key: str) -> dict[str, dict[str, Any]]:
@@ -152,9 +153,24 @@ def audit_retrieval(
     records: list[dict[str, Any]] = []
     for query in sorted(queries, key=lambda row: str(row["query_id"])):
         query_publication_id = str(query["query_publication_id"])
-        candidates = vector_store.search(
-            publications[query_publication_id], top_k=audit_top_k
-        )
+        profile = publications[query_publication_id]
+        route_method = getattr(vector_store, "search_enabled_routes", None)
+        if callable(route_method):
+            route_results = route_method(profile, top_k=audit_top_k)
+            candidates = merge_independent_rankings(route_results)
+            retrieval_diagnostics = {
+                "mode": "independent_search_tools",
+                "routes_attempted": sorted(route_results),
+                "route_study_counts": {
+                    route: len(rows) for route, rows in sorted(route_results.items())
+                },
+            }
+        else:
+            candidates = vector_store.search(profile, top_k=audit_top_k)
+            retrieval_diagnostics = {
+                "routes_attempted": ["dense"],
+                "fusion": "dense_only_store",
+            }
         expected_study_id = query.get("expected_study_id")
         target = next(
             (
@@ -176,6 +192,7 @@ def audit_retrieval(
                 "expected_study_id": expected_study_id,
                 "audit_top_k": audit_top_k,
                 "returned_study_count": len(candidates),
+                "retrieval_diagnostics": retrieval_diagnostics,
                 "target_retrieved": target is not None
                 if expected_study_id is not None
                 else None,
@@ -203,12 +220,36 @@ def normalize_trace(
             continue
         tool = details.get("tool")
         sequence = int(event.get("sequence") or 0)
-        if tool == "search_similar_studies":
+        if tool in {
+            "search_semantic_candidates",
+            "search_lexical_candidates",
+            "search_identifier_candidates",
+            "search_participant_candidates",
+            "search_intervention_candidates",
+            "search_condition_candidates",
+            "search_outcome_candidates",
+            "search_candidate_studies",
+            "search_similar_studies",
+        }:
             result = details.get("result") if isinstance(details.get("result"), list) else []
+            arguments = details.get("arguments") or {}
+            diagnostics = details.get("diagnostics") or {}
+            requested_top_k = int(arguments.get("top_k") or 0)
+            requested_page = int(arguments.get("page") or 1)
             search_events.append(
                 {
                     "sequence": sequence,
-                    "requested_top_k": int((details.get("arguments") or {}).get("top_k") or 0),
+                    "route": diagnostics.get("route"),
+                    "requested_top_k": requested_top_k,
+                    "requested_page": requested_page,
+                    "requested_depth": (
+                        0
+                        if diagnostics.get("error")
+                        else int(
+                            diagnostics.get("rank_end")
+                            or requested_top_k * requested_page
+                        )
+                    ),
                     "results": result,
                 }
             )
@@ -225,11 +266,17 @@ def normalize_trace(
         elif tool == "compare_candidate_studies":
             arguments = details.get("arguments") or {}
             result = details.get("result") if isinstance(details.get("result"), dict) else {}
+            for candidate in (details.get("input") or {}).get("candidate_studies") or []:
+                study_id = str(candidate.get("study_id"))
+                inspected.setdefault(study_id, []).append(sequence)
+                for publication in candidate.get("publications") or []:
+                    disclosed_publications.add(str(publication.get("publication_id")))
             comparisons.append(
                 {
                     "sequence": sequence,
                     "study_ids": [str(value) for value in arguments.get("study_ids") or []],
                     "result": result,
+                    "available": not bool(result.get("error")),
                 }
             )
 
@@ -244,10 +291,18 @@ def normalize_trace(
                     ranks.append(int(candidate.get("rank") or 0))
                     disclosure_sequences.append(search["sequence"])
         disclosed_rank = min(ranks) if ranks else None
-    target_comparisons = [
+    target_comparison_attempts = [
         value for value in comparisons if expected is not None and expected in value["study_ids"]
     ]
+    target_comparisons = [
+        value for value in target_comparison_attempts if value["available"]
+    ]
     target_comparison = target_comparisons[-1] if target_comparisons else None
+    target_comparison_error = (
+        (target_comparison_attempts[-1].get("result") or {}).get("error_type")
+        if target_comparison_attempts and not target_comparison_attempts[-1]["available"]
+        else None
+    )
     comparison_result = (target_comparison or {}).get("result") or {}
     compatible = {str(value) for value in comparison_result.get("compatible_study_ids") or []}
     contradictory = {
@@ -265,6 +320,9 @@ def normalize_trace(
         "maximum_requested_top_k": max(
             (value["requested_top_k"] for value in search_events), default=0
         ),
+        "maximum_requested_rank": max(
+            (value["requested_depth"] for value in search_events), default=0
+        ),
         "search_sequences": [value["sequence"] for value in search_events],
         "disclosed_study_ids": sorted(disclosed_studies),
         "target_disclosed": expected in disclosed_studies if expected is not None else None,
@@ -278,6 +336,10 @@ def normalize_trace(
             {study_id for value in comparisons for study_id in value["study_ids"]}
         ),
         "target_compared": bool(target_comparisons) if expected is not None else None,
+        "target_comparison_attempted": bool(target_comparison_attempts)
+        if expected is not None
+        else None,
+        "target_comparison_error_type": target_comparison_error,
         "target_comparison_sequence": (target_comparison or {}).get("sequence"),
         "comparison_best_study_id": best,
         "comparison_compatible_study_ids": sorted(compatible),
@@ -306,10 +368,34 @@ def _outcome(query: dict[str, Any], prediction: dict[str, Any]) -> str:
     return "false_match" if predicted_existing else "correct"
 
 
-def _execution_subtype(error: Any) -> str:
+def _execution_subtype(
+    error: Any,
+    prediction: dict[str, Any] | None = None,
+    normalized_trace: dict[str, Any] | None = None,
+) -> str:
     text = str(error or "").casefold()
+    if (
+        "comparison_structured_output_retry_exhausted" in text
+        or "comparisonattemptlimiterror" in text
+    ):
+        return "comparison_structured_output_retry_exhausted"
+    if "managersteplimiterror" in text or "model-step limit" in text:
+        return "manager_step_limit"
     if "graphrecursionerror" in text or "recursion" in text:
-        return "step_limit"
+        comparison_calls = int(
+            ((prediction or {}).get("tool_usage") or {}).get(
+                "comparison_agent_calls", 0
+            )
+            or 0
+        )
+        completed_comparisons = int(
+            (normalized_trace or {}).get("comparison_count") or 0
+        )
+        return (
+            "comparison_structured_output_retry_exhausted"
+            if comparison_calls > completed_comparisons
+            else "graph_recursion_limit"
+        )
     if "timeout" in text:
         return "timeout"
     if "schema" in text or "structured" in text:
@@ -325,7 +411,9 @@ def _comparison_for_study(
     normalized: dict[str, Any], study_id: str
 ) -> dict[str, Any] | None:
     matches = [
-        value for value in normalized.get("comparisons") or [] if study_id in value["study_ids"]
+        value
+        for value in normalized.get("comparisons") or []
+        if study_id in value["study_ids"]
     ]
     return matches[-1] if matches else None
 
@@ -337,7 +425,7 @@ def classify_case(
     index_record: dict[str, Any],
     retrieval_record: dict[str, Any],
     *,
-    agent_max_top_k: int,
+    agent_max_search_depth: int,
     manual_review_all_failures: bool,
 ) -> dict[str, Any]:
     query_id = str(query["query_id"])
@@ -374,14 +462,27 @@ def classify_case(
     if retrieval_record.get("query_publication_excluded") is False:
         secondary_tags.append("query_publication_not_excluded")
 
+    execution_subtype = (
+        _execution_subtype(prediction.get("error"), prediction, normalized)
+        if outcome == "execution_failure"
+        else None
+    )
+    deferred_undiscovered_study = (
+        execution_subtype == "undiscovered_study_reference"
+    )
+    if deferred_undiscovered_study:
+        secondary_tags.append("undiscovered_study_reference")
+
     if outcome != "correct":
         if index_record.get("data_issues"):
             primary_cause = "benchmark_or_data_failure"
             subtype = str(index_record["data_issues"][0])
-        elif outcome == "execution_failure":
+        elif outcome == "execution_failure" and not deferred_undiscovered_study:
             primary_cause = "execution_failure"
-            subtype = _execution_subtype(prediction.get("error"))
-        elif invalid_evidence_ids or matched_study_was_disclosed is False:
+            subtype = execution_subtype
+        elif (
+            invalid_evidence_ids or matched_study_was_disclosed is False
+        ) and not deferred_undiscovered_study:
             primary_cause = "execution_failure"
             subtype = (
                 "invalid_evidence_reference"
@@ -393,13 +494,13 @@ def classify_case(
             if target_rank is None:
                 primary_cause = "retrieval_failure"
                 subtype = "target_not_retrieved"
-            elif int(target_rank) > agent_max_top_k:
+            elif int(target_rank) > agent_max_search_depth:
                 primary_cause = "retrieval_failure"
                 subtype = "target_outside_tool_limit"
             elif normalized["search_call_count"] == 0:
                 primary_cause = "search_orchestration_failure"
                 subtype = "manager_did_not_search"
-            elif normalized["maximum_requested_top_k"] < int(target_rank):
+            elif normalized["maximum_requested_rank"] < int(target_rank):
                 primary_cause = "search_orchestration_failure"
                 subtype = "insufficient_search_depth"
             elif not normalized["target_disclosed"]:
@@ -408,6 +509,9 @@ def classify_case(
             elif not normalized["target_inspected"]:
                 primary_cause = "candidate_inspection_failure"
                 subtype = "target_not_inspected"
+            elif normalized["target_comparison_error_type"]:
+                primary_cause = "comparison_failure"
+                subtype = normalized["target_comparison_error_type"]
             elif not normalized["target_compared"]:
                 primary_cause = "candidate_inspection_failure"
                 subtype = "target_inspected_not_compared"
@@ -426,30 +530,40 @@ def classify_case(
                 primary_cause = "final_decision_failure"
                 subtype = "manager_rejected_supported_target"
         else:
-            predicted = str(predicted_study_id)
-            inspected = predicted in normalized["inspected_study_ids"]
-            comparison = _comparison_for_study(normalized, predicted)
-            if not inspected:
+            if deferred_undiscovered_study:
                 primary_cause = "final_decision_failure"
-                subtype = "premature_false_match"
-            elif comparison is None:
-                primary_cause = "candidate_inspection_failure"
-                subtype = "insufficient_verification"
+                subtype = "wrong_terminal_tool"
             else:
-                result = comparison.get("result") or {}
-                compatible = {str(value) for value in result.get("compatible_study_ids") or []}
-                contradictory = {
-                    str(value) for value in result.get("contradictory_study_ids") or []
-                }
-                if predicted in contradictory:
+                predicted = str(predicted_study_id)
+                inspected = predicted in normalized["inspected_study_ids"]
+                comparison = _comparison_for_study(normalized, predicted)
+                if not inspected:
                     primary_cause = "final_decision_failure"
-                    subtype = "manager_overrode_contradiction"
-                elif str(result.get("best_study_id")) == predicted or predicted in compatible:
-                    primary_cause = "comparison_failure"
-                    subtype = "comparison_false_support"
+                    subtype = "premature_false_match"
+                elif comparison is None:
+                    primary_cause = "candidate_inspection_failure"
+                    subtype = "insufficient_verification"
                 else:
-                    primary_cause = "final_decision_failure"
-                    subtype = "manager_forced_unsupported_match"
+                    result = comparison.get("result") or {}
+                    compatible = {
+                        str(value)
+                        for value in result.get("compatible_study_ids") or []
+                    }
+                    contradictory = {
+                        str(value) for value in result.get("contradictory_study_ids") or []
+                    }
+                    if predicted in contradictory:
+                        primary_cause = "final_decision_failure"
+                        subtype = "manager_overrode_contradiction"
+                    elif (
+                        str(result.get("best_study_id")) == predicted
+                        or predicted in compatible
+                    ):
+                        primary_cause = "comparison_failure"
+                        subtype = "comparison_false_support"
+                    else:
+                        primary_cause = "final_decision_failure"
+                        subtype = "manager_forced_unsupported_match"
 
     trace_sequences = sorted(
         set(
@@ -480,6 +594,7 @@ def classify_case(
             "target_rank": retrieval_record.get("target_rank"),
             "target_score": retrieval_record.get("target_score"),
             "maximum_requested_top_k": normalized["maximum_requested_top_k"],
+            "maximum_requested_rank": normalized["maximum_requested_rank"],
             "target_disclosed": normalized["target_disclosed"],
             "target_inspected": normalized["target_inspected"],
             "target_compared": normalized["target_compared"],
@@ -500,6 +615,18 @@ def classify_case(
 
 def _summary(cases: Sequence[dict[str, Any]], *, run_id: str, audit_top_k: int) -> dict[str, Any]:
     failures = [row for row in cases if row["outcome"] != "correct"]
+    failures_by_cause: dict[str, list[dict[str, Any]]] = {}
+    for row in failures:
+        failures_by_cause.setdefault(str(row["primary_cause"]), []).append(row)
+    primary_causes = {
+        cause: {
+            "count": len(rows),
+            "subtypes": dict(
+                sorted(Counter(str(row["subtype"]) for row in rows).items())
+            ),
+        }
+        for cause, rows in sorted(failures_by_cause.items())
+    }
     return {
         "schema_version": FAILURE_ANALYSIS_SCHEMA_VERSION,
         "run_id": run_id,
@@ -511,10 +638,16 @@ def _summary(cases: Sequence[dict[str, Any]], *, run_id: str, audit_top_k: int) 
             bool(row["manual_review_required"]) for row in failures
         ),
         "outcomes": dict(sorted(Counter(row["outcome"] for row in cases).items())),
-        "primary_causes": dict(
-            sorted(Counter(str(row["primary_cause"]) for row in failures).items())
+        "primary_causes": primary_causes,
+        "secondary_tags": dict(
+            sorted(
+                Counter(
+                    tag
+                    for row in failures
+                    for tag in row.get("secondary_tags") or []
+                ).items()
+            )
         ),
-        "subtypes": dict(sorted(Counter(str(row["subtype"]) for row in failures).items())),
     }
 
 
@@ -555,8 +688,10 @@ def diagnose_run(
     audit_top_k: int | None = None,
 ) -> dict[str, Any]:
     depth = int(audit_top_k or config.failure_analysis.audit_top_k)
-    if depth < config.agent.max_top_k:
-        raise ValueError("Diagnostic audit depth must be at least agent max_top_k")
+    if depth < config.agent.max_search_depth:
+        raise ValueError(
+            "Diagnostic audit depth must be at least agent max_search_depth"
+        )
     queries = list(read_jsonl(config.sample_dir / "benchmark_queries.jsonl"))
     manifest_path = run_dir / "run_manifest.json"
     if manifest_path.is_file():
@@ -579,6 +714,9 @@ def diagnose_run(
             + ", ".join(missing_predictions)
         )
     store = vector_store or StudyVectorStore(config)
+    configure_profiles = getattr(store, "configure_profiles", None)
+    if callable(configure_profiles):
+        configure_profiles(publications, studies)
     index_records = audit_index(queries, studies, publications, store)
     retrieval_records = audit_retrieval(
         queries, publications, store, audit_top_k=depth
@@ -592,7 +730,7 @@ def diagnose_run(
             traces.get(str(query["query_id"]), predictions[str(query["query_id"])]),
             index_by_query[str(query["query_id"])],
             retrieval_by_query[str(query["query_id"])],
-            agent_max_top_k=config.agent.max_top_k,
+            agent_max_search_depth=config.agent.max_search_depth,
             manual_review_all_failures=config.failure_analysis.manual_review_all_failures,
         )
         for query in sorted(queries, key=lambda row: str(row["query_id"]))

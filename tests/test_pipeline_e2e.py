@@ -411,7 +411,8 @@ def test_optional_full_local_snapshot_regression() -> None:
     if not bool(int(__import__("os").environ.get("RUN_FULL_PIPELINE_REGRESSION", "0"))):
         pytest.skip("Set RUN_FULL_PIPELINE_REGRESSION=1 to validate the local full snapshot")
 
-    from cochrane_pipeline.config import load_config
+    from cochrane_pipeline.config import load_config, load_environment_file
 
+    load_environment_file(config_path.parent / ".env")
     config = load_config(config_path)
     assert validate_final_outputs(config) == []

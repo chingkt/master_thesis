@@ -1,0 +1,96 @@
+[paths]
+final_dir = ".cache/reproducible_pipeline/07_final"
+work_dir = ".cache/study_matcher"
+
+[dataset]
+name = "alessandro"
+source = "alessandro_json"
+input_path = ".cache/alessandro_data/studies_dataset.json"
+ambiguous_publication_policy = "exclude_affected_studies"
+
+[sample]
+name = "alessandro-mvp"
+seed = "study-matcher-alessandro-mvp-v1"
+multi_studies = 80
+singleton_studies = 20
+
+[embedding]
+provider = "openai"
+model = "text-embedding-3-small"
+dimensions = 1536
+
+[qdrant]
+url = "${QDRANT_URL}"
+collection_prefix = "alessandro_matcher"
+timeout_seconds = 30
+
+[agent]
+provider = "${MATCHER_LLM_PROVIDER}"
+model = "${MATCHER_LLM_MODEL}"
+base_url = "${GEMMA_BASE_URL}"
+api_key_env = "GEMMA_API_KEY"
+use_responses_api = false
+reasoning_effort = "none"
+temperature = 0.0
+context_compaction_enabled = false
+context_window_tokens = 262144
+context_trigger_tokens = 18000
+context_keep_tool_results = 2
+max_steps = 24
+comparison_max_attempts = 3
+default_top_k = 10
+max_top_k = 20
+max_search_depth = 50
+timeout_seconds = 120
+max_retries = 2
+evaluation_workers = 8
+
+[retrieval]
+dense_enabled = true
+lexical_enabled = true
+identifier_enabled = true
+participants_enabled = true
+intervention_enabled = true
+condition_enabled = true
+outcome_enabled = true
+lexical_candidate_multiplier = 5
+
+[evidence]
+minimum_create_new_search_depth = 10
+minimum_candidates_to_inspect = 3
+require_comparison_for_create_new = true
+full_text_max_snippets = 3
+full_text_excerpt_chars = 1200
+full_text_max_pages = 100
+
+[failure_analysis]
+audit_top_k = 100
+manual_review_all_failures = true
+
+[prompt_optimization]
+name = "alessandro-manager-prompt-v1"
+seed = "study-matcher-alessandro-prompt-opt-v1"
+train_studies = 120
+validation_studies = 30
+reflection_model = "${GEPA_REFLECTION_MODEL}"
+max_metric_calls = 300
+max_candidate_proposals = 8
+max_workers = 8
+reflection_minibatch_size = 3
+skip_perfect_score = true
+cache_evaluation = true
+max_prompt_chars = 16000
+
+[cost]
+currency = "USD"
+pricing_as_of = "2026-08-14"
+llm_provider = "${MATCHER_LLM_PROVIDER}"
+llm_model = "${MATCHER_LLM_MODEL}"
+llm_input_usd_per_million = 0.0
+llm_cached_input_usd_per_million = 0.0
+llm_output_usd_per_million = 0.0
+embedding_provider = "openai"
+embedding_model = "text-embedding-3-small"
+embedding_input_usd_per_million = 0.02
+llm_pricing_url = ""
+embedding_pricing_url = "https://developers.openai.com/api/docs/models/text-embedding-3-small"

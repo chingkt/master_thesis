@@ -14,9 +14,9 @@ from qdrant_client import QdrantClient
 
 from .config import MatcherConfig, load_config
 from .cost import estimate_run_cost
-from .dataset import prepare_mvp_dataset
+from .dataset import dataset_input_paths, prepare_mvp_dataset
 from .failure_analysis import diagnose_run
-from .io import read_json, read_jsonl, write_json
+from .io import read_json, read_jsonl, sha256_file, write_json
 from .metrics import evaluate_predictions
 from .runner import inspect_query_trace, resolve_run_dir, run_sample
 from .prompt_optimization import (
@@ -25,19 +25,32 @@ from .prompt_optimization import (
     prepare_prompt_optimization,
     run_prompt_optimization,
 )
+from .reports import write_rationale_reports
 from .vector_store import build_index, collection_name, create_qdrant_client
 from .visualize import generate_run_visualizations
 
 
+def _read_query_id_file(path: Path) -> set[str]:
+    payload = read_json(path)
+    values = payload.get("query_ids") if isinstance(payload, dict) else payload
+    if not isinstance(values, list) or not values:
+        raise ValueError(
+            f"Query ID file must contain a non-empty JSON array or query_ids array: {path}"
+        )
+    query_ids = {str(value).strip() for value in values if str(value).strip()}
+    if len(query_ids) != len(values):
+        raise ValueError(f"Query ID file contains empty or duplicate values: {path}")
+    return query_ids
+
+
 def verify(config: MatcherConfig) -> tuple[dict[str, Any], bool]:
     checks: dict[str, Any] = {}
-    required_files = (
-        config.paths.final_dir / "selected_evaluation_dataset.jsonl",
-        config.paths.final_dir / "publications.jsonl",
-    )
-    checks["stage_07_inputs"] = {
-        "ok": all(path.is_file() for path in required_files),
-        "paths": [str(path) for path in required_files],
+    required_files = dataset_input_paths(config)
+    checks["dataset_input"] = {
+        "ok": all(path.is_file() for path in required_files.values()),
+        "dataset_name": config.dataset.name,
+        "dataset_source": config.dataset.source,
+        "paths": {name: str(path) for name, path in required_files.items()},
     }
     checks["openai_embedding_credentials"] = {
         "ok": bool(os.environ.get("OPENAI_API_KEY")),
@@ -45,22 +58,38 @@ def verify(config: MatcherConfig) -> tuple[dict[str, Any], bool]:
         if os.environ.get("OPENAI_API_KEY")
         else "OPENAI_API_KEY is missing; prepare remains available offline",
     }
+    llm_credential_ok = True
+    if config.agent.provider.casefold() == "openai_compatible":
+        llm_credential_ok = bool(os.environ.get(config.agent.api_key_env))
     checks["llm_configuration"] = {
-        "ok": bool(config.agent.provider and config.agent.model),
+        "ok": bool(
+            config.agent.provider
+            and config.agent.model
+            and llm_credential_ok
+        ),
         "provider": config.agent.provider or None,
         "model": config.agent.model or None,
-        "message": "LLM provider and model are configured"
-        if config.agent.provider and config.agent.model
-        else "Set MATCHER_LLM_PROVIDER and MATCHER_LLM_MODEL before running the agent",
+        "base_url": config.agent.base_url or None,
+        "api_key_env": config.agent.api_key_env
+        if config.agent.provider.casefold() == "openai_compatible"
+        else None,
+        "message": (
+            "LLM transport, credentials, provider, and model are configured"
+            if config.agent.provider and config.agent.model and llm_credential_ok
+            else "Configure the matcher LLM provider, model, endpoint, and credentials"
+        ),
     }
     try:
         client = create_qdrant_client(config)
         collections = client.get_collections()
+        active_collection = collection_name(config)
+        collection_names = {item.name for item in collections.collections}
         checks["qdrant"] = {
             "ok": True,
             "url": config.qdrant.url,
             "collection_count": len(collections.collections),
-            "mvp_collection": collection_name(config),
+            "sample_collection": active_collection,
+            "sample_collection_exists": active_collection in collection_names,
         }
     except Exception as exc:
         checks["qdrant"] = {
@@ -69,9 +98,28 @@ def verify(config: MatcherConfig) -> tuple[dict[str, Any], bool]:
             "message": f"{exc.__class__.__name__}: {exc}",
         }
     sample_manifest = config.sample_dir / "manifest.json"
+    sample_outputs_valid = False
+    sample_manifest_error = None
+    if sample_manifest.is_file():
+        try:
+            manifest = read_json(sample_manifest)
+            expected_outputs = manifest.get("outputs") or {}
+            sample_outputs_valid = bool(expected_outputs) and all(
+                (config.sample_dir / name).is_file()
+                and sha256_file(config.sample_dir / name) == expected_hash
+                for name, expected_hash in expected_outputs.items()
+            ) and manifest.get("dataset_source", "cochrane_stage07") == config.dataset.source
+        except (OSError, ValueError) as exc:
+            sample_manifest_error = f"{exc.__class__.__name__}: {exc}"
     checks["prepared_sample"] = {
-        "ok": sample_manifest.is_file(),
+        "ok": sample_manifest.is_file() and sample_outputs_valid,
         "path": str(sample_manifest),
+        "output_hashes_valid": sample_outputs_valid,
+        "message": sample_manifest_error,
+    }
+    checks["candidate_search_tools"] = {
+        "ok": True,
+        "enabled": list(config.retrieval.enabled_routes()),
     }
     checks["prompt_optimization"] = {
         "gepa_installed": importlib.util.find_spec("gepa") is not None,
@@ -86,11 +134,17 @@ def verify(config: MatcherConfig) -> tuple[dict[str, Any], bool]:
             else "Set GEPA_REFLECTION_MODEL before optimize-prompt"
         ),
     }
-    required_ok = checks["stage_07_inputs"]["ok"]
+    required_ok = checks["dataset_input"]["ok"]
     ready_for_live = all(
         checks[name]["ok"]
-        for name in ("stage_07_inputs", "openai_embedding_credentials", "llm_configuration", "qdrant")
-    )
+        for name in (
+            "dataset_input",
+            "prepared_sample",
+            "openai_embedding_credentials",
+            "llm_configuration",
+            "qdrant",
+        )
+    ) and bool(checks["qdrant"].get("sample_collection_exists"))
     prompt_check = checks["prompt_optimization"]
     prompt_optimization_ready = bool(
         ready_for_live
@@ -121,6 +175,22 @@ def evaluate_run(config: MatcherConfig, run: str) -> dict[str, Any]:
                 if str(query["query_id"]) in run_query_ids
             ]
     predictions = list(read_jsonl(run_dir / "predictions.jsonl"))
+    traces_path = run_dir / "traces.jsonl"
+    publication_profiles_path = config.sample_dir / "publication_profiles.jsonl"
+    rationale_paths: list[Path] = []
+    if traces_path.is_file() and publication_profiles_path.is_file():
+        traces = list(read_jsonl(traces_path))
+        publications = {
+            str(row["publication_id"]): row
+            for row in read_jsonl(publication_profiles_path)
+        }
+        rationale_paths = write_rationale_reports(
+            run_dir,
+            queries=queries,
+            predictions=predictions,
+            traces=traces,
+            publications=publications,
+        )
     metrics = evaluate_predictions(queries, predictions)
     tool_counts = Counter()
     token_counts = Counter()
@@ -128,10 +198,35 @@ def evaluate_run(config: MatcherConfig, run: str) -> dict[str, Any]:
     for row in predictions:
         usage = row.get("tool_usage") or {}
         tool_counts["search_calls"] += int(usage.get("search_calls") or 0)
+        for route, count in (usage.get("search_route_calls") or {}).items():
+            tool_counts[f"{route}_search_calls"] += int(count or 0)
         tool_counts["candidate_detail_calls"] += int(usage.get("candidate_detail_calls") or 0)
         tool_counts["comparison_agent_calls"] += int(usage.get("comparison_agent_calls") or 0)
+        tool_counts["comparison_model_attempts"] += int(
+            usage.get("comparison_model_attempts") or 0
+        )
+        tool_counts["comparison_agent_failures"] += int(
+            usage.get("comparison_agent_failures") or 0
+        )
+        tool_counts["comparison_retry_exhaustions"] += int(
+            usage.get("comparison_retry_exhaustions") or 0
+        )
+        tool_counts["evidence_coverage_calls"] += int(
+            usage.get("evidence_coverage_calls") or 0
+        )
+        tool_counts["full_text_calls"] += int(usage.get("full_text_calls") or 0)
         tool_counts["terminated_without_search"] += bool(usage.get("terminated_without_search"))
-        tool_counts["reached_step_limit"] += "GraphRecursionError" in str(row.get("error") or "")
+        error_text = str(row.get("error") or "")
+        if "ManagerStepLimitError" in error_text:
+            tool_counts["manager_step_limit_failures"] += 1
+        elif (
+            "GraphRecursionError" in error_text
+            and int(usage.get("comparison_agent_calls") or 0) > 0
+        ):
+            # Compatibility for traces created before comparison retries were bounded.
+            tool_counts["comparison_retry_exhaustions"] += 1
+        elif "GraphRecursionError" in error_text:
+            tool_counts["graph_recursion_failures"] += 1
         for key, value in (row.get("token_usage") or {}).items():
             token_counts[key] += int(value or 0)
         if row.get("latency_seconds") is not None:
@@ -163,6 +258,10 @@ def evaluate_run(config: MatcherConfig, run: str) -> dict[str, Any]:
         "token_usage": dict(sorted(token_counts.items())),
         "latency": latency_summary,
         "estimated_cost": cost_estimate,
+        "rationale_reports": {
+            "count": len(rationale_paths),
+            "directory": "rationales",
+        },
     }
     failure_summary_path = run_dir / "failure_summary.json"
     if failure_summary_path.is_file():
@@ -172,7 +271,7 @@ def evaluate_run(config: MatcherConfig, run: str) -> dict[str, Any]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Agentic Cochrane publication-to-study matcher")
+    parser = argparse.ArgumentParser(description="Agentic publication-to-study matcher")
     subparsers = parser.add_subparsers(dest="command", required=True)
     def command(name: str, help_text: str) -> argparse.ArgumentParser:
         child = subparsers.add_parser(name, help=help_text)
@@ -180,7 +279,7 @@ def build_parser() -> argparse.ArgumentParser:
         return child
 
     command("verify", "Validate inputs, credentials, and Qdrant availability")
-    command("prepare", "Build the deterministic offline MVP sample")
+    command("prepare", "Normalize the configured dataset and build its deterministic sample")
     command("index", "Embed and index the prepared sample in Qdrant")
     run_parser = command("run", "Run the LangChain manager over the sample")
     run_parser.add_argument("--sample", default="mvp")
@@ -190,6 +289,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--query-id",
         action="append",
         help="Run only this benchmark query ID; repeat to select multiple queries",
+    )
+    run_parser.add_argument(
+        "--query-id-file",
+        type=Path,
+        help="Run query IDs from a JSON array or an object containing query_ids",
     )
     run_parser.add_argument(
         "--manager-prompt",
@@ -262,13 +366,16 @@ def main(argv: list[str] | None = None) -> int:
             run_arguments: dict[str, Any] = {}
             if manager_prompt is not None:
                 run_arguments["manager_prompt"] = manager_prompt
+            query_ids = set(args.query_id or [])
+            if args.query_id_file:
+                query_ids.update(_read_query_id_file(args.query_id_file))
             print(
                 json.dumps(
                     run_sample(
                         config,
                         run_id=args.run_id,
                         resume=not args.no_resume,
-                        query_ids=set(args.query_id) if args.query_id else None,
+                        query_ids=query_ids or None,
                         **run_arguments,
                     ),
                     indent=2,

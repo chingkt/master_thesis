@@ -14,7 +14,7 @@ from .agent import COMPARISON_PROMPT, MANAGER_PROMPT, create_chat_model, run_que
 from .config import MatcherConfig
 from .cost import aggregate_token_usage, estimate_cost
 from .dataset import (
-    load_stage07_candidates,
+    load_dataset_candidates,
     proportional_stratified_sample,
     write_sample_dataset,
 )
@@ -74,7 +74,7 @@ def prepare_prompt_optimization(config: MatcherConfig) -> dict[str, Any]:
     held_out_test_ids = {
         str(value) for value in mvp_manifest.get("selected_study_ids") or []
     }
-    candidates, publication_by_id, input_paths = load_stage07_candidates(config)
+    candidates, publication_by_id, input_paths = load_dataset_candidates(config)
     available = [
         row for row in candidates if str(row["study_id"]) not in held_out_test_ids
     ]
@@ -185,6 +185,7 @@ def index_prompt_optimization(
             embedding_client=embedder,
             collection_namespace=namespace,
         )
+        store.configure_profiles(publications, studies)
         index_records = audit_index(queries, studies, publications, store)
         audit_depth = min(config.failure_analysis.audit_top_k, len(studies))
         retrieval_records = audit_retrieval(
@@ -306,6 +307,7 @@ class PromptOptimizationEvaluator:
                 qdrant_client=self.qdrant_client,
                 collection_namespace=_namespace(config, split),
             )
+            store.configure_profiles(publications, studies)
             self.contexts[split] = {
                 "publications": publications,
                 "studies": studies,
@@ -388,7 +390,7 @@ class PromptOptimizationEvaluator:
             prediction,
             context["index"][query_id],
             context["retrieval"][query_id],
-            agent_max_top_k=self.config.agent.max_top_k,
+            agent_max_search_depth=self.config.agent.max_search_depth,
             manual_review_all_failures=False,
         )
         if case["outcome"] == "correct":

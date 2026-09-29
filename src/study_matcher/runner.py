@@ -12,6 +12,7 @@ from typing import Any
 from .agent import (
     COMPARISON_PROMPT,
     COMPARISON_PROMPT_VERSION,
+    LANGGRAPH_RECURSION_SAFETY_LIMIT,
     MANAGER_PROMPT,
     MANAGER_PROMPT_VERSION,
     TRACE_SCHEMA_VERSION,
@@ -21,6 +22,12 @@ from .agent import (
 from .config import MatcherConfig
 from .failure_analysis import diagnose_run
 from .io import canonical_json, read_json, read_jsonl, sha256_file, sha256_text, write_json
+from .retrieval import (
+    IDENTIFIER_NORMALIZATION_VERSION,
+    LEXICAL_TOKENIZER_VERSION,
+    RETRIEVAL_SCHEMA_VERSION,
+)
+from .reports import write_rationale_reports
 from .vector_store import StudyVectorStore, collection_name, retrieval_audit
 
 
@@ -112,11 +119,15 @@ def _run_provenance_manifest(
     ]
     source_files = [
         root / "matcher.py",
-        root / "matcher.toml",
+        config.config_path,
         *sorted(Path(__file__).resolve().parent.glob("*.py")),
     ]
     return {
         "run_id": run_id,
+        "dataset": {
+            "name": config.dataset.name,
+            "source": config.dataset.source,
+        },
         "trace_schema_version": TRACE_SCHEMA_VERSION,
         "config_hash": config.config_hash,
         "git": _git_state(root),
@@ -125,6 +136,31 @@ def _run_provenance_manifest(
             "manager": {
                 "provider": config.agent.provider,
                 "model": config.agent.model,
+                "base_url": config.agent.base_url or None,
+                "transport": "responses_api"
+                if config.agent.use_responses_api
+                else "chat_completions",
+                "parallel_tool_calls": False
+                if config.agent.provider.casefold() in {"openai", "openai_compatible"}
+                else None,
+                "exhausted_search_route_suppression": bool(
+                    config.agent.provider.casefold() == "openai_compatible"
+                ),
+                "missing_required_tool_retry": bool(
+                    config.agent.provider.casefold() == "openai_compatible"
+                ),
+                "required_decision_field_normalization": bool(
+                    config.agent.provider.casefold() == "openai_compatible"
+                ),
+                "context_compaction_enabled": (
+                    config.agent.provider.casefold() == "openai_compatible"
+                    and config.agent.context_compaction_enabled
+                ),
+                "context_window_tokens": config.agent.context_window_tokens or None,
+                "context_trigger_tokens": config.agent.context_trigger_tokens or None,
+                "context_keep_tool_results": config.agent.context_keep_tool_results,
+                "max_output_tokens": config.agent.max_output_tokens or None,
+                "reasoning_effort": config.agent.reasoning_effort or None,
             },
             "embedding": {
                 "provider": config.embedding.provider,
@@ -133,9 +169,23 @@ def _run_provenance_manifest(
             },
         },
         "qdrant_collection": collection_name(config),
+        "retrieval": {
+            "schema_version": RETRIEVAL_SCHEMA_VERSION,
+            "lexical_tokenizer_version": LEXICAL_TOKENIZER_VERSION,
+            "identifier_normalization_version": IDENTIFIER_NORMALIZATION_VERSION,
+            "manager_interface": "independent_search_tools",
+            "enabled_tools": list(config.retrieval.enabled_routes()),
+            "audit_combination": "best_rank_across_enabled_routes",
+        },
         "execution": {
             "evaluation_workers": config.agent.evaluation_workers,
             "deterministic_output_order": True,
+            "message_history_scope": "single_query_invocation",
+            "persistent_cross_query_memory": False,
+            "comparison_subagent_state_isolated": True,
+            "comparison_max_attempts": config.agent.comparison_max_attempts,
+            "comparison_retry_control": "manual_model_attempt_budget",
+            "langgraph_recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT,
         },
         "prompts": {
             "manager": {
@@ -181,6 +231,8 @@ def _initialize_run_provenance(
         existing = read_json(path)
         if existing.get("config_hash") != current["config_hash"]:
             raise ValueError("Cannot resume matcher run with a different configuration")
+        if existing.get("models") != current["models"]:
+            raise ValueError("Cannot resume matcher run with different models or endpoints")
         if existing.get("source_sha256") != current["source_sha256"]:
             raise ValueError("Cannot resume matcher run after matcher source code changed")
         if existing.get("prompts") != current["prompts"]:
@@ -232,6 +284,9 @@ def run_sample(
     if resume and predictions_path.exists():
         completed = {str(row["query_id"]) for row in read_jsonl(predictions_path)}
     store = vector_store or StudyVectorStore(config)
+    configure_profiles = getattr(store, "configure_profiles", None)
+    if callable(configure_profiles):
+        configure_profiles(publications, studies)
     chat_model = model or create_chat_model(config)
     pending = [
         (index, query)
@@ -327,11 +382,20 @@ def run_sample(
     }
     write_json(run_dir / "run_manifest.json", manifest)
     diagnosis = diagnose_run(config, run_dir, vector_store=store)
+    rationale_paths = write_rationale_reports(
+        run_dir,
+        queries=queries,
+        predictions=list(read_jsonl(predictions_path)),
+        traces=list(read_jsonl(traces_path)),
+        publications=publications,
+    )
     manifest["failure_analysis"] = {
         "schema_version": diagnosis["schema_version"],
         "failure_count": diagnosis["failure_count"],
         "manual_review_required_count": diagnosis["manual_review_required_count"],
     }
+    manifest["rationale_report_count"] = len(rationale_paths)
+    manifest["rationale_report_directory"] = "rationales"
     write_json(run_dir / "run_manifest.json", manifest)
     write_json(config.runs_dir / "latest_run.json", {"run_id": active_run_id})
     return manifest

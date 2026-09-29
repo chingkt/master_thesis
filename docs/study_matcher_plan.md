@@ -41,18 +41,35 @@ provider and model are runtime configuration; neither is fixed by the code.
 The manager initially receives only the incoming publication record and tool
 descriptions. It may search for candidates, inspect candidate publications,
 invoke specialist agents, or return a structured decision immediately. It owns
-the final decision and may autonomously stop at any point. A configurable
-LangGraph recursion limit prevents an infinite tool loop, and exhausted runs are
-reported as failures rather than silently treated as new studies.
+the final decision and may autonomously stop at any point. The current LangChain
+`create_agent` runtime compiles this into two executable LangGraph nodes:
+`model` and `tools`, in addition to the graph's `START` and `END` control nodes.
+The configured `max_steps` value denotes manager model turns. A
+provider-independent middleware increments and records this counter before each
+manager invocation. On the final allowed turn, ordinary tools are removed so
+that only a terminal structured decision can be returned; an attempted turn
+beyond the limit raises `ManagerStepLimitError`. A typical tool round visits
+`model` and then `tools`. LangGraph's recursion limit is retained only as an
+independent high emergency safeguard and is not derived from the behavioral
+step budget. Exhausted runs are reported as failures rather than silently
+treated as new studies.
+
+The baseline manager system prompt is deliberately minimal. It contains only
+the publication-to-study background, definitions of `match_existing` and
+`create_new`, and notice that tools are available. It does not prescribe a tool
+sequence, minimum search depth, evidence workflow, or preference for either
+decision. Capability semantics, access restrictions, result fields, and the
+required auditable `rationale` argument are supplied through LangChain's bound
+tool descriptions and JSON parameter schemas. This keeps workflow behavior
+observable and leaves the manager prompt suitable for later GEPA optimization.
 
 Specialist capabilities planned for the complete system are:
 
-- grouped hybrid candidate retrieval using dense embeddings, lexical search,
-  and normalized exact identifiers;
+- independently callable candidate retrieval using general and aspect-specific
+  dense embeddings, lexical search, and normalized exact identifiers;
 - AI-based, structured comparison of population, intervention, comparator,
   outcomes, design, sample size, authorship and dates;
-- deterministic checks that sufficient evidence was collected before a
-  `create_new` decision;
+- deterministic reporting of the evidence collected so far;
 - targeted search over verified local full text;
 - contradiction-focused decision verification.
 
@@ -60,48 +77,91 @@ Each capability can be removed from the manager's tool set for an ablation. The
 report distinguishes tool availability from actual calls because the manager
 decides autonomously whether a tool is needed.
 
-### Planned evidence-tool extension
+### Evidence-tool extension
 
-The next matcher iteration keeps the manager as the only planning agent and
-extends the evidence available to it through five narrowly scoped tools:
+The implemented extension keeps the manager as the only planning agent and
+extends the evidence available to it through eleven narrowly scoped tools:
 
-1. `search_candidate_studies` performs hybrid retrieval. Dense retrieval means
-   cosine-similarity search over publication embedding vectors and supports
-   semantically similar wording. A lexical BM25 or sparse-vector retrieval leg
-   preserves exact biomedical terms such as drug names, trial acronyms and
-   author names. A deterministic identifier leg normalizes and looks up DOI,
-   trial-registration number, protocol identifier and canonical URL variants.
-   Results from the three legs are fused and grouped by study, while retaining
-   each leg's rank and evidence contribution for audit and ablation.
-2. `get_candidate_study` returns complete profiles only for studies disclosed
-   by candidate search. This preserves the existing candidate-access boundary.
-3. `compare_candidate_studies` invokes an AI evidence verifier. It classifies
+1. `search_semantic_candidates` performs cosine-similarity search over
+   publication embedding vectors in Qdrant and supports semantically similar
+   wording.
+2. `search_lexical_candidates` performs deterministic BM25 retrieval over
+   titles, abstracts, authors, MeSH terms, WHO fields, and normalized
+   identifiers. It preserves exact biomedical terms such as drug names, trial
+   acronyms, and author names.
+3. `search_identifier_candidates` normalizes and looks up DOI,
+   trial-registration number, and canonical URL variants. It returns exact
+   matches and explicitly labels identifiers associated with multiple studies.
+   The three search tools return the same study-grouped result shape, but their
+   results are not fused before the manager sees them. Each tool can be removed
+   independently through configuration for clean retrieval ablations.
+4. `search_participant_candidates`, `search_intervention_candidates`,
+   `search_condition_candidates`, and `search_outcome_candidates` query four
+   independently stored Qdrant named vectors. They focus retrieval on one
+   clinical dimension while retaining the same publication-exclusion and
+   study-grouping rules as general semantic search. Each aspect is independently
+   configurable for ablation.
+5. `get_candidate_study` returns complete profiles only for studies disclosed
+   by candidate search. It includes the study's normalized Cochrane names,
+   source-review context, trial-registration IDs, and aggregated methods,
+   participants, interventions, comparisons, outcomes, duration, sample size,
+   status, countries, and notes, followed by the study's visible publications.
+   Internal entity IDs, publication membership lists, benchmark labels, and
+   deduplication edges remain hidden. This preserves the candidate-access
+   boundary while making the tool name and response semantically accurate.
+   These characteristics were authored in the Cochrane review and may summarize
+   evidence from every publication linked to that study, including the withheld
+   query publication. Results using this tool must therefore be reported as a
+   Cochrane-study-profile setting; a publication-only ablation is needed to
+   measure performance without possible review-level information leakage.
+6. `compare_candidate_studies` invokes an AI evidence verifier. It classifies
    every available comparison dimension as supporting, conflicting or unknown
    and cites the source fields or publication IDs behind the judgment. Code may
    normalize dates, identifiers and numeric sample sizes first, but the model
    interprets whether population, intervention, comparator, outcomes, design,
    recruitment period and other clinical descriptions are compatible. It must
    not collapse missing information into disagreement or force a match.
-4. `check_evidence_coverage` is deterministic. Before accepting a `create_new`
-   decision, it reports whether candidate search was performed at adequate
+7. `check_evidence_coverage` is deterministic. When called, it reports whether
+   candidate search was performed at adequate
    depth, whether identifier and lexical retrieval ran, which disclosed
    candidates were inspected and compared, whether contradictory evidence is
-   unresolved, and which evidence routes were unavailable. The manager may
-   continue gathering evidence after this check, but the final trace records
-   any uncovered requirement.
-5. `read_full_text_evidence` searches locally verified PDFs for a focused
+   unresolved, and which evidence routes were unavailable. It does not make or
+   constrain the final decision; the final trace records uncovered requirements
+   whether or not the manager calls this tool.
+8. `read_full_text_evidence` searches locally verified PDFs for a focused
    question. It returns short excerpts with publication ID, page number,
    extraction method and file hash rather than adding an entire PDF to the
    manager context. Full text is optional evidence: its absence cannot count as
    evidence against a match.
 
-Identifier resolution is deterministic but is part of hybrid search rather
-than a separate agent-facing tool. Formatting variants such as a DOI URL and a
+Identifier resolution is deterministic and exposed as its own agent-facing
+tool. Formatting variants such as a DOI URL and a
 bare DOI resolve to one normalized key. A key associated with exactly one study
-is returned as unique exact evidence; a key associated with multiple studies is
-marked ambiguous and cannot establish a match by itself. This makes exact
-retrieval inexpensive and reproducible while leaving clinical interpretation
-to the model.
+in the active index is returned as `unique_within_index` evidence; this does not
+claim global uniqueness outside the indexed corpus. A key associated with
+multiple indexed studies is marked `ambiguous_within_index` and cannot establish
+a match by itself. This makes exact retrieval inexpensive and reproducible while
+leaving clinical interpretation to the model.
+
+Retrieval ablations use independent Boolean switches in `matcher.toml`:
+
+```toml
+[retrieval]
+dense_enabled = true
+lexical_enabled = true
+identifier_enabled = true
+participants_enabled = true
+intervention_enabled = true
+condition_enabled = true
+outcome_enabled = true
+```
+
+For example, a dense-only run sets the latter two values to `false`; those tools
+are then absent from the manager's tool schema rather than merely ignored in
+scoring. At least one route must remain enabled. Evidence coverage requires only
+the routes enabled for that run, and run manifests plus aggregate metrics record
+both route availability and route-specific call counts. Every ablation uses a
+fresh run ID because changing these switches changes the configuration hash.
 
 The AI evidence verifier is the only additional specialist required by this
 iteration; it evolves the existing candidate-comparison subagent rather than
@@ -128,25 +188,109 @@ constraints whose incompatibility is defined and tested explicitly.
 
 ## Vector Store
 
-The implemented MVP stores one dense embedding point per publication in Qdrant.
+The implemented MVP stores one point per publication in Qdrant. Each point has
+five named dense vectors: a general representation plus participants,
+intervention, condition, and outcome representations.
 The payload contains only stable lookup fields: publication ID and type, study
-ID, year, and the hash of the text that was embedded. Full publication and
-study profiles remain in deterministic local JSONL files.
+ID, year, and hashes of the texts that were embedded. Full publication and study
+profiles remain in deterministic local JSONL files.
 
-The planned hybrid extension keeps one logical point per publication and adds a
-sparse lexical representation alongside the dense vector. Normalized exact
-identifiers are stored in indexed payload fields or a deterministic local
-inverted index. The collection name and manifest include the dense model,
-sparse model or tokenizer, fusion configuration, and identifier-normalization
-schema so that retrieval changes cannot silently reuse an incompatible index.
+The aspect vectors use the same configured embedding provider as the general
+vector. For PubMed and Alessandro records, a deterministic aspect instruction is
+prepended to the publication title and abstract. For WHO records, each aspect
+uses the corresponding parsed registry fields. This is an aspect-conditioned
+OpenAI embedding baseline, not Meerkat's fine-tuned aspect model. It never uses
+the benchmark's study ID, publication grouping, or Alessandro study-level
+characteristics to construct a query vector.
+
+A deterministic in-memory BM25 index and an identifier inverted index are
+rebuilt from publication and study profiles at run start. General dense, four
+aspect-dense, lexical, and identifier rankings are exposed independently to the
+manager. Deterministic audits retain each route's rank and use the best route
+rank only to identify the earliest position at which a study was retrievable.
+The manifest records named-vector and retrieval schemas, enabled tools,
+tokenizer, audit combination, and identifier normalization.
 
 Search excludes the incoming publication ID and groups nearest publication
-points by study ID. WHO TrialSearch records are candidate evidence but are never
+points by study ID. Every contributing publication hit includes its ID, type,
+similarity score, title, and abstract, allowing the manager to assess candidates
+before requesting a complete study profile. WHO TrialSearch records are
+candidate evidence but are never
 queries. Their embedding text is parsed from public/scientific titles,
 conditions, interventions, outcomes, design, population, target sample size,
 and countries. PubMed embedding text contains title and abstract. Study IDs,
 benchmark labels, category-selection labels, and Cochrane deduplication evidence
 are never embedded or shown to the agent.
+
+Every candidate-search tool is paginated independently. `top_k` is the page
+size and `page` is a one-based page number, so `top_k=10, page=2` returns global
+ranks 11--20 rather than repeating ranks 1--10. A route's page size is fixed by
+its first call for the current query. Repeating an already returned page or
+changing its size produces a compact diagnostic and does not execute retrieval
+again. The default maximum search depth is 50 study groups per route. Page,
+rank window, continuation availability, and repeated-page attempts are retained
+in the trace. Candidate overlap across different routes is deliberately retained
+because independent semantic, lexical, identifier, or clinical-aspect support
+is useful evidence.
+
+```toml
+[agent]
+default_top_k = 10
+max_top_k = 20
+max_search_depth = 50
+```
+
+Dataset-source labels, source-specific report identifiers, and evaluation
+category labels are retained in local manifests but omitted from the manager and
+comparison-agent context. The external adapter uses source-neutral
+`bibliographic_report:*` publication IDs and `study:*` study IDs, preventing the
+model from learning a decision shortcut from a dataset name.
+
+## Alessandro Dataset Adapter
+
+The matcher also accepts the independently supplied Alessandro JSON dataset via
+`matcher.alessandro.toml`. The adapter normalizes all source records before
+sampling and emits the same `study_profiles.jsonl`,
+`publication_profiles.jsonl`, `study_publication_links.jsonl`, and
+`benchmark_queries.jsonl` contracts consumed by the Cochrane evaluation. Source
+report IDs become source-neutral `bibliographic_report:<report_id>` publication
+IDs. Because the
+source has no intrinsic study identifier, a stable study ID is derived from the
+normalized study name, characteristics, and sorted report-ID set.
+
+The source can associate one report with several studies, whereas the current
+decision contract returns exactly one study. The high-precision adapter therefore
+identifies report ownership before sampling and excludes every study containing
+a report assigned to more than one distinct study. Repeated occurrences of the
+same report inside one study are deduplicated and audited separately. This yields
+a corpus in which every retained publication has exactly one study owner. The
+full ambiguity and excluded-study records remain under
+`.cache/study_matcher/datasets/alessandro/`.
+
+For each retained multi-publication study, the latest report is the query and its
+other reports remain candidate evidence. A year tie is resolved by normalized
+report ID. A retained singleton supplies a `create_new` query. The query report
+is indexed for reproducibility but excluded from all retrieval results, exactly
+as in the Cochrane benchmark. Alessandro reports use
+`publication_type = "bibliographic_report"`; title and abstract form the
+embedding text, while the supplied conditions, interventions, outcomes,
+participants, and duration populate the common study-profile schema. The source
+contains no PDFs, PMID-derived metadata, MeSH terms, or WHO pages, so those
+evidence fields remain unavailable rather than being synthesized.
+
+The default Alessandro configuration selects 80 multi-publication studies and
+20 singleton studies with seed `study-matcher-alessandro-mvp-v1`. It uses a
+separate Qdrant collection prefix, preventing the Alessandro index from replacing
+the Cochrane index.
+
+```bash
+.venv/bin/python matcher.py verify --config matcher.alessandro.toml
+.venv/bin/python matcher.py prepare --config matcher.alessandro.toml
+.venv/bin/python matcher.py index --config matcher.alessandro.toml
+.venv/bin/python matcher.py run --config matcher.alessandro.toml \
+  --sample alessandro-mvp
+.venv/bin/python matcher.py evaluate --config matcher.alessandro.toml --run latest
+```
 
 OpenAI `text-embedding-3-small` is the first embedding provider. The matcher
 keeps the standard LangChain embedding interface and creates a separate Qdrant
@@ -156,26 +300,51 @@ embedding ablation.
 
 ## Decision Contract
 
-The validated response is either:
+The manager terminates through one of two structured-output tools. The
+`MatchExistingDecision` schema requires:
 
 ```json
 {
   "decision": "match_existing",
   "matched_study_id": "study:abc",
-  "new_study_suggestion": null,
   "evidence_publication_ids": ["pmid:123"],
   "reason_codes": ["semantic_similarity", "compatible_population"]
 }
 ```
 
-or `create_new`, where `matched_study_id` is null and
-`new_study_suggestion` contains a concise label and seed publication ID. A
+The `CreateNewDecision` schema contains `decision = "create_new"`, evidence
+publication IDs, and reason codes, but no study ID. Splitting the terminal
+schemas makes `matched_study_id` unconditionally required by the matching tool
+instead of conditionally required inside one combined schema. The matcher only
+decides whether the publication belongs to a discovered study or requires
+creation of a new study; it does not generate a proposed study record. A
 matched study and cited evidence publications must have been revealed through
 the input or a prior tool call. The response deliberately omits a numeric
 confidence value because an uncalibrated model-generated score is difficult to
 interpret and would not provide a reproducible measure of decision reliability.
 Decision quality is instead assessed from the cited evidence, reason codes, and
 benchmark metrics.
+
+The comparison subagent follows the same principle: its structured result
+contains candidate IDs, dimension-level support/conflict/unknown assessments,
+and cited evidence, but no model-generated confidence score. Each comparison
+invocation has an independent budget of three model attempts for producing a
+valid structured result. Every attempt, raw structured-output arguments,
+validation feedback, finish reason, and token usage is written to the local
+trace. If all three attempts fail schema validation, the comparison tool returns
+`comparison_structured_output_retry_exhausted` to the manager. The manager can
+then continue with the evidence already collected and still make a terminal
+decision; a malformed comparison response therefore does not fail the complete
+query. LangGraph's recursion limit remains a high emergency guard rather than
+the operational attempt counter.
+
+Some OpenAI-compatible servers return the requested comparison object as JSON
+inside message content instead of emitting the bound structured-output tool
+call. For this transport-specific case, the matcher extracts the first complete
+JSON object and accepts it only after normal `CandidateComparison` validation.
+The normalization is recorded in provenance. Unparseable or schema-invalid text
+continues through the same bounded retry path; arbitrary prose is never treated
+as a comparison result.
 
 ## System-Prompt Optimization
 
@@ -367,7 +536,9 @@ The MVP implements offline sample preparation, structured WHO parsing, OpenAI
 embeddings, one Qdrant point per publication, self-excluding grouped retrieval,
 a LangChain manager, and one stateless candidate-comparison subagent. The manager
 has tools to search studies, fetch only previously discovered candidates, and
-invoke the comparison specialist. The maximum is 12 graph steps.
+invoke the comparison specialist. The maximum is 24 graph transitions, which
+accommodates the three independent retrieval calls while retaining a finite
+guard against repeated tool loops.
 
 Independent benchmark queries are evaluated concurrently using the configured
 `agent.evaluation_workers`. Model and retrieval work runs in worker threads, but
@@ -457,13 +628,41 @@ the configuration or matcher source differs from the manifest.
 Each query trace contains an ordered event ledger with the publication presented
 to the manager, every tool's arguments and result, candidate details disclosed to
 the manager, structured comparison-subagent evidence, observable model tool-call
-metadata and token usage, and the final structured decision. Ground truth remains
+metadata and token usage, and the final structured decision. Comparison retries
+are recorded separately from manager turns, including rejected structured-output
+arguments and their validation errors. Ground truth remains
 separate and is never supplied to the manager. The trace deliberately does not
 claim to record hidden chain-of-thought; reproducible audit evidence consists of
 observable actions, retrieved records, structured rationale, evidence publication
 IDs, and reason codes.
 
 Preparation is entirely offline. Indexing requires `OPENAI_API_KEY`; agent runs
-also require `MATCHER_LLM_PROVIDER` and `MATCHER_LLM_MODEL`. Automated tests use
-fake embeddings, an in-memory Qdrant client, and deterministic fake model
-responses, so they never make model-provider requests.
+also require `MATCHER_LLM_PROVIDER` and `MATCHER_LLM_MODEL`. The current runtime
+sets the provider to `openai_compatible` and sends manager and comparison-agent
+requests to the chair-hosted Gemma Chat Completions endpoint, while embeddings
+continue to use OpenAI `text-embedding-3-small`. The endpoint URL and credential
+are supplied by `GEMMA_BASE_URL` and `GEMMA_API_KEY`; credentials are never
+written to run manifests.
+
+LangGraph retains the complete message sequence within one query invocation, so
+each model turn sees earlier tool calls and tool results. Every query constructs
+an independent manager graph, and the comparison subagent receives only its
+explicit comparison payload. No checkpointer or cross-query store is configured,
+which prevents benchmark cases from sharing conversational memory. Native OpenAI
+and OpenAI-compatible models are both restricted to one tool call per manager
+turn so model comparisons use the same orchestration policy. For Gemma, the
+transport additionally removes an exhausted search route from subsequent turns,
+retries a missing required structured call, and fills only schema-required
+decision bookkeeping from already visible query or candidate state. The Gemma
+endpoint advertises a 262,144-token context window. Both matcher configurations
+disable `agent.context_compaction_enabled`, so manager history and comparison
+inputs reach the model without context compaction. For smaller endpoints, the
+optional compaction policy preserves recent evidence and records before/after
+token estimates while retaining full results in provenance. Run manifests record
+whether this policy is enabled. Provider API failures are isolated as failed query runs
+so one case cannot terminate the concurrent benchmark. These compatibility
+actions do not change the prompts, tool definitions, retrieval results, or
+benchmark data.
+
+Automated tests use fake embeddings, an in-memory Qdrant client, and deterministic
+fake model responses, so they never make model-provider requests.

@@ -1,56 +1,326 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import time
+from copy import deepcopy
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Annotated, Any
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import wrap_model_call
 from langchain.agents.structured_output import ToolStrategy
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.messages.utils import count_tokens_approximately
 from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
+from openai import APIError
 
 from .config import MatcherConfig
+from .evidence import (
+    evidence_coverage_report,
+    read_full_text_evidence as extract_full_text_evidence,
+)
 from .models import CandidateComparison, MatchDecision
 from .vector_store import StudyVectorStore
 
 
-MANAGER_PROMPT = """You assign an incoming biomedical publication to an existing study or propose a new study.
-You initially receive only the publication. You are free to search for similar studies, inspect discovered
-candidate studies, ask the comparison specialist, or return a decision immediately. Never invent a study ID:
-a matched study must have been returned by a tool. Prefer create_new when available evidence is insufficient.
-Use concise reason codes and cite only publication IDs visible in the input or tool results.
-For every tool call, provide a concise one-sentence rationale describing the evidence you intend to obtain or
-check. This rationale is an auditable action justification, not hidden chain-of-thought.
+MANAGER_PROMPT = """BACKGROUND
+A biomedical study can produce multiple publications. An incoming publication may belong to an existing study,
+or it may be the first publication observed for a study that is not represented yet.
+
+GOAL
+Return match_existing with one existing study ID when the incoming publication belongs to that study. Otherwise,
+return create_new. Include concise reason codes and the visible publication IDs that support the decision.
+
+TOOLS
+You have access to the tools supplied with this request. Their tool and parameter descriptions define the
+available evidence and constraints.
 """
 
-COMPARISON_PROMPT = """Compare one biomedical publication with candidate studies represented by their other
-publications. Focus on population, interventions, comparators, outcomes, design, sample size, authors, dates,
-and trial identifiers. Return structured evidence; do not force a match when evidence conflicts.
+COMPARISON_PROMPT = """Act as a biomedical study-identity evidence verifier. Compare one incoming publication
+with candidate studies represented by their other publications and any targeted full-text excerpts. For every
+candidate and every dimension supported by available content, return a structured dimension assessment for
+population, intervention, comparator, outcomes, design, sample size, authors, dates, trial identifiers, or
+full text. Classify each as support, conflict, or unknown and cite visible publication IDs. Missing information
+is unknown, not conflict. Year, language, location, publication type, outcome differences, and changing trial
+status are not contradictions by themselves. Treat an ambiguous identifier as retrieval evidence, not proof.
+Return an overall best candidate only when the combined evidence supports it; do not force a match.
 """
 
-TRACE_SCHEMA_VERSION = "2.2"
-MANAGER_PROMPT_VERSION = "3"
-COMPARISON_PROMPT_VERSION = "1"
+TRACE_SCHEMA_VERSION = "3.6"
+MANAGER_PROMPT_VERSION = "6"
+COMPARISON_PROMPT_VERSION = "2"
+LANGGRAPH_RECURSION_SAFETY_LIMIT = 1000
+
+_CLEARED_TOOL_RESULT = json.dumps(
+    {
+        "context_compacted": True,
+        "message": "Earlier tool result omitted from model context; full result remains in provenance.",
+    },
+    separators=(",", ":"),
+)
+
+
+class ManagerStepLimitError(RuntimeError):
+    pass
+
+
+class ComparisonAttemptLimitError(RuntimeError):
+    pass
+
+
+def _candidate_comparison_from_content(
+    content: Any,
+) -> tuple[CandidateComparison | None, str | None]:
+    """Validate a JSON object emitted as text by an OpenAI-compatible model."""
+    if isinstance(content, str):
+        text = content
+    elif isinstance(content, list):
+        text = "\n".join(
+            str(block.get("text") or "")
+            for block in content
+            if isinstance(block, dict) and block.get("type") == "text"
+        )
+    else:
+        return None, "model content was not text"
+
+    decoder = json.JSONDecoder()
+    validation_errors: list[str] = []
+    for match in re.finditer(r"\{", text):
+        try:
+            value, _ = decoder.raw_decode(text[match.start() :])
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(value, dict):
+            continue
+        try:
+            return CandidateComparison.model_validate(value), None
+        except ValueError as exc:
+            validation_errors.append(str(exc))
+    if validation_errors:
+        return None, validation_errors[-1]
+    return None, "no parseable JSON object was found in model content"
+
+
+def _compact_json_value(
+    value: Any,
+    *,
+    max_string_chars: int,
+    max_list_items: int,
+) -> Any:
+    if isinstance(value, str):
+        if len(value) <= max_string_chars:
+            return value
+        omitted = len(value) - max_string_chars
+        return f"{value[:max_string_chars]} [truncated {omitted} characters]"
+    if isinstance(value, list):
+        compacted = [
+            _compact_json_value(
+                item,
+                max_string_chars=max_string_chars,
+                max_list_items=max_list_items,
+            )
+            for item in value[:max_list_items]
+        ]
+        if len(value) > max_list_items:
+            compacted.append({"_omitted_items": len(value) - max_list_items})
+        return compacted
+    if isinstance(value, dict):
+        return {
+            str(key): _compact_json_value(
+                item,
+                max_string_chars=max_string_chars,
+                max_list_items=max_list_items,
+            )
+            for key, item in value.items()
+        }
+    return value
+
+
+def _compact_tool_content(
+    content: Any,
+    *,
+    max_string_chars: int,
+    max_list_items: int,
+) -> str:
+    if not isinstance(content, str):
+        content = json.dumps(content, ensure_ascii=False, sort_keys=True)
+    try:
+        value = json.loads(content)
+    except (TypeError, ValueError):
+        value = content
+    compacted = _compact_json_value(
+        value,
+        max_string_chars=max_string_chars,
+        max_list_items=max_list_items,
+    )
+    if isinstance(compacted, str):
+        return compacted
+    return json.dumps(compacted, ensure_ascii=False, sort_keys=True)
+
+
+def _bounded_model_messages(
+    messages: list[Any],
+    *,
+    trigger_tokens: int,
+    keep_tool_results: int,
+) -> tuple[list[Any], dict[str, int] | None]:
+    before = count_tokens_approximately(messages)
+    if before <= trigger_tokens:
+        return messages, None
+
+    edited = deepcopy(messages)
+    tool_indices = [
+        index for index, message in enumerate(edited) if isinstance(message, ToolMessage)
+    ]
+    compacted_count = 0
+    for index in tool_indices:
+        message = edited[index]
+        edited[index] = message.model_copy(
+            update={
+                "artifact": None,
+                "content": _compact_tool_content(
+                    message.content,
+                    max_string_chars=800,
+                    max_list_items=50,
+                ),
+            }
+        )
+        compacted_count += 1
+
+    cleared_count = 0
+    after = count_tokens_approximately(edited)
+    if after > trigger_tokens and len(tool_indices) > keep_tool_results:
+        for index in tool_indices[:-keep_tool_results]:
+            message = edited[index]
+            edited[index] = message.model_copy(
+                update={"artifact": None, "content": _CLEARED_TOOL_RESULT}
+            )
+            cleared_count += 1
+        after = count_tokens_approximately(edited)
+
+    if after > trigger_tokens:
+        recent_indices = tool_indices[-keep_tool_results:]
+        for index in recent_indices:
+            original = messages[index]
+            edited[index] = original.model_copy(
+                update={
+                    "artifact": None,
+                    "content": _compact_tool_content(
+                        original.content,
+                        max_string_chars=300,
+                        max_list_items=20,
+                    ),
+                }
+            )
+        after = count_tokens_approximately(edited)
+
+    if after > trigger_tokens and tool_indices:
+        for index in tool_indices[:-1]:
+            message = edited[index]
+            if message.content != _CLEARED_TOOL_RESULT:
+                cleared_count += 1
+            edited[index] = message.model_copy(
+                update={"artifact": None, "content": _CLEARED_TOOL_RESULT}
+            )
+        latest_index = tool_indices[-1]
+        latest = messages[latest_index]
+        edited[latest_index] = latest.model_copy(
+            update={
+                "artifact": None,
+                "content": _compact_tool_content(
+                    latest.content,
+                    max_string_chars=160,
+                    max_list_items=10,
+                ),
+            }
+        )
+        after = count_tokens_approximately(edited)
+
+    return edited, {
+        "estimated_tokens_before": before,
+        "estimated_tokens_after": after,
+        "tool_results_compacted": compacted_count,
+        "tool_results_cleared": cleared_count,
+    }
+
+
+class _SequentialToolCallChatOpenAI(ChatOpenAI):
+    """OpenAI transport constrained to one tool call per manager turn."""
+
+    def bind_tools(
+        self,
+        tools: Any,
+        *,
+        tool_choice: Any = None,
+        strict: bool | None = None,
+        parallel_tool_calls: bool | None = None,
+        response_format: Any = None,
+        **kwargs: Any,
+    ) -> Any:
+        return super().bind_tools(
+            tools,
+            tool_choice=tool_choice,
+            strict=strict,
+            parallel_tool_calls=False,
+            response_format=response_format,
+            **kwargs,
+        )
 
 
 def create_chat_model(config: MatcherConfig) -> BaseChatModel:
     if not config.agent.provider or not config.agent.model:
         raise ValueError("MATCHER_LLM_PROVIDER and MATCHER_LLM_MODEL must be configured")
-    provider_options: dict[str, Any] = {}
-    if config.agent.provider.casefold() == "openai":
+    provider = config.agent.provider.casefold()
+    if provider == "openai_compatible":
+        api_key = os.environ.get(config.agent.api_key_env, "").strip()
+        if not api_key:
+            raise ValueError(
+                f"{config.agent.api_key_env} must be configured for the "
+                "OpenAI-compatible matcher agent"
+            )
+        options: dict[str, Any] = {
+            "model": config.agent.model,
+            "api_key": api_key,
+            "base_url": config.agent.base_url,
+            "timeout": config.agent.timeout_seconds,
+            "max_retries": config.agent.max_retries,
+            "use_responses_api": config.agent.use_responses_api,
+        }
+        if config.agent.max_output_tokens > 0:
+            options["max_tokens"] = config.agent.max_output_tokens
+        if config.agent.reasoning_effort:
+            options["reasoning_effort"] = config.agent.reasoning_effort
+        if config.agent.temperature is not None:
+            options["temperature"] = config.agent.temperature
+        return _SequentialToolCallChatOpenAI(**options)
+
+    if provider == "openai":
         # Current OpenAI reasoning models require the Responses API when used
-        # with function tools. Other LangChain providers receive no OpenAI-only
-        # transport option.
-        provider_options["use_responses_api"] = True
+        # with function tools. Use the same sequential tool-call policy as the
+        # OpenAI-compatible endpoint so model comparisons share orchestration.
+        provider_options: dict[str, Any] = {
+            "model": config.agent.model,
+            "timeout": config.agent.timeout_seconds,
+            "max_retries": config.agent.max_retries,
+            "use_responses_api": True,
+        }
+        if config.agent.reasoning_effort:
+            provider_options["reasoning_effort"] = config.agent.reasoning_effort
+        if config.agent.max_output_tokens > 0:
+            provider_options["max_tokens"] = config.agent.max_output_tokens
+        return _SequentialToolCallChatOpenAI(**provider_options)
+
     return init_chat_model(
         config.agent.model,
         model_provider=config.agent.provider,
         timeout=config.agent.timeout_seconds,
         max_retries=config.agent.max_retries,
-        **provider_options,
     )
 
 
@@ -75,15 +345,45 @@ def agent_publication(profile: dict[str, Any]) -> dict[str, Any]:
     return {key: profile.get(key) for key in allowed if profile.get(key) is not None}
 
 
+def agent_study(profile: dict[str, Any]) -> dict[str, Any]:
+    """Expose descriptive study data without benchmark or cluster-audit fields."""
+    allowed = (
+        "study_id",
+        "study_names",
+        "trial_registration_ids",
+        "source_reviews",
+        "characteristics",
+        "study_profile_schema_version",
+    )
+    return {key: profile.get(key) for key in allowed if profile.get(key) is not None}
+
+
 @dataclass
 class QueryTrace:
+    required_search_routes: set[str] = field(default_factory=set)
     discovered_study_ids: set[str] = field(default_factory=set)
     discovered_publication_ids: set[str] = field(default_factory=set)
     search_calls: int = 0
     candidate_detail_calls: int = 0
     comparison_agent_calls: int = 0
+    comparison_model_attempts: int = 0
+    comparison_agent_failures: int = 0
+    comparison_retry_exhaustions: int = 0
     search_results: list[dict[str, Any]] = field(default_factory=list)
+    search_depths: list[int] = field(default_factory=list)
+    search_routes_attempted: set[str] = field(default_factory=set)
+    search_route_calls: dict[str, int] = field(default_factory=dict)
+    search_route_pages: dict[str, set[int]] = field(default_factory=dict)
+    search_route_page_sizes: dict[str, int] = field(default_factory=dict)
+    search_route_exhausted_at_page: dict[str, int] = field(default_factory=dict)
+    inspected_study_ids: set[str] = field(default_factory=set)
+    compared_study_ids: set[str] = field(default_factory=set)
+    full_text_evidence: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    full_text_calls: int = 0
+    evidence_coverage_calls: int = 0
     subagent_token_usage: dict[str, int] = field(default_factory=dict)
+    manager_model_steps: int = 0
+    manager_step_log: list[dict[str, Any]] = field(default_factory=list)
     events: list[dict[str, Any]] = field(default_factory=list)
 
     def record(
@@ -152,6 +452,7 @@ def _observable_model_steps(messages: list[Any]) -> list[dict[str, Any]]:
                     "provider": response_metadata.get("model_provider"),
                     "finish_reason": response_metadata.get("finish_reason"),
                     "system_fingerprint": response_metadata.get("system_fingerprint"),
+                    "content": getattr(message, "content", None),
                     "usage": _usage_from_messages([message]),
                     "tool_calls": [
                         {
@@ -161,6 +462,11 @@ def _observable_model_steps(messages: list[Any]) -> list[dict[str, Any]]:
                         }
                         for call in (getattr(message, "tool_calls", None) or [])
                     ],
+                    "raw_tool_calls": deepcopy(
+                        (getattr(message, "additional_kwargs", None) or {}).get(
+                            "tool_calls", []
+                        )
+                    ),
                 }
             )
         elif message_type == "tool":
@@ -188,12 +494,21 @@ def run_query(
     comparison_prompt: str = COMPARISON_PROMPT,
 ) -> dict[str, Any]:
     chat_model = model or create_chat_model(config)
-    trace = QueryTrace()
+    required_search_routes = set(config.retrieval.enabled_routes())
+    trace = QueryTrace(required_search_routes=required_search_routes)
     query_view = agent_publication(query_profile)
+    configure_profiles = getattr(vector_store, "configure_profiles", None)
+    if callable(configure_profiles):
+        configure_profiles(publication_by_id, study_by_id)
     trace.record(
         actor="manager",
         event_type="input_received",
-        details={"publication": query_view},
+        details={
+            "publication": query_view,
+            "maximum_agent_steps": config.agent.max_steps,
+            "maximum_comparison_model_attempts": config.agent.comparison_max_attempts,
+            "maximum_search_depth_per_route": config.agent.max_search_depth,
+        },
     )
 
     def candidate_payload(study_id: str) -> dict[str, Any]:
@@ -207,42 +522,447 @@ def run_query(
                 publications.append(agent_publication(profile))
                 trace.discovered_publication_ids.add(str(publication_id))
         return {
+            **agent_study(study),
             "study_id": study_id,
             "publication_count_available": len(publications),
             "publications": publications,
         }
 
-    @tool
-    def search_similar_studies(
-        top_k: int = config.agent.default_top_k,
-        rationale: str = "",
+    def execute_search(
+        *,
+        route: str,
+        tool_name: str,
+        top_k: int,
+        page: int,
+        rationale: str,
+        search: Any,
     ) -> str:
-        """Search the current publication against publication embeddings and return studies grouped by ID."""
         bounded_top_k = max(1, min(int(top_k), config.agent.max_top_k))
-        candidates = vector_store.search(query_profile, top_k=bounded_top_k)
+        requested_page = int(page)
         trace.search_calls += 1
-        trace.search_results = candidates
-        for candidate in candidates:
+        trace.search_route_calls[route] = trace.search_route_calls.get(route, 0) + 1
+        prior_page_size = trace.search_route_page_sizes.get(route)
+        seen_pages = trace.search_route_pages.setdefault(route, set())
+        exhausted_at_page = trace.search_route_exhausted_at_page.get(route)
+        effective_page_size = prior_page_size or bounded_top_k
+        max_page = max(
+            1,
+            (
+                config.agent.max_search_depth
+                + effective_page_size
+                - 1
+            )
+            // effective_page_size,
+        )
+
+        error: str | None = None
+        already_returned = False
+        if requested_page < 1:
+            error = "page must be at least 1"
+        elif prior_page_size is not None and prior_page_size != bounded_top_k:
+            error = (
+                f"top_k must remain {prior_page_size} for route {route} "
+                "during this query"
+            )
+        elif requested_page > max_page:
+            error = (
+                f"page {requested_page} exceeds the configured maximum search "
+                f"depth of {config.agent.max_search_depth}"
+            )
+        elif requested_page in seen_pages:
+            already_returned = True
+            error = f"page {requested_page} was already returned for route {route}"
+        elif exhausted_at_page is not None and requested_page > exhausted_at_page:
+            error = (
+                f"route {route} was exhausted at page {exhausted_at_page}; "
+                f"page {requested_page} has no new candidates"
+            )
+
+        if error is not None:
+            available_max_page = min(exhausted_at_page or max_page, max_page)
+            next_unseen_page = next(
+                (
+                    value
+                    for value in range(1, available_max_page + 1)
+                    if value not in seen_pages
+                ),
+                None,
+            )
+            envelope = {
+                "route": route,
+                "page": requested_page,
+                "page_size": prior_page_size or bounded_top_k,
+                "rank_start": None,
+                "rank_end": None,
+                "has_more": next_unseen_page is not None,
+                "next_page": next_unseen_page,
+                "already_returned": already_returned,
+                "error": error,
+                "candidates": [],
+            }
+            trace.record(
+                actor="manager",
+                event_type="tool_execution",
+                details={
+                    "tool": tool_name,
+                    "arguments": {
+                        "top_k": bounded_top_k,
+                        "page": requested_page,
+                        "rationale": rationale or None,
+                    },
+                    "result": [],
+                    "diagnostics": envelope | {"returned_study_count": 0},
+                },
+            )
+            return json.dumps(envelope, ensure_ascii=False, sort_keys=True)
+
+        trace.search_route_page_sizes[route] = bounded_top_k
+        seen_pages.add(requested_page)
+        offset = (requested_page - 1) * bounded_top_k
+        requested_end = min(
+            requested_page * bounded_top_k,
+            config.agent.max_search_depth,
+        )
+        fetch_limit = min(requested_end + 1, config.agent.max_search_depth)
+        candidates = search(fetch_limit)
+        page_candidates = candidates[offset:requested_end]
+        routed_candidates = []
+        for candidate in page_candidates:
+            publication_hits = []
+            for hit in candidate.get("publication_hits") or []:
+                publication_id = str(hit["publication_id"])
+                publication = publication_by_id.get(publication_id) or {}
+                publication_hits.append(
+                    {
+                        **hit,
+                        "title": publication.get("title"),
+                        "abstract": publication.get("abstract"),
+                    }
+                )
+            routed_candidates.append(
+                {
+                    **candidate,
+                    "publication_hits": publication_hits,
+                    "retrieval_route": route,
+                }
+            )
+        trace.search_results.extend(routed_candidates)
+        trace.search_depths.append(requested_end)
+        trace.search_routes_attempted.add(route)
+        for candidate in routed_candidates:
             trace.discovered_study_ids.add(str(candidate["study_id"]))
             for hit in candidate.get("publication_hits") or []:
                 trace.discovered_publication_ids.add(str(hit["publication_id"]))
+        has_more = len(candidates) > requested_end and requested_end < (
+            config.agent.max_search_depth
+        )
+        if not has_more:
+            prior_exhaustion = trace.search_route_exhausted_at_page.get(route)
+            trace.search_route_exhausted_at_page[route] = min(
+                requested_page,
+                prior_exhaustion or requested_page,
+            )
+        rank_end = (
+            int(routed_candidates[-1]["rank"])
+            if routed_candidates
+            else None
+        )
+        envelope = {
+            "route": route,
+            "page": requested_page,
+            "page_size": bounded_top_k,
+            "rank_start": (
+                int(routed_candidates[0]["rank"])
+                if routed_candidates
+                else None
+            ),
+            "rank_end": rank_end,
+            "has_more": has_more,
+            "next_page": requested_page + 1 if has_more else None,
+            "already_returned": False,
+            "error": None,
+            "candidates": routed_candidates,
+        }
         trace.record(
             actor="manager",
             event_type="tool_execution",
             details={
-                "tool": "search_similar_studies",
+                "tool": tool_name,
                 "arguments": {
                     "top_k": bounded_top_k,
+                    "page": requested_page,
                     "rationale": rationale or None,
                 },
-                "result": candidates,
+                "result": routed_candidates,
+                "diagnostics": {
+                    **{key: value for key, value in envelope.items() if key != "candidates"},
+                    "returned_study_count": len(routed_candidates),
+                },
             },
         )
-        return json.dumps(candidates, ensure_ascii=False, sort_keys=True)
+        return json.dumps(envelope, ensure_ascii=False, sort_keys=True)
 
     @tool
-    def get_candidate_study(study_id: str, rationale: str = "") -> str:
-        """Fetch publication details for a study returned by search_similar_studies."""
+    def search_semantic_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining why semantic candidates are useful for the current decision; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find semantically similar candidate studies using Qdrant cosine search.
+
+        The query is the incoming publication's stored embedding. The query
+        publication itself is excluded, publication hits are grouped by study,
+        and each result contains study rank, similarity score, and up to three
+        contributing publication hits with publication ID, type, score, title,
+        and abstract. Semantic similarity retrieves related wording and concepts
+        but does not by itself establish study identity.
+        """
+        return execute_search(
+            route="dense",
+            tool_name="search_semantic_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search(query_profile, top_k=limit),
+        )
+
+    @tool
+    def search_lexical_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining which exact words or names should improve candidate retrieval; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find candidate studies using deterministic BM25 lexical retrieval.
+
+        The index covers publication titles, abstracts, authors, MeSH terms,
+        parsed WHO registry fields, and normalized identifiers. The query
+        publication is excluded and hits are grouped by study. Results contain
+        study rank, BM25 score, and contributing publication hits with title and
+        abstract. This route is useful for exact biomedical terminology,
+        acronyms, and names; a high lexical score is retrieval evidence rather
+        than proof of identity.
+        """
+        return execute_search(
+            route="lexical",
+            tool_name="search_lexical_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search_lexical(
+                query_profile, top_k=limit
+            ),
+        )
+
+    @tool
+    def search_identifier_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining which identifier evidence should be checked; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find candidate studies sharing normalized DOI, registration ID, or URL values.
+
+        Formatting variants are normalized before exact lookup. Every match
+        reports its identifier type and value plus whether it maps to one study
+        (`unique_within_index`) or several (`ambiguous_within_index`) in the
+        active index. Publication hits include title and abstract. Ambiguous
+        matches retrieve candidates but cannot establish identity by themselves.
+        The query publication itself is excluded.
+        """
+        return execute_search(
+            route="identifier",
+            tool_name="search_identifier_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search_identifiers(
+                query_profile, top_k=limit
+            ),
+        )
+
+    @tool
+    def search_participant_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining which population evidence should guide retrieval; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find studies similar specifically in their participant populations.
+
+        Qdrant searches the participants named-vector representation of each
+        publication, conditioned on age, sex, diagnosis, eligibility, setting,
+        sample size, and recruitment context. The query publication is excluded
+        and publication hits, including title and abstract, are grouped by study.
+        Similar populations are useful evidence but do not establish that two
+        publications describe one study.
+        """
+        return execute_search(
+            route="aspect_participants",
+            tool_name="search_participant_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search_aspect(
+                query_profile, aspect="participants", top_k=limit
+            ),
+        )
+
+    @tool
+    def search_intervention_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining which intervention or comparator evidence should guide retrieval; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find studies similar specifically in interventions and comparators.
+
+        Qdrant searches an intervention-conditioned named vector covering
+        treatment, comparator, exposure, dose, delivery, and schedule. The query
+        publication is excluded and publication hits, including title and
+        abstract, are grouped by study. This route can separate studies about
+        the same condition but different care.
+        """
+        return execute_search(
+            route="aspect_intervention",
+            tool_name="search_intervention_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search_aspect(
+                query_profile, aspect="intervention", top_k=limit
+            ),
+        )
+
+    @tool
+    def search_condition_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining which disease or diagnostic evidence should guide retrieval; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find studies similar specifically in disease and diagnostic context.
+
+        Qdrant searches a condition-conditioned named vector covering diseases,
+        disorders, symptoms, and diagnoses. The query publication is excluded
+        and publication hits, including title and abstract, are grouped by study.
+        Shared condition is broad retrieval evidence and is not sufficient proof
+        of study identity.
+        """
+        return execute_search(
+            route="aspect_condition",
+            tool_name="search_condition_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search_aspect(
+                query_profile, aspect="condition", top_k=limit
+            ),
+        )
+
+    @tool
+    def search_outcome_candidates(
+        rationale: Annotated[
+            str,
+            "One sentence explaining which outcome or endpoint evidence should guide retrieval; recorded in the audit trace.",
+        ],
+        top_k: Annotated[
+            int,
+            "Study groups per page, bounded by the configured per-page limit; keep this value fixed across pages for this route.",
+        ] = config.agent.default_top_k,
+        page: Annotated[
+            int,
+            "One-based result page. Increase this value to inspect the next distinct rank window without repeating earlier candidates.",
+        ] = 1,
+    ) -> str:
+        """Find studies similar specifically in outcomes and endpoints.
+
+        Qdrant searches an outcome-conditioned named vector covering measured
+        endpoints, instruments, follow-up, and reported effects. The query
+        publication is excluded and publication hits, including title and
+        abstract, are grouped by study. Outcome similarity is supporting evidence
+        rather than identity proof.
+        """
+        return execute_search(
+            route="aspect_outcome",
+            tool_name="search_outcome_candidates",
+            top_k=top_k,
+            page=page,
+            rationale=rationale,
+            search=lambda limit: vector_store.search_aspect(
+                query_profile, aspect="outcome", top_k=limit
+            ),
+        )
+
+    @tool
+    def get_candidate_study(
+        study_id: Annotated[
+            str,
+            "A study ID previously returned by one of the candidate-search tools.",
+        ],
+        rationale: Annotated[
+            str,
+            "One sentence explaining why this candidate needs inspection; recorded in the audit trace.",
+        ],
+    ) -> str:
+        """Read one previously discovered candidate study and its visible publications.
+
+        The result includes the study's normalized names, registration IDs,
+        source-review context, and available study-level
+        methods, participants, interventions, comparisons, outcomes, duration,
+        sample size, status, countries, and notes. It also returns metadata for
+        the study's linked publications, excluding the incoming query
+        publication. Undiscovered study IDs are rejected.
+        """
         if study_id not in trace.discovered_study_ids:
             result = {"error": "study_id was not discovered by a prior tool call"}
             trace.record(
@@ -259,6 +979,7 @@ def run_query(
             )
             return json.dumps(result)
         trace.candidate_detail_calls += 1
+        trace.inspected_study_ids.add(study_id)
         result = candidate_payload(study_id)
         trace.record(
             actor="manager",
@@ -274,20 +995,118 @@ def run_query(
         )
         return json.dumps(result, ensure_ascii=False, sort_keys=True)
 
-    comparison_agent = create_agent(
-        chat_model,
-        tools=[],
-        system_prompt=comparison_prompt,
-        response_format=ToolStrategy(CandidateComparison),
-        name="candidate_comparison_specialist",
-    )
+    @tool
+    def read_full_text_evidence(
+        publication_id: Annotated[
+            str,
+            "The incoming publication ID or a publication ID disclosed by a candidate-search or study-inspection result.",
+        ],
+        question: Annotated[
+            str,
+            "A focused evidence question whose important terms can be searched in the PDF.",
+        ],
+        rationale: Annotated[
+            str,
+            "One sentence explaining why metadata is insufficient and full text may resolve the question; recorded in the audit trace.",
+        ],
+        max_snippets: Annotated[
+            int,
+            "Maximum number of bounded, page-referenced excerpts to return.",
+        ] = config.evidence.full_text_max_snippets,
+    ) -> str:
+        """Search a visible, locally verified PDF for focused full-text evidence.
+
+        The tool returns short excerpts with page numbers, matched terms,
+        extraction method, relative file path, and PDF hash. Access is limited
+        to the incoming publication and publications already disclosed to the
+        manager. Missing, unreadable, or non-matching full text is reported as
+        unavailable or unknown evidence, never as evidence of a contradiction.
+        """
+        visible_ids = trace.discovered_publication_ids | {
+            str(query_profile["publication_id"])
+        }
+        if publication_id not in visible_ids:
+            result = {
+                "error": "publication_id was not visible in the input or prior tool results"
+            }
+        else:
+            profile = publication_by_id.get(publication_id)
+            if profile is None:
+                result = {"error": "publication profile is unavailable"}
+            else:
+                result = extract_full_text_evidence(
+                    config,
+                    profile,
+                    question=question,
+                    max_snippets=max_snippets,
+                )
+                trace.full_text_evidence.setdefault(publication_id, []).append(result)
+        trace.full_text_calls += 1
+        trace.record(
+            actor="manager",
+            event_type="tool_execution",
+            details={
+                "tool": "read_full_text_evidence",
+                "arguments": {
+                    "publication_id": publication_id,
+                    "question": question,
+                    "max_snippets": max_snippets,
+                    "rationale": rationale or None,
+                },
+                "result": result,
+            },
+        )
+        return json.dumps(result, ensure_ascii=False, sort_keys=True)
+
+    @tool
+    def check_evidence_coverage(
+        rationale: Annotated[
+            str,
+            "One sentence explaining why an audit of the evidence gathered so far is useful; recorded in the audit trace.",
+        ],
+    ) -> str:
+        """Inspect the current run's evidence coverage without making a match decision.
+
+        This deterministic, read-only audit reports enabled and attempted search
+        routes, maximum requested search depth, candidate studies disclosed,
+        inspected, and compared, and unmet configured coverage checks. It adds
+        no new biomedical evidence and does not determine whether the final
+        decision should be match_existing or create_new.
+        """
+        trace.evidence_coverage_calls += 1
+        result = evidence_coverage_report(trace, config.evidence)
+        trace.record(
+            actor="manager",
+            event_type="tool_execution",
+            details={
+                "tool": "check_evidence_coverage",
+                "arguments": {"rationale": rationale or None},
+                "result": result,
+            },
+        )
+        return json.dumps(result, ensure_ascii=False, sort_keys=True)
 
     @tool
     def compare_candidate_studies(
-        study_ids: list[str],
-        rationale: str = "",
+        study_ids: Annotated[
+            list[str],
+            "One to five study IDs previously returned by candidate-search tools.",
+        ],
+        rationale: Annotated[
+            str,
+            "One sentence identifying the candidate identity question to verify; recorded in the audit trace.",
+        ],
     ) -> str:
-        """Ask a specialist to compare the current publication with previously discovered candidate studies."""
+        """Ask a stateless biomedical verifier to compare discovered candidate studies.
+
+        The verifier receives the incoming publication, each requested study's
+        study-level profile and visible publications, and any targeted full-text
+        evidence already gathered. It returns a best candidate when supported,
+        compatible and contradictory study IDs, overall evidence, and structured
+        support/conflict/unknown judgments across population, intervention,
+        comparator, outcomes, design, sample size, authors, dates, identifiers,
+        and full text. It cannot inspect or cite undisclosed records.
+        """
         unique_ids = list(dict.fromkeys(str(value) for value in study_ids))[:5]
         invalid = [value for value in unique_ids if value not in trace.discovered_study_ids]
         if invalid:
@@ -306,76 +1125,498 @@ def run_query(
             )
             return json.dumps(error_result)
         trace.comparison_agent_calls += 1
+        trace.inspected_study_ids.update(unique_ids)
         payload = {
             "query_publication": query_view,
             "candidate_studies": [candidate_payload(value) for value in unique_ids],
+            "targeted_full_text_evidence": {
+                publication_id: evidence
+                for publication_id, evidence in sorted(trace.full_text_evidence.items())
+                if publication_id == str(query_profile["publication_id"])
+                or publication_id in trace.discovered_publication_ids
+            },
         }
-        result = comparison_agent.invoke(
-            {"messages": [{"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]},
-            config={"recursion_limit": max(4, config.agent.max_steps)},
+        model_payload = payload
+        payload_text = json.dumps(model_payload, ensure_ascii=False)
+        payload_tokens_before = count_tokens_approximately(
+            [HumanMessage(content=payload_text)]
         )
-        trace.subagent_token_usage = _combine_usage(
-            trace.subagent_token_usage,
-            _usage_from_messages(result.get("messages") or []),
+        payload_compaction: dict[str, int] | None = None
+        if (
+            config.agent.provider.casefold() == "openai_compatible"
+            and config.agent.context_compaction_enabled
+            and payload_tokens_before > config.agent.context_trigger_tokens
+        ):
+            model_payload = _compact_json_value(
+                payload,
+                max_string_chars=600,
+                max_list_items=50,
+            )
+            payload_text = json.dumps(model_payload, ensure_ascii=False)
+            payload_tokens_after = count_tokens_approximately(
+                [HumanMessage(content=payload_text)]
+            )
+            if payload_tokens_after > config.agent.context_trigger_tokens:
+                model_payload = _compact_json_value(
+                    payload,
+                    max_string_chars=200,
+                    max_list_items=20,
+                )
+                payload_text = json.dumps(model_payload, ensure_ascii=False)
+                payload_tokens_after = count_tokens_approximately(
+                    [HumanMessage(content=payload_text)]
+                )
+            payload_compaction = {
+                "estimated_tokens_before": payload_tokens_before,
+                "estimated_tokens_after": payload_tokens_after,
+            }
+
+        arguments = {
+            "study_ids": unique_ids,
+            "rationale": rationale or None,
+        }
+        trace.record(
+            actor="comparison_subagent",
+            event_type="comparison_started",
+            details={
+                "tool": "compare_candidate_studies",
+                "arguments": arguments,
+                "input": payload,
+                "model_input_compaction": payload_compaction,
+                "maximum_model_attempts": config.agent.comparison_max_attempts,
+            },
         )
-        response = result.get("structured_response")
-        if not isinstance(response, CandidateComparison):
-            error_result = {"error": "comparison agent returned no structured response"}
+
+        attempt_events: list[dict[str, Any]] = []
+        seen_feedback_messages: set[str] = set()
+
+        @wrap_model_call
+        def record_comparison_attempt(request: Any, handler: Any) -> Any:
+            validation_feedback = []
+            for message in request.messages:
+                if not isinstance(message, ToolMessage):
+                    continue
+                if getattr(message, "name", None) != "CandidateComparison":
+                    continue
+                content = str(getattr(message, "content", "") or "")
+                message_key = str(getattr(message, "id", None) or content)
+                if message_key in seen_feedback_messages:
+                    continue
+                seen_feedback_messages.add(message_key)
+                validation_feedback.append(content)
+            if validation_feedback and attempt_events:
+                previous = attempt_events[-1]["details"]
+                previous["status"] = "schema_rejected"
+                previous["validation_error"] = validation_feedback[-1]
+
+            next_attempt = len(attempt_events) + 1
+            if next_attempt > config.agent.comparison_max_attempts:
+                raise ComparisonAttemptLimitError(
+                    "Comparison structured-output retry budget of "
+                    f"{config.agent.comparison_max_attempts} model attempts exhausted"
+                )
+
+            trace.comparison_model_attempts += 1
+            trace.record(
+                actor="comparison_subagent",
+                event_type="model_attempt",
+                details={
+                    "attempt": next_attempt,
+                    "maximum_attempts": config.agent.comparison_max_attempts,
+                    "status": "started",
+                },
+            )
+            attempt_event = trace.events[-1]
+            attempt_events.append(attempt_event)
+            try:
+                model_response = handler(request)
+            except Exception as exc:
+                attempt_event["details"].update(
+                    {
+                        "status": "transport_error",
+                        "error": f"{exc.__class__.__name__}: {exc}",
+                    }
+                )
+                raise
+
+            response_messages = getattr(model_response, "result", None) or [
+                model_response
+            ]
+            content_normalization_error: str | None = None
+            if (
+                config.agent.provider.casefold() == "openai_compatible"
+                and getattr(model_response, "structured_response", None) is None
+                and not any(
+                    getattr(message, "tool_calls", None)
+                    for message in response_messages
+                )
+            ):
+                for message in reversed(response_messages):
+                    message_type = str(
+                        getattr(message, "type", message.__class__.__name__)
+                    ).casefold()
+                    if message_type != "ai":
+                        continue
+                    normalized, content_normalization_error = (
+                        _candidate_comparison_from_content(
+                            getattr(message, "content", None)
+                        )
+                    )
+                    if normalized is not None:
+                        model_response.structured_response = normalized
+                        content_normalization_error = None
+                        trace.record(
+                            actor="model_transport",
+                            event_type="structured_output_normalization",
+                            details={
+                                "target_schema": "CandidateComparison",
+                                "source": "validated_json_in_model_content",
+                                "attempt": next_attempt,
+                            },
+                        )
+                    break
+            observable_steps = _observable_model_steps(response_messages)
+            usage = _usage_from_messages(response_messages)
+            trace.subagent_token_usage = _combine_usage(
+                trace.subagent_token_usage,
+                usage,
+            )
+            model_steps = [
+                step
+                for step in observable_steps
+                if step.get("message_type") == "model_response"
+            ]
+            latest_model_step = model_steps[-1] if model_steps else {}
+            attempt_event["details"].update(
+                {
+                    "status": "response_received",
+                    "finish_reason": latest_model_step.get("finish_reason"),
+                    "token_usage": usage,
+                    "observable_model_steps": observable_steps,
+                    "structured_output_calls": latest_model_step.get("tool_calls") or [],
+                    "raw_tool_calls": latest_model_step.get("raw_tool_calls") or [],
+                    "content_json_normalized": bool(
+                        getattr(model_response, "structured_response", None)
+                    )
+                    and not bool(latest_model_step.get("tool_calls")),
+                    "content_normalization_error": content_normalization_error,
+                }
+            )
+            return model_response
+
+        comparison_agent = create_agent(
+            chat_model,
+            tools=[],
+            system_prompt=comparison_prompt,
+            middleware=[record_comparison_attempt],
+            response_format=ToolStrategy(CandidateComparison),
+            name="candidate_comparison_specialist",
+        )
+        try:
+            result = comparison_agent.invoke(
+                {"messages": [{"role": "user", "content": payload_text}]},
+                config={"recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT},
+            )
+        except (ComparisonAttemptLimitError, GraphRecursionError) as exc:
+            trace.comparison_agent_failures += 1
+            trace.comparison_retry_exhaustions += 1
+            error_result = {
+                "error": "comparison unavailable",
+                "error_type": "comparison_structured_output_retry_exhausted",
+                "attempt_count": len(attempt_events),
+                "maximum_attempts": config.agent.comparison_max_attempts,
+                "detail": f"{exc.__class__.__name__}: {exc}",
+            }
             trace.record(
                 actor="comparison_subagent",
                 event_type="tool_execution",
                 details={
                     "tool": "compare_candidate_studies",
-                    "arguments": {
-                        "study_ids": unique_ids,
-                        "rationale": rationale or None,
-                    },
+                    "arguments": arguments,
+                    "input": payload,
+                    "model_input_compaction": payload_compaction,
                     "result": error_result,
-                    "observable_model_steps": _observable_model_steps(
-                        result.get("messages") or []
-                    ),
+                },
+            )
+            return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
+
+        if attempt_events:
+            attempt_events[-1]["details"]["status"] = "structured_output_accepted"
+        response = result.get("structured_response")
+        if not isinstance(response, CandidateComparison):
+            trace.comparison_agent_failures += 1
+            error_result = {
+                "error": "comparison unavailable",
+                "error_type": "comparison_structured_output_missing",
+                "attempt_count": len(attempt_events),
+                "maximum_attempts": config.agent.comparison_max_attempts,
+            }
+            trace.record(
+                actor="comparison_subagent",
+                event_type="tool_execution",
+                details={
+                    "tool": "compare_candidate_studies",
+                    "arguments": arguments,
+                    "input": payload,
+                    "model_input_compaction": payload_compaction,
+                    "result": error_result,
+                },
+            )
+            return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
+        comparison_result = response.model_dump(mode="json")
+        claimed_study_ids = {
+            *response.compatible_study_ids,
+            *response.contradictory_study_ids,
+            *(assessment.study_id for assessment in response.dimension_assessments),
+        }
+        if response.best_study_id:
+            claimed_study_ids.add(response.best_study_id)
+        invalid_study_ids = sorted(claimed_study_ids - set(unique_ids))
+        visible_comparison_publications = trace.discovered_publication_ids | {
+            str(query_profile["publication_id"])
+        }
+        invalid_publication_ids = sorted(
+            {
+                publication_id
+                for assessment in response.dimension_assessments
+                for publication_id in assessment.evidence_publication_ids
+                if publication_id not in visible_comparison_publications
+            }
+        )
+        if invalid_study_ids or invalid_publication_ids:
+            trace.comparison_agent_failures += 1
+            error_result = {
+                "error": "comparison agent cited undisclosed evidence",
+                "error_type": "comparison_undisclosed_evidence",
+                "study_ids": invalid_study_ids,
+                "publication_ids": invalid_publication_ids,
+            }
+            trace.record(
+                actor="comparison_subagent",
+                event_type="tool_execution",
+                details={
+                    "tool": "compare_candidate_studies",
+                    "arguments": arguments,
+                    "input": payload,
+                    "model_input_compaction": payload_compaction,
+                    "result": error_result,
                 },
             )
             return json.dumps(error_result)
-        comparison_result = response.model_dump(mode="json")
+        trace.compared_study_ids.update(unique_ids)
         trace.record(
             actor="comparison_subagent",
             event_type="tool_execution",
             details={
                 "tool": "compare_candidate_studies",
-                "arguments": {
-                    "study_ids": unique_ids,
-                    "rationale": rationale or None,
-                },
+                "arguments": arguments,
+                "input": payload,
+                "model_input_compaction": payload_compaction,
                 "result": comparison_result,
-                "observable_model_steps": _observable_model_steps(
-                    result.get("messages") or []
-                ),
             },
         )
         return response.model_dump_json()
 
+    candidate_search_tools = []
+    if config.retrieval.dense_enabled:
+        candidate_search_tools.append(search_semantic_candidates)
+    if config.retrieval.lexical_enabled:
+        candidate_search_tools.append(search_lexical_candidates)
+    if config.retrieval.identifier_enabled:
+        candidate_search_tools.append(search_identifier_candidates)
+    if config.retrieval.participants_enabled:
+        candidate_search_tools.append(search_participant_candidates)
+    if config.retrieval.intervention_enabled:
+        candidate_search_tools.append(search_intervention_candidates)
+    if config.retrieval.condition_enabled:
+        candidate_search_tools.append(search_condition_candidates)
+    if config.retrieval.outcome_enabled:
+        candidate_search_tools.append(search_outcome_candidates)
+
+    manager_middleware = []
+
+    @wrap_model_call
+    def enforce_manager_step_budget(request: Any, handler: Any) -> Any:
+        next_step = trace.manager_model_steps + 1
+        if next_step > config.agent.max_steps:
+            raise ManagerStepLimitError(
+                f"Manager model-step limit of {config.agent.max_steps} reached"
+            )
+        trace.manager_model_steps = next_step
+        final_decision_only = next_step == config.agent.max_steps
+        trace.manager_step_log.append(
+            {
+                "step": next_step,
+                "maximum_steps": config.agent.max_steps,
+                "final_decision_only": final_decision_only,
+            }
+        )
+        active_request = request
+        if final_decision_only:
+            active_request = request.override(tools=[])
+        return handler(active_request)
+
+    if config.agent.provider.casefold() == "openai_compatible":
+        route_tools = {
+            "dense": "search_semantic_candidates",
+            "lexical": "search_lexical_candidates",
+            "identifier": "search_identifier_candidates",
+            "aspect_participants": "search_participant_candidates",
+            "aspect_intervention": "search_intervention_candidates",
+            "aspect_condition": "search_condition_candidates",
+            "aspect_outcome": "search_outcome_candidates",
+        }
+
+        @wrap_model_call
+        def bound_gemma_context(request: Any, handler: Any) -> Any:
+            messages, compaction = _bounded_model_messages(
+                list(request.messages),
+                trigger_tokens=config.agent.context_trigger_tokens,
+                keep_tool_results=config.agent.context_keep_tool_results,
+            )
+            if compaction is None:
+                return handler(request)
+            trace.record(
+                actor="model_transport",
+                event_type="context_compaction",
+                details=compaction,
+            )
+            return handler(request.override(messages=messages))
+
+        if config.agent.context_compaction_enabled:
+            manager_middleware.append(bound_gemma_context)
+
+        @wrap_model_call
+        def suppress_exhausted_search_routes(request: Any, handler: Any) -> Any:
+            unavailable = {
+                route_tools[route]
+                for route in trace.search_route_exhausted_at_page
+                if route in route_tools
+            }
+            for event in trace.events:
+                details = event.get("details") or {}
+                diagnostics = details.get("diagnostics") or {}
+                if diagnostics.get("already_returned"):
+                    unavailable.add(str(details.get("tool")))
+            active_request = request
+            if unavailable:
+                available_tools = [
+                    candidate_tool
+                    for candidate_tool in request.tools
+                    if getattr(candidate_tool, "name", None) not in unavailable
+                ]
+                active_request = request.override(tools=available_tools)
+            response = handler(active_request)
+            response_messages = getattr(response, "result", None) or [response]
+            normalized_fields: list[str] = []
+            for message in response_messages:
+                for call in getattr(message, "tool_calls", None) or []:
+                    if call.get("name") != "MatchExistingDecision":
+                        continue
+                    arguments = call.get("args") or {}
+                    call_normalized = False
+                    if (
+                        not arguments.get("matched_study_id")
+                        and len(trace.discovered_study_ids) == 1
+                    ):
+                        arguments["matched_study_id"] = next(
+                            iter(trace.discovered_study_ids)
+                        )
+                        call["args"] = arguments
+                        call_normalized = True
+                        normalized_fields.append("matched_study_id")
+                    if call_normalized:
+                        raw_tool_calls = [
+                            dict(raw_call)
+                            for raw_call in (
+                                getattr(message, "additional_kwargs", {}).get(
+                                    "tool_calls", []
+                                )
+                            )
+                        ]
+                        for raw_call in raw_tool_calls:
+                            if raw_call.get("id") != call.get("id"):
+                                continue
+                            function = dict(raw_call.get("function") or {})
+                            function["arguments"] = json.dumps(
+                                arguments,
+                                ensure_ascii=False,
+                                separators=(",", ":"),
+                            )
+                            raw_call["function"] = function
+                        if raw_tool_calls:
+                            message.additional_kwargs = {
+                                **message.additional_kwargs,
+                                "tool_calls": raw_tool_calls,
+                            }
+            if normalized_fields:
+                trace.record(
+                    actor="model_transport",
+                    event_type="structured_output_normalization",
+                    details={
+                        "fields": sorted(set(normalized_fields)),
+                        "source": "visible_query_and_discovered_candidates",
+                    },
+                )
+            if getattr(response, "structured_response", None) is not None or any(
+                getattr(message, "tool_calls", None)
+                for message in response_messages
+            ):
+                return response
+            trace.record(
+                actor="model_transport",
+                event_type="structured_output_retry",
+                details={
+                    "reason": "required_tool_call_missing",
+                    "discarded_response_content": [
+                        getattr(message, "content", None)
+                        for message in response_messages
+                    ],
+                },
+            )
+            return handler(active_request.override(tools=[]))
+
+        manager_middleware.append(suppress_exhausted_search_routes)
+
+    # Keep the counter innermost so transport-level retries are counted too.
+    manager_middleware.append(enforce_manager_step_budget)
+
     manager = create_agent(
         chat_model,
-        tools=[search_similar_studies, get_candidate_study, compare_candidate_studies],
+        tools=[
+            *candidate_search_tools,
+            get_candidate_study,
+            compare_candidate_studies,
+            check_evidence_coverage,
+            read_full_text_evidence,
+        ],
         system_prompt=manager_prompt,
+        middleware=manager_middleware,
         response_format=ToolStrategy(MatchDecision),
         name="study_matching_manager",
     )
     started = time.monotonic()
+    messages: list[Any] = []
     try:
         result = manager.invoke(
             {
                 "messages": [
                     {
                         "role": "user",
-                        "content": "Incoming publication:\n"
-                        + json.dumps(query_view, ensure_ascii=False, sort_keys=True),
+                        "content": (
+                            f"Maximum manager model turns: {config.agent.max_steps}. "
+                            "Return a terminal structured decision before this budget is exhausted.\n\n"
+                            "Incoming publication:\n"
+                            + json.dumps(
+                                query_view, ensure_ascii=False, sort_keys=True
+                            )
+                        ),
                     }
                 ]
             },
-            config={"recursion_limit": config.agent.max_steps},
+            config={"recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT},
         )
+        messages = result.get("messages") or []
         response = result.get("structured_response")
         if not isinstance(response, MatchDecision):
             raise ValueError("Manager returned no structured MatchDecision")
@@ -392,17 +1633,17 @@ def run_query(
         status = "completed"
         error = None
         decision = response.model_dump(mode="json")
-        messages = result.get("messages") or []
+        final_coverage = evidence_coverage_report(trace, config.evidence)
         trace.record(
             actor="manager",
             event_type="final_decision",
-            details={"decision": decision},
+            details={"decision": decision, "evidence_coverage": final_coverage},
         )
-    except (GraphRecursionError, ValueError) as exc:
+    except (APIError, GraphRecursionError, ManagerStepLimitError, ValueError) as exc:
         status = "run_failed"
         error = f"{exc.__class__.__name__}: {exc}"
         decision = None
-        messages = []
+        final_coverage = evidence_coverage_report(trace, config.evidence)
         trace.record(
             actor="manager",
             event_type="run_failed",
@@ -415,8 +1656,20 @@ def run_query(
         "latency_seconds": round(time.monotonic() - started, 6),
         "tool_usage": {
             "search_calls": trace.search_calls,
+            "search_route_calls": dict(sorted(trace.search_route_calls.items())),
+            "search_route_pages": {
+                route: sorted(pages)
+                for route, pages in sorted(trace.search_route_pages.items())
+            },
+            "maximum_search_depth_per_route": config.agent.max_search_depth,
             "candidate_detail_calls": trace.candidate_detail_calls,
             "comparison_agent_calls": trace.comparison_agent_calls,
+            "comparison_model_attempts": trace.comparison_model_attempts,
+            "comparison_agent_failures": trace.comparison_agent_failures,
+            "comparison_retry_exhaustions": trace.comparison_retry_exhaustions,
+            "evidence_coverage_calls": trace.evidence_coverage_calls,
+            "full_text_calls": trace.full_text_calls,
+            "manager_model_steps": trace.manager_model_steps,
             "terminated_without_search": trace.search_calls == 0,
         },
         "token_usage": _combine_usage(
@@ -426,8 +1679,16 @@ def run_query(
         "search_results": trace.search_results,
         "provenance": {
             "trace_schema_version": TRACE_SCHEMA_VERSION,
+            "state": {
+                "message_history_scope": "single_query_invocation",
+                "persistent_cross_query_memory": False,
+                "comparison_subagent_state_isolated": True,
+            },
             "events": trace.events,
+            "manager_step_count": trace.manager_model_steps,
+            "manager_step_log": trace.manager_step_log,
             "manager_observable_model_steps": _observable_model_steps(messages),
+            "final_evidence_coverage": final_coverage,
             "scope_note": (
                 "Records observable inputs, tool calls/results, structured evidence, "
                 "and decisions; hidden chain-of-thought is not recorded."

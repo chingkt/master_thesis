@@ -7,11 +7,12 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 from .config import MatcherConfig
-from .io import read_jsonl, sha256_file, sha256_text, write_json, write_jsonl
+from .io import read_json, read_jsonl, sha256_file, sha256_text, write_json, write_jsonl
 from .who import parse_who_html, registration_ids_in_text, who_embedding_text
 
 
-PROFILE_SCHEMA_VERSION = "study-matcher-publication-profile-v1"
+PROFILE_SCHEMA_VERSION = "study-matcher-publication-profile-v2"
+STUDY_PROFILE_SCHEMA_VERSION = "study-matcher-study-profile-v2"
 
 
 def _stable_rank(seed: str, value: str) -> str:
@@ -92,7 +93,12 @@ def proportional_stratified_sample(
                 assigned += 1
     selected: list[dict[str, Any]] = []
     for key, members in groups.items():
-        ordered = sorted(members, key=lambda row: _stable_rank(seed, str(row["study_id"])))
+        ordered = sorted(
+            members,
+            key=lambda row: _stable_rank(
+                seed, str(row.get("sampling_key") or row["study_id"])
+            ),
+        )
         selected.extend(ordered[: quotas[key]])
     return sorted(selected, key=lambda row: str(row["study_id"]))
 
@@ -105,7 +111,7 @@ def _resolve_source_path(config: MatcherConfig, value: str) -> Path:
 def build_publication_profile(config: MatcherConfig, publication: dict[str, Any]) -> dict[str, Any]:
     publication_id = str(publication["publication_id"])
     publication_type = str(publication["publication_type"])
-    if publication_type == "pubmed_article":
+    if publication_type in {"pubmed_article", "bibliographic_report"}:
         title = " ".join(str(publication.get("title") or "").split())
         abstract = " ".join(str(publication.get("abstract") or "").split())
         embedding_text = "\n".join(value for value in (title, abstract) if value)
@@ -113,6 +119,8 @@ def build_publication_profile(config: MatcherConfig, publication: dict[str, Any]
         profile = {
             "publication_id": publication_id,
             "publication_type": publication_type,
+            "source_dataset": publication.get("source_dataset"),
+            "source_report_id": publication.get("source_report_id"),
             "pmid": publication.get("pmid"),
             "title": title or None,
             "abstract": abstract or None,
@@ -151,7 +159,9 @@ def build_publication_profile(config: MatcherConfig, publication: dict[str, Any]
 
 
 def _candidate_row(
-    study: dict[str, Any], publication_by_id: dict[str, dict[str, Any]]
+    study: dict[str, Any],
+    publication_by_id: dict[str, dict[str, Any]],
+    study_entity_by_id: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
     publications = [publication_by_id[value] for value in study.get("publication_ids") or []]
     query = latest_pubmed_publication(publications)
@@ -163,6 +173,11 @@ def _candidate_row(
         "pubmed_publication_count": sum(row.get("publication_type") == "pubmed_article" for row in publications),
         "who_publication_count": sum(row.get("publication_type") == "who_trial_registration" for row in publications),
         "has_who": any(row.get("publication_type") == "who_trial_registration" for row in publications),
+        "study_entities": [
+            study_entity_by_id[str(value)]
+            for value in study.get("study_entity_ids") or []
+            if str(value) in study_entity_by_id
+        ],
         "query_publication_id": str(query["publication_id"]),
         "query_year": query.get("year"),
     }
@@ -179,13 +194,289 @@ def load_stage07_candidates(
     publication_by_id = {
         str(row["publication_id"]): row for row in read_jsonl(publications_path)
     }
+    study_entities_path = final_dir / "study_entities.jsonl"
+    study_entity_by_id = (
+        {
+            str(row["study_entity_id"]): row
+            for row in read_jsonl(study_entities_path)
+        }
+        if study_entities_path.is_file()
+        else {}
+    )
     candidates = [
-        _candidate_row(row, publication_by_id) for row in read_jsonl(selected_path)
+        _candidate_row(row, publication_by_id, study_entity_by_id)
+        for row in read_jsonl(selected_path)
     ]
-    return candidates, publication_by_id, {
+    input_paths = {
         "selected_evaluation_dataset.jsonl": selected_path,
         "publications.jsonl": publications_path,
     }
+    if study_entities_path.is_file():
+        input_paths["study_entities.jsonl"] = study_entities_path
+    included_manifest = final_dir.parent / "manifests" / "02-included.json"
+    if included_manifest.is_file():
+        input_paths["02-included-manifest.json"] = included_manifest
+    return candidates, publication_by_id, input_paths
+
+
+def _append_unique(target: list[Any], value: Any) -> None:
+    if value is None or value == "" or value == []:
+        return
+    values = value if isinstance(value, list) else [value]
+    for item in values:
+        if item is None or item == "":
+            continue
+        normalized = " ".join(str(item).split())
+        if normalized and normalized not in target:
+            target.append(normalized)
+
+
+def build_study_profile(
+    config: MatcherConfig,
+    row: dict[str, Any],
+    review_cache: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    if row.get("source_dataset") == "alessandro":
+        return build_alessandro_study_profile(row)
+    entities = list(row.get("study_entities") or [])
+    profile: dict[str, Any] = {
+        "study_id": row["study_id"],
+        "category_ids": row["category_ids"],
+        "publication_ids": row["publication_ids"],
+        "publication_count": row["publication_count"],
+        "pubmed_publication_count": row["pubmed_publication_count"],
+        "who_publication_count": row["who_publication_count"],
+        "has_multiple_publications": row["publication_count"] > 1,
+        "study_names": [],
+        "trial_registration_ids": [],
+        "source_reviews": [],
+        "characteristics": {
+            "comparisons": [],
+            "countries": [],
+            "durations": [],
+            "sample_sizes": [],
+            "study_statuses": [],
+            "methods": [],
+            "participants": [],
+            "interventions": [],
+            "outcomes": [],
+            "notes": [],
+        },
+        "study_profile_schema_version": STUDY_PROFILE_SCHEMA_VERSION,
+    }
+    seen_reviews: set[tuple[str, str]] = set()
+    reviews_dir = config.paths.final_dir.parent / "02_included" / "reviews"
+    for entity in entities:
+        _append_unique(profile["study_names"], entity.get("study_short_name"))
+        _append_unique(
+            profile["trial_registration_ids"],
+            entity.get("trial_registration_ids") or [],
+        )
+        review_key = (
+            str(entity.get("review_doi") or ""),
+            str(entity.get("review_title") or ""),
+        )
+        if review_key not in seen_reviews:
+            seen_reviews.add(review_key)
+            profile["source_reviews"].append(
+                {
+                    "review_doi": entity.get("review_doi"),
+                    "review_title": entity.get("review_title"),
+                    "relationship_type": entity.get("relationship_type"),
+                }
+            )
+        source_file = str(entity.get("source_file") or "")
+        study_index = entity.get("study_index")
+        source_path = reviews_dir / source_file
+        if not source_file or study_index is None or not source_path.is_file():
+            continue
+        review = review_cache.get(source_file)
+        if review is None:
+            review = read_json(source_path)
+            review_cache[source_file] = review
+        studies = review.get("studies") or []
+        try:
+            source_study = studies[int(study_index)]
+        except (IndexError, TypeError, ValueError):
+            continue
+        _append_unique(profile["study_names"], source_study.get("short_name"))
+        _append_unique(
+            profile["trial_registration_ids"],
+            [
+                source_study.get("trial_registration_id"),
+                source_study.get("isrctn"),
+            ],
+        )
+        characteristics = source_study.get("characteristics") or {}
+        mappings = {
+            "comparisons": source_study.get("comparison"),
+            "countries": source_study.get("countries"),
+            "durations": source_study.get("duration"),
+            "sample_sizes": source_study.get("number_of_participants"),
+            "study_statuses": source_study.get("status_of_study"),
+            "methods": characteristics.get("methods_raw"),
+            "participants": characteristics.get("participants_raw"),
+            "interventions": characteristics.get("interventions_raw"),
+            "outcomes": characteristics.get("outcomes_raw"),
+            "notes": characteristics.get("notes_raw"),
+        }
+        for key, value in mappings.items():
+            _append_unique(profile["characteristics"][key], value)
+    profile["study_names"].sort()
+    profile["trial_registration_ids"].sort()
+    profile["source_reviews"] = sorted(
+        profile["source_reviews"],
+        key=lambda value: (
+            str(value.get("review_doi") or ""),
+            str(value.get("review_title") or ""),
+        ),
+    )
+    for values in profile["characteristics"].values():
+        values.sort()
+    return profile
+
+
+def build_alessandro_study_profile(row: dict[str, Any]) -> dict[str, Any]:
+    source = row.get("source_study") or {}
+    characteristics = source.get("characteristics") or {}
+
+    def values(value: Any) -> list[str]:
+        raw_values = value if isinstance(value, list) else [value]
+        return sorted(
+            {
+                " ".join(str(item).split())
+                for item in raw_values
+                if item is not None and " ".join(str(item).split())
+            }
+        )
+
+    participant_values = values(characteristics.get("participants"))
+    duration_values = values(characteristics.get("duration"))
+    return {
+        "study_id": row["study_id"],
+        "source_dataset": "alessandro",
+        "source_study_index": row.get("source_study_index"),
+        "category_ids": sorted(row.get("category_ids") or []),
+        "publication_ids": sorted(row.get("publication_ids") or []),
+        "publication_count": int(row["publication_count"]),
+        "pubmed_publication_count": 0,
+        "who_publication_count": 0,
+        "bibliographic_publication_count": int(row["publication_count"]),
+        "has_multiple_publications": int(row["publication_count"]) > 1,
+        "study_names": values(source.get("short_name")),
+        "trial_registration_ids": sorted(row.get("trial_registration_ids") or []),
+        "source_reviews": [],
+        "characteristics": {
+            "comparisons": [],
+            "conditions": values(characteristics.get("conditions") or []),
+            "countries": [],
+            "durations": duration_values,
+            "sample_sizes": participant_values,
+            "study_statuses": [],
+            "methods": [],
+            "participants": participant_values,
+            "interventions": values(characteristics.get("interventions") or []),
+            "outcomes": values(characteristics.get("outcomes") or []),
+            "notes": [],
+        },
+        "study_profile_schema_version": STUDY_PROFILE_SCHEMA_VERSION,
+    }
+
+
+def dataset_input_paths(config: MatcherConfig) -> dict[str, Path]:
+    if config.dataset.source == "cochrane_stage07":
+        paths = {
+            "selected_evaluation_dataset.jsonl": (
+                config.paths.final_dir / "selected_evaluation_dataset.jsonl"
+            ),
+            "publications.jsonl": config.paths.final_dir / "publications.jsonl",
+        }
+        study_entities = config.paths.final_dir / "study_entities.jsonl"
+        if study_entities.is_file():
+            paths["study_entities.jsonl"] = study_entities
+        return paths
+    if config.dataset.source == "alessandro_json":
+        if config.dataset.input_path is None:
+            raise ValueError("Alessandro dataset source requires dataset.input_path")
+        return {"studies_dataset.json": config.dataset.input_path}
+    raise ValueError(f"Unsupported matcher dataset source: {config.dataset.source!r}")
+
+
+def normalize_alessandro_dataset(
+    config: MatcherConfig,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], dict[str, Path]]:
+    from .alessandro import (
+        ALESSANDRO_NORMALIZATION_SCHEMA_VERSION,
+        load_alessandro_candidates,
+    )
+
+    if config.dataset.input_path is None:
+        raise ValueError("Alessandro dataset source requires dataset.input_path")
+    result = load_alessandro_candidates(
+        config.dataset.input_path,
+        ambiguous_publication_policy=config.dataset.ambiguous_publication_policy,
+    )
+    candidates = list(result["candidates"])
+    publication_by_id = dict(result["publication_by_id"])
+    publication_profiles = [
+        build_publication_profile(config, publication_by_id[publication_id])
+        for publication_id in sorted(publication_by_id)
+    ]
+    study_profiles = [build_alessandro_study_profile(row) for row in candidates]
+    links = [
+        {"study_id": row["study_id"], "publication_id": publication_id}
+        for row in candidates
+        for publication_id in sorted(row["publication_ids"])
+    ]
+    output_dir = config.dataset_dir
+    write_jsonl(output_dir / "publication_profiles.jsonl", publication_profiles)
+    write_jsonl(output_dir / "study_profiles.jsonl", study_profiles)
+    write_jsonl(output_dir / "study_publication_links.jsonl", links)
+    write_jsonl(output_dir / "ambiguity_audit.jsonl", result["ambiguity_audit"])
+    write_jsonl(output_dir / "excluded_studies.jsonl", result["excluded_studies"])
+    write_json(output_dir / "normalization_summary.json", result["statistics"])
+    output_names = (
+        "publication_profiles.jsonl",
+        "study_profiles.jsonl",
+        "study_publication_links.jsonl",
+        "ambiguity_audit.jsonl",
+        "excluded_studies.jsonl",
+        "normalization_summary.json",
+    )
+    manifest = {
+        "schema_version": ALESSANDRO_NORMALIZATION_SCHEMA_VERSION,
+        "dataset_name": config.dataset.name,
+        "dataset_source": config.dataset.source,
+        "ambiguous_publication_policy": (
+            config.dataset.ambiguous_publication_policy
+        ),
+        "input_files": {
+            "studies_dataset.json": sha256_file(config.dataset.input_path)
+        },
+        "outputs": {
+            name: sha256_file(output_dir / name) for name in output_names
+        },
+        "statistics": result["statistics"],
+    }
+    write_json(output_dir / "manifest.json", manifest)
+    return (
+        candidates,
+        publication_by_id,
+        {
+            "studies_dataset.json": config.dataset.input_path,
+            "normalization_manifest.json": output_dir / "manifest.json",
+        },
+    )
+
+
+def load_dataset_candidates(
+    config: MatcherConfig,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]], dict[str, Path]]:
+    if config.dataset.source == "cochrane_stage07":
+        return load_stage07_candidates(config)
+    if config.dataset.source == "alessandro_json":
+        return normalize_alessandro_dataset(config)
+    raise ValueError(f"Unsupported matcher dataset source: {config.dataset.source!r}")
 
 
 def write_sample_dataset(
@@ -209,17 +500,9 @@ def write_sample_dataset(
         build_publication_profile(config, publication_by_id[publication_id])
         for publication_id in selected_publication_ids
     ]
+    review_cache: dict[str, dict[str, Any]] = {}
     study_profiles = [
-        {
-            "study_id": row["study_id"],
-            "category_ids": row["category_ids"],
-            "publication_ids": row["publication_ids"],
-            "publication_count": row["publication_count"],
-            "pubmed_publication_count": row["pubmed_publication_count"],
-            "who_publication_count": row["who_publication_count"],
-            "has_multiple_publications": row["publication_count"] > 1,
-        }
-        for row in selected
+        build_study_profile(config, row, review_cache) for row in selected
     ]
     benchmark_queries = [
         {
@@ -258,6 +541,10 @@ def write_sample_dataset(
         "who_publication_count": sum(
             row["publication_type"] == "who_trial_registration" for row in publication_profiles
         ),
+        "bibliographic_publication_count": sum(
+            row["publication_type"] == "bibliographic_report"
+            for row in publication_profiles
+        ),
         "embedding_eligible_publication_count": sum(
             bool(row["embedding_eligible"]) for row in publication_profiles
         ),
@@ -275,7 +562,7 @@ def write_sample_dataset(
         "sample_summary.json",
     )
     manifest = {
-        "schema_version": "study-matcher-sample-manifest-v1",
+        "schema_version": "study-matcher-sample-manifest-v2",
         "config_hash": config.config_hash,
         "input_files": {
             name: sha256_file(path) for name, path in sorted(input_paths.items())
@@ -291,7 +578,7 @@ def write_sample_dataset(
 
 
 def prepare_mvp_dataset(config: MatcherConfig) -> dict[str, Any]:
-    candidates, publication_by_id, input_paths = load_stage07_candidates(config)
+    candidates, publication_by_id, input_paths = load_dataset_candidates(config)
     multi_candidates = [row for row in candidates if row["publication_count"] > 1]
     singleton_candidates = [row for row in candidates if row["publication_count"] == 1]
     selected_multi = proportional_stratified_sample(
@@ -310,4 +597,11 @@ def prepare_mvp_dataset(config: MatcherConfig) -> dict[str, Any]:
         sample_name=config.sample.name,
         seed=config.sample.seed,
         input_paths=input_paths,
+        extra_manifest={
+            "dataset_name": config.dataset.name,
+            "dataset_source": config.dataset.source,
+            "ambiguous_publication_policy": (
+                config.dataset.ambiguous_publication_policy
+            ),
+        },
     )

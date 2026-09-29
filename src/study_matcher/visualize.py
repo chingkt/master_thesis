@@ -167,17 +167,20 @@ def render_metrics_dashboard(
 
     svg.append('<text class="section" x="60" y="685">Agent Orchestration</text>')
     orchestration = [
-        ("Qdrant searches", tools["search_calls"]),
-        ("Candidate study inspections", tools["candidate_detail_calls"]),
-        ("Comparison subagent calls", tools["comparison_agent_calls"]),
-        ("Immediate decisions", tools["terminated_without_search"]),
-        ("Step-limit failures", tools["reached_step_limit"]),
+        ("Semantic searches", tools.get("dense_search_calls", 0)),
+        ("Lexical searches", tools.get("lexical_search_calls", 0)),
+        ("Identifier searches", tools.get("identifier_search_calls", 0)),
+        ("Study inspections", tools.get("candidate_detail_calls", 0)),
+        ("Comparison calls", tools.get("comparison_agent_calls", 0)),
+        ("Immediate decisions", tools.get("terminated_without_search", 0)),
+        ("Comparison retry exhaustion", tools.get("comparison_retry_exhaustions", 0)),
+        ("Manager step-limit failures", tools.get("manager_step_limit_failures", 0)),
     ]
     for index, (label, value) in enumerate(orchestration):
-        x = 60 + index * 338
-        _card(svg, x, 715, 310, 105, PALE_BLUE if index < 3 else "#F8FAFB")
+        x = 60 + index * 210
+        _card(svg, x, 715, 190, 105, PALE_BLUE if index < 5 else "#F8FAFB")
         svg.append(f'<text class="kpi" x="{x + 20}" y="765">{_number(value)}</text>')
-        _text_block(svg, label, x=x + 20, y=795, width=28, limit=2, css="small", line_height=18)
+        _text_block(svg, label, x=x + 20, y=795, width=19, limit=2, css="small", line_height=18)
 
     svg.append('<text class="section" x="60" y="885">Runtime and API Usage</text>')
     _card(svg, 60, 915, 1680, 150, "#F8FAFB")
@@ -379,6 +382,10 @@ def build_case_inspection(
                     "action": "receive_query_publication",
                     "summary": "The manager received only the query publication record.",
                     "publication": _brief_publication(publication),
+                    "maximum_agent_steps": details.get("maximum_agent_steps"),
+                    "maximum_search_depth_per_route": details.get(
+                        "maximum_search_depth_per_route"
+                    ),
                     "reasoning": {
                         "status": "recorded_workflow_rationale",
                         "statement": (
@@ -393,7 +400,17 @@ def build_case_inspection(
             tool = str(details.get("tool") or "unknown_tool")
             step["action"] = tool
             step["arguments"] = details.get("arguments") or {}
-            if tool == "search_similar_studies":
+            if tool in {
+                "search_semantic_candidates",
+                "search_lexical_candidates",
+                "search_identifier_candidates",
+                "search_participant_candidates",
+                "search_intervention_candidates",
+                "search_condition_candidates",
+                "search_outcome_candidates",
+                "search_candidate_studies",
+                "search_similar_studies",
+            }:
                 candidates: list[dict[str, Any]] = []
                 for candidate in details.get("result") or []:
                     hits: list[dict[str, Any]] = []
@@ -409,13 +426,36 @@ def build_case_inspection(
                             "rank": candidate.get("rank"),
                             "study_id": candidate.get("study_id"),
                             "score": candidate.get("score"),
+                            "retrieval_routes": candidate.get("retrieval_routes") or [],
+                            "exact_identifier_matches": candidate.get(
+                                "exact_identifier_matches"
+                            )
+                            or [],
                             "publication_hits": hits,
                         }
                     )
+                route = (details.get("diagnostics") or {}).get("route")
+                diagnostics = details.get("diagnostics") or {}
+                route_label = route or "hybrid"
+                page = int(diagnostics.get("page") or 1)
                 step["summary"] = (
-                    f"The vector search returned {len(candidates)} candidate study groups "
-                    "after excluding the query publication."
+                    f"The {route_label} search page {page} returned {len(candidates)} "
+                    "candidate study groups after excluding the query publication."
                 )
+                step["pagination"] = {
+                    key: diagnostics.get(key)
+                    for key in (
+                        "page",
+                        "page_size",
+                        "rank_start",
+                        "rank_end",
+                        "has_more",
+                        "next_page",
+                        "already_returned",
+                        "error",
+                    )
+                    if key in diagnostics
+                }
                 step["candidate_studies"] = candidates
                 retrieved_candidate_by_id.update(
                     {
@@ -459,6 +499,12 @@ def build_case_inspection(
                 )
                 step["candidate_study"] = {
                     "study_id": result.get("study_id"),
+                    "study_names": result.get("study_names") or [],
+                    "category_ids": result.get("category_ids") or [],
+                    "trial_registration_ids": result.get("trial_registration_ids")
+                    or [],
+                    "source_reviews": result.get("source_reviews") or [],
+                    "characteristics": result.get("characteristics") or {},
                     "publication_count_available": result.get(
                         "publication_count_available", len(publications)
                     ),
@@ -488,9 +534,8 @@ def build_case_inspection(
                 comparison = details.get("result") or {}
                 supplied_rationale = step["arguments"].get("rationale")
                 step["summary"] = (
-                    "The comparison subagent evaluated the requested candidates and "
-                    f"selected {comparison.get('best_study_id')} with confidence "
-                    f"{comparison.get('confidence')}."
+                    "The evidence verifier evaluated the requested candidates and "
+                    f"selected {comparison.get('best_study_id')}."
                 )
                 step["comparison_result"] = comparison
                 step["observable_model_steps"] = [
@@ -519,7 +564,36 @@ def build_case_inspection(
                     "contradictory_study_ids": list(
                         comparison.get("contradictory_study_ids") or []
                     ),
-                    "confidence": comparison.get("confidence"),
+                    "dimension_assessments": list(
+                        comparison.get("dimension_assessments") or []
+                    ),
+                }
+            elif tool == "check_evidence_coverage":
+                coverage = details.get("result") or {}
+                step["summary"] = (
+                    "The manager audited whether retrieval and candidate verification "
+                    "were sufficient before creating a new study."
+                )
+                step["coverage"] = coverage
+                step["reasoning"] = {
+                    "status": "deterministic_audit",
+                    "statement": step["arguments"].get("rationale")
+                    or "The coverage result is calculated from observable prior tool calls.",
+                    "missing_requirements": coverage.get("missing_requirements") or [],
+                }
+            elif tool == "read_full_text_evidence":
+                evidence = details.get("result") or {}
+                step["summary"] = (
+                    f"The manager requested targeted full-text evidence from "
+                    f"{evidence.get('publication_id') or step['arguments'].get('publication_id')}; "
+                    f"the result status was {evidence.get('status') or 'error'}."
+                )
+                step["full_text_evidence"] = evidence
+                step["reasoning"] = {
+                    "status": "recorded_manager_rationale",
+                    "statement": step["arguments"].get("rationale")
+                    or "No explicit full-text rationale was recorded.",
+                    "question": step["arguments"].get("question"),
                 }
             else:
                 step["summary"] = f"The manager executed {tool}."
@@ -645,13 +719,20 @@ def _trace_steps(trace: dict[str, Any], prediction: dict[str, Any]) -> list[str]
                 event
                 for event in events
                 if (event.get("details") or {}).get("tool")
-                == "search_similar_studies"
+                in {
+                    "search_semantic_candidates",
+                    "search_lexical_candidates",
+                    "search_identifier_candidates",
+                    "search_candidate_studies",
+                    "search_similar_studies",
+                }
             ),
             None,
         )
         if search_event:
             result = (search_event.get("details") or {}).get("result") or []
-            steps.append(f"Qdrant search returned {len(result)} grouped studies")
+            tool = (search_event.get("details") or {}).get("tool") or "candidate"
+            steps.append(f"{tool} returned {len(result)} grouped studies")
         detail_events = [
             event
             for event in events
@@ -672,10 +753,13 @@ def _trace_steps(trace: dict[str, Any], prediction: dict[str, Any]) -> list[str]
         )
         if comparison_event:
             result = (comparison_event.get("details") or {}).get("result") or {}
-            steps.append(
-                "Comparison subagent assessed candidates "
-                f'(confidence {result.get("confidence")})'
-            )
+            if result.get("error"):
+                steps.append(
+                    "Comparison subagent unavailable: "
+                    f'{result.get("error_type") or result.get("error")}'
+                )
+            else:
+                steps.append("Comparison subagent assessed candidates")
         final_event = next(
             (
                 event
@@ -692,7 +776,7 @@ def _trace_steps(trace: dict[str, Any], prediction: dict[str, Any]) -> list[str]
     usage = prediction.get("tool_usage") or {}
     return [
         "Manager received the publication record",
-        f'Qdrant search calls: {usage.get("search_calls", 0)}',
+        f'Candidate search calls: {usage.get("search_calls", 0)}',
         f'Candidate inspections: {usage.get("candidate_detail_calls", 0)}',
         f'Comparison subagent calls: {usage.get("comparison_agent_calls", 0)}',
         f'Final decision: {(prediction.get("decision") or {}).get("decision")}',

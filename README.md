@@ -8,6 +8,45 @@ The standalone agentic publication-to-study matcher is documented in
 [`docs/study_matcher_plan.md`](docs/study_matcher_plan.md). Its MVP uses a
 deterministic 100-study sample from the final MeSH evaluation corpus, Qdrant for
 publication embeddings, and a provider-configurable LangChain manager agent.
+Each publication point contains a general vector and independently searchable
+participants, intervention, condition, and outcome vectors. These searches can
+be enabled or removed separately for ablation experiments.
+
+The current manager and comparison subagent use the chair-hosted Gemma model
+through LangChain's OpenAI-compatible Chat Completions transport. Set
+`GEMMA_API_KEY`, `GEMMA_BASE_URL`, `MATCHER_LLM_PROVIDER=openai_compatible`, and
+`MATCHER_LLM_MODEL` in the ignored `.env`. OpenAI remains the embedding provider,
+so `OPENAI_API_KEY` is still required only when a new index must be embedded.
+The configured `reasoning_effort` is forwarded to both the OpenAI-compatible
+Gemma transport and the native OpenAI transport, allowing model comparisons to
+use the same reasoning mode.
+Each matcher query has its own LangGraph message state: tool results remain in
+that query's conversation, while no memory is persisted across benchmark queries.
+Gemma's server advertises a 262,144-token context window. Both matcher configs
+disable context compaction (`agent.context_compaction_enabled = false`), preserving
+full manager history and comparison inputs. The optional compaction policy can
+be re-enabled for smaller endpoints and is recorded in run provenance.
+A provider failure is recorded against its query rather than aborting the
+remaining concurrent evaluation.
+
+The same matcher can evaluate the separately supplied Alessandro study-report
+dataset through a source adapter. Preparation is offline and writes both the
+full normalized corpus and a deterministic 80/20 benchmark using the same
+profile, query-withholding, trace, and metric contracts as the Cochrane MVP:
+
+```bash
+.venv/bin/python matcher.py verify --config matcher.alessandro.toml
+.venv/bin/python matcher.py prepare --config matcher.alessandro.toml
+.venv/bin/python matcher.py index --config matcher.alessandro.toml
+.venv/bin/python matcher.py run --config matcher.alessandro.toml \
+  --sample alessandro-mvp
+.venv/bin/python matcher.py evaluate --config matcher.alessandro.toml --run latest
+```
+
+The adapter excludes every study touched by a report assigned to more than one
+study. Repeated occurrences of one report within the same study are deduplicated.
+These choices preserve the matcher's one-publication-to-one-study benchmark
+contract; all exclusions remain available in deterministic audit files.
 
 The manager prompt can be optimized directly with GEPA while keeping the tools,
 comparison subagent, response schema, and 100-study test benchmark fixed. Install
@@ -31,6 +70,8 @@ metrics, visualizations, provenance, token usage, and cost estimates.
 ## Quick Start
 
 Python 3.12 is required.
+
+For a new Mac, see [macOS setup and migration checks](docs/macos_setup.md).
 
 ```bash
 python3.12 -m venv .venv

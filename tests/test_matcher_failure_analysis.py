@@ -191,7 +191,7 @@ def _classify(
         trace,
         index,
         retrieval,
-        agent_max_top_k=20,
+        agent_max_search_depth=50,
         manual_review_all_failures=True,
     )
 
@@ -213,7 +213,7 @@ def test_classifies_data_and_retrieval_boundaries() -> None:
         "target_not_retrieved",
     )
 
-    outside_limit = _classify(_trace(target_rank=None), target_rank=25)
+    outside_limit = _classify(_trace(target_rank=None), target_rank=55)
     assert (outside_limit["primary_cause"], outside_limit["subtype"]) == (
         "retrieval_failure",
         "target_outside_tool_limit",
@@ -261,6 +261,115 @@ def test_classifies_inspection_comparison_and_manager_failures() -> None:
     )
 
 
+def test_undiscovered_placeholder_is_secondary_to_existing_study_cause() -> None:
+    failed_prediction = {
+        "query_id": "q",
+        "status": "run_failed",
+        "error": "ValueError: Manager selected a study that was not discovered by a tool",
+        "decision": None,
+    }
+
+    not_inspected = _classify(
+        _trace(inspect=False),
+        prediction=failed_prediction,
+    )
+    assert (not_inspected["primary_cause"], not_inspected["subtype"]) == (
+        "candidate_inspection_failure",
+        "target_not_inspected",
+    )
+    assert "undiscovered_study_reference" in not_inspected["secondary_tags"]
+
+    shallow = _classify(
+        _trace(target_rank=None, inspect=False),
+        target_rank=32,
+        prediction=failed_prediction,
+    )
+    assert (shallow["primary_cause"], shallow["subtype"]) == (
+        "search_orchestration_failure",
+        "insufficient_search_depth",
+    )
+    assert "undiscovered_study_reference" in shallow["secondary_tags"]
+
+
+def test_old_comparison_graph_recursion_has_specific_execution_subtype() -> None:
+    prediction = {
+        "query_id": "q",
+        "status": "run_failed",
+        "error": "GraphRecursionError: Recursion limit of 24 reached",
+        "decision": None,
+        "tool_usage": {"comparison_agent_calls": 1},
+    }
+    result = _classify(_trace(), prediction=prediction)
+    assert (result["primary_cause"], result["subtype"]) == (
+        "execution_failure",
+        "comparison_structured_output_retry_exhausted",
+    )
+
+    completed_comparison_trace = _trace(
+        comparison={
+            "best_study_id": "study:target",
+            "compatible_study_ids": ["study:target"],
+        }
+    )
+    manager_graph_failure = _classify(
+        completed_comparison_trace,
+        prediction=prediction,
+    )
+    assert (manager_graph_failure["primary_cause"], manager_graph_failure["subtype"]) == (
+        "execution_failure",
+        "graph_recursion_limit",
+    )
+
+
+def test_unavailable_target_comparison_is_a_comparison_failure() -> None:
+    trace = _trace(
+        comparison={
+            "error": "comparison unavailable",
+            "error_type": "comparison_structured_output_retry_exhausted",
+        }
+    )
+    result = _classify(trace)
+    assert (result["primary_cause"], result["subtype"]) == (
+        "comparison_failure",
+        "comparison_structured_output_retry_exhausted",
+    )
+
+
+def test_new_study_placeholder_is_wrong_terminal_tool() -> None:
+    query = {
+        "query_id": "q",
+        "query_publication_id": "pmid:query",
+        "expected_decision": "create_new",
+        "expected_study_id": None,
+        "source_study_id": "study:source",
+    }
+    prediction = {
+        "query_id": "q",
+        "status": "run_failed",
+        "error": "ValueError: Manager selected a study that was not discovered by a tool",
+        "decision": None,
+    }
+    trace = _trace(target_rank=None, inspect=False)
+    index, retrieval = _records(target_rank=None)
+    index["indexed_companion_ids"] = []
+
+    result = classify_case(
+        query,
+        prediction,
+        trace,
+        index,
+        retrieval,
+        agent_max_search_depth=50,
+        manual_review_all_failures=True,
+    )
+
+    assert (result["primary_cause"], result["subtype"]) == (
+        "final_decision_failure",
+        "wrong_terminal_tool",
+    )
+    assert "undiscovered_study_reference" in result["secondary_tags"]
+
+
 @pytest.mark.parametrize(
     ("comparison", "expected_cause", "expected_subtype"),
     [
@@ -304,7 +413,7 @@ def test_classifies_new_study_false_matches(
         trace,
         index,
         retrieval,
-        agent_max_top_k=20,
+        agent_max_search_depth=50,
         manual_review_all_failures=True,
     )
     assert (result["primary_cause"], result["subtype"]) == (
@@ -387,6 +496,12 @@ def test_diagnose_run_uses_stored_vectors_and_writes_canonical_artifacts(
     second = diagnose_run(config, run_dir, vector_store=store, audit_top_k=100)
 
     assert first["failure_count"] == 1
+    assert first["primary_causes"] == {
+        "final_decision_failure": {
+            "count": 1,
+            "subtypes": {"manager_rejected_supported_target": 1},
+        }
+    }
     assert first == second
     assert (run_dir / "failure_cases.jsonl").read_bytes() == first_failure_bytes
     failure = next(read_jsonl(run_dir / "failure_cases.jsonl"))
