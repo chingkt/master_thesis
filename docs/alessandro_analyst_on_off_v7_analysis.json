@@ -1,0 +1,1770 @@
+{
+  "date": "2026-10-11",
+  "arms": {
+    "off": {
+      "run_id": "alessandro-manager-c1-analyst-off-v7-retry1",
+      "best_index": 6,
+      "candidates": [
+        {
+          "index": 0,
+          "sha256": "34baa9f36aaa40560e45883edf55086a6c1b510120afc82a2c0ad0dbb9c002b3",
+          "parent": [
+            null
+          ],
+          "iteration": 0,
+          "proposal": null,
+          "selected": false,
+          "n": 200,
+          "correct": 162,
+          "accuracy": 0.81,
+          "utility": 0.725,
+          "outcomes": {
+            "correct": 162,
+            "wrong_study_assignment": 7,
+            "false_match": 9,
+            "missed_existing_study": 21,
+            "execution_failure": 1
+          },
+          "causes": {
+            "correct": 162,
+            "candidate_inspection_failure": 6,
+            "final_decision_failure": 23,
+            "search_orchestration_failure": 8,
+            "execution_failure": 1
+          },
+          "subtypes": {
+            "correct": 162,
+            "target_not_inspected": 6,
+            "manager_direct_false_match": 9,
+            "manager_direct_identity_error": 14,
+            "relevant_search_route_not_called": 5,
+            "insufficient_search_depth": 3,
+            "timeout": 1
+          },
+          "existing_correct": 71,
+          "new_correct": 91,
+          "mean_search_calls": 3.24,
+          "mean_inspection_calls": 2.545,
+          "mean_manager_steps": 7.475,
+          "mean_latency_seconds": 25.695666435,
+          "mean_tokens": 103637.985,
+          "route_case_counts": {
+            "identifier": 90,
+            "lexical": 186,
+            "aspect_intervention": 115,
+            "aspect_participants": 88,
+            "aspect_condition": 38,
+            "aspect_outcome": 55,
+            "dense": 51
+          },
+          "target_disclosed": 92,
+          "target_inspected": 85
+        },
+        {
+          "index": 1,
+          "sha256": "9e7d3c752693baca3d92753346d2d7eaedb9bdb825483a0e6d684772638586aa",
+          "parent": [
+            0
+          ],
+          "iteration": 3,
+          "proposal": 3,
+          "selected": false,
+          "n": 200,
+          "correct": 160,
+          "accuracy": 0.8,
+          "utility": 0.715,
+          "outcomes": {
+            "correct": 160,
+            "wrong_study_assignment": 6,
+            "false_match": 11,
+            "missed_existing_study": 23
+          },
+          "causes": {
+            "correct": 160,
+            "candidate_inspection_failure": 6,
+            "final_decision_failure": 26,
+            "search_orchestration_failure": 8
+          },
+          "subtypes": {
+            "correct": 160,
+            "target_not_inspected": 6,
+            "manager_direct_false_match": 11,
+            "manager_direct_identity_error": 15,
+            "insufficient_search_depth": 2,
+            "relevant_search_route_not_called": 6
+          },
+          "existing_correct": 71,
+          "new_correct": 89,
+          "mean_search_calls": 3.14,
+          "mean_inspection_calls": 2.785,
+          "mean_manager_steps": 7.62,
+          "mean_latency_seconds": 27.414133155,
+          "mean_tokens": 112047.795,
+          "route_case_counts": {
+            "identifier": 77,
+            "lexical": 185,
+            "dense": 66,
+            "aspect_intervention": 100,
+            "aspect_outcome": 59,
+            "aspect_participants": 80,
+            "aspect_condition": 26
+          },
+          "target_disclosed": 92,
+          "target_inspected": 86
+        },
+        {
+          "index": 2,
+          "sha256": "639ddebf2a14e4a1897239b7b03a69772669995de67492d006ad69dc81a1049b",
+          "parent": [
+            0
+          ],
+          "iteration": 14,
+          "proposal": 13,
+          "selected": false,
+          "n": 200,
+          "correct": 160,
+          "accuracy": 0.8,
+          "utility": 0.705,
+          "outcomes": {
+            "correct": 160,
+            "wrong_study_assignment": 8,
+            "false_match": 11,
+            "missed_existing_study": 21
+          },
+          "causes": {
+            "correct": 160,
+            "candidate_inspection_failure": 7,
+            "final_decision_failure": 25,
+            "search_orchestration_failure": 8
+          },
+          "subtypes": {
+            "correct": 160,
+            "target_not_inspected": 7,
+            "manager_direct_false_match": 11,
+            "manager_direct_identity_error": 14,
+            "insufficient_search_depth": 3,
+            "relevant_search_route_not_called": 5
+          },
+          "existing_correct": 71,
+          "new_correct": 89,
+          "mean_search_calls": 3.35,
+          "mean_inspection_calls": 2.425,
+          "mean_manager_steps": 7.37,
+          "mean_latency_seconds": 23.245091775,
+          "mean_tokens": 97961.96,
+          "route_case_counts": {
+            "identifier": 92,
+            "lexical": 185,
+            "aspect_intervention": 115,
+            "aspect_participants": 95,
+            "aspect_condition": 56,
+            "aspect_outcome": 64,
+            "dense": 39
+          },
+          "target_disclosed": 92,
+          "target_inspected": 85
+        },
+        {
+          "index": 3,
+          "sha256": "6172ce3cc39add946229b2a17f4233770e32d2deb98bff9874f0c6fe8e00403d",
+          "parent": [
+            2
+          ],
+          "iteration": 15,
+          "proposal": 14,
+          "selected": false,
+          "n": 200,
+          "correct": 161,
+          "accuracy": 0.805,
+          "utility": 0.72,
+          "outcomes": {
+            "correct": 161,
+            "wrong_study_assignment": 9,
+            "false_match": 8,
+            "missed_existing_study": 22
+          },
+          "causes": {
+            "correct": 161,
+            "candidate_inspection_failure": 5,
+            "final_decision_failure": 25,
+            "search_orchestration_failure": 9
+          },
+          "subtypes": {
+            "correct": 161,
+            "target_not_inspected": 5,
+            "manager_direct_false_match": 8,
+            "manager_direct_identity_error": 17,
+            "insufficient_search_depth": 3,
+            "relevant_search_route_not_called": 6
+          },
+          "existing_correct": 69,
+          "new_correct": 92,
+          "mean_search_calls": 3.875,
+          "mean_inspection_calls": 2.51,
+          "mean_manager_steps": 8.035,
+          "mean_latency_seconds": 26.19746329,
+          "mean_tokens": 113861.1,
+          "route_case_counts": {
+            "identifier": 125,
+            "lexical": 185,
+            "aspect_condition": 79,
+            "aspect_intervention": 130,
+            "aspect_outcome": 87,
+            "aspect_participants": 103,
+            "dense": 48
+          },
+          "target_disclosed": 91,
+          "target_inspected": 86
+        },
+        {
+          "index": 4,
+          "sha256": "3edd79bc07e40772f3a0ac67af0f08993cee26fb67d8e82cd5f087207c55fc27",
+          "parent": [
+            3
+          ],
+          "iteration": 19,
+          "proposal": 18,
+          "selected": false,
+          "n": 200,
+          "correct": 161,
+          "accuracy": 0.805,
+          "utility": 0.72,
+          "outcomes": {
+            "wrong_study_assignment": 7,
+            "correct": 161,
+            "false_match": 9,
+            "missed_existing_study": 22,
+            "execution_failure": 1
+          },
+          "causes": {
+            "candidate_inspection_failure": 6,
+            "correct": 161,
+            "final_decision_failure": 24,
+            "search_orchestration_failure": 8,
+            "execution_failure": 1
+          },
+          "subtypes": {
+            "target_not_inspected": 6,
+            "correct": 161,
+            "manager_direct_false_match": 9,
+            "manager_direct_identity_error": 15,
+            "insufficient_search_depth": 4,
+            "relevant_search_route_not_called": 4,
+            "timeout": 1
+          },
+          "existing_correct": 70,
+          "new_correct": 91,
+          "mean_search_calls": 4.525,
+          "mean_inspection_calls": 2.435,
+          "mean_manager_steps": 8.825,
+          "mean_latency_seconds": 27.183237755,
+          "mean_tokens": 118172.645,
+          "route_case_counts": {
+            "lexical": 186,
+            "identifier": 199,
+            "dense": 43,
+            "aspect_condition": 108,
+            "aspect_intervention": 131,
+            "aspect_outcome": 112,
+            "aspect_participants": 118
+          },
+          "target_disclosed": 92,
+          "target_inspected": 86
+        },
+        {
+          "index": 5,
+          "sha256": "13f87e5b332535428f1279a608d64c37803ceb5b38bd02fc43c7287bbd2df7af",
+          "parent": [
+            4
+          ],
+          "iteration": 22,
+          "proposal": 21,
+          "selected": false,
+          "n": 200,
+          "correct": 163,
+          "accuracy": 0.815,
+          "utility": 0.735,
+          "outcomes": {
+            "correct": 163,
+            "wrong_study_assignment": 7,
+            "false_match": 8,
+            "missed_existing_study": 21,
+            "execution_failure": 1
+          },
+          "causes": {
+            "correct": 163,
+            "candidate_inspection_failure": 5,
+            "final_decision_failure": 23,
+            "search_orchestration_failure": 8,
+            "execution_failure": 1
+          },
+          "subtypes": {
+            "correct": 163,
+            "target_not_inspected": 5,
+            "manager_direct_false_match": 8,
+            "manager_direct_identity_error": 15,
+            "insufficient_search_depth": 3,
+            "relevant_search_route_not_called": 5,
+            "timeout": 1
+          },
+          "existing_correct": 71,
+          "new_correct": 92,
+          "mean_search_calls": 4.725,
+          "mean_inspection_calls": 2.445,
+          "mean_manager_steps": 8.915,
+          "mean_latency_seconds": 28.93159038,
+          "mean_tokens": 123953.845,
+          "route_case_counts": {
+            "identifier": 200,
+            "lexical": 185,
+            "aspect_condition": 103,
+            "aspect_intervention": 130,
+            "aspect_outcome": 117,
+            "aspect_participants": 124,
+            "dense": 74
+          },
+          "target_disclosed": 92,
+          "target_inspected": 87
+        },
+        {
+          "index": 6,
+          "sha256": "08caa8903e0c51b286af794546f72e60f8e44b91df5ce8576219c9f580dce541",
+          "parent": [
+            5
+          ],
+          "iteration": 46,
+          "proposal": 43,
+          "selected": true,
+          "n": 200,
+          "correct": 165,
+          "accuracy": 0.825,
+          "utility": 0.74,
+          "outcomes": {
+            "correct": 165,
+            "wrong_study_assignment": 6,
+            "false_match": 10,
+            "missed_existing_study": 18,
+            "execution_failure": 1
+          },
+          "causes": {
+            "correct": 165,
+            "candidate_inspection_failure": 5,
+            "final_decision_failure": 21,
+            "search_orchestration_failure": 8,
+            "execution_failure": 1
+          },
+          "subtypes": {
+            "correct": 165,
+            "target_not_inspected": 5,
+            "manager_direct_false_match": 10,
+            "manager_direct_identity_error": 11,
+            "insufficient_search_depth": 3,
+            "relevant_search_route_not_called": 5,
+            "invalid_structured_response": 1
+          },
+          "existing_correct": 76,
+          "new_correct": 89,
+          "mean_search_calls": 4.73,
+          "mean_inspection_calls": 2.435,
+          "mean_manager_steps": 9,
+          "mean_latency_seconds": 27.108279975,
+          "mean_tokens": 128631.18,
+          "route_case_counts": {
+            "identifier": 200,
+            "lexical": 185,
+            "aspect_intervention": 131,
+            "aspect_condition": 107,
+            "aspect_outcome": 122,
+            "aspect_participants": 118,
+            "dense": 71
+          },
+          "target_disclosed": 92,
+          "target_inspected": 87
+        }
+      ],
+      "iterations": 100,
+      "perfect_skips": 9,
+      "proposals": 91,
+      "proposal_statuses": {
+        "proposed": 91
+      },
+      "writer_format_errors": [],
+      "writer_normalizations": {
+        "preserve_list_to_text": 91
+      },
+      "decision_reasons": {
+        "no_strict_minibatch_improvement": 74,
+        "replay_passed": 6,
+        "replay_regression": 11
+      },
+      "replay_attempts": 17,
+      "analyst": {
+        "reports": 0,
+        "statuses": {},
+        "findings": 0,
+        "empty_complete": 0,
+        "llm_calls": 0,
+        "unavailable_details": [],
+        "overview_cases": {
+          "unique": 0,
+          "median_per_report": 0,
+          "total_exposures": 0
+        },
+        "requested_cases": {
+          "unique": 0,
+          "median_per_report": 0,
+          "total_exposures": 0
+        },
+        "detailed_cases": {
+          "unique": 0,
+          "median_per_report": 0,
+          "total_exposures": 0
+        },
+        "initial_reads": 0,
+        "requested_successful_reads": 0,
+        "continued_reads": 0,
+        "pages_with_more_remaining": 0,
+        "read_sections": {},
+        "call_errors": {},
+        "read_errors": {},
+        "detailed_case_exposures_by_outcome": {},
+        "distinct_successful_cases_detailed": 0,
+        "findings_with_multiple_cases": 0
+      },
+      "metric_accounting": {
+        "total_metric_calls": 3464,
+        "recorded_metric_evaluation_count": 3400,
+        "regression_replay_evaluation_count": 536,
+        "training_coverage": {
+          "eligible_count": 800,
+          "evaluated_count": 800
+        }
+      },
+      "estimated_cost": {
+        "estimate_not_invoice": true,
+        "estimated_total_cost_usd": 0.0,
+        "failure_analysis_model": {
+          "cost_available": false,
+          "enabled": false,
+          "input_tokens": 0,
+          "model": null,
+          "output_tokens": 0,
+          "provider_reported_cost_usd": 0.0
+        },
+        "reflection_model": {
+          "cost_available": true,
+          "input_tokens": 2632821,
+          "model": "openai/google/gemma-4-26B-A4B-it",
+          "output_tokens": 102702,
+          "provider_reported_cost_usd": 0.0
+        },
+        "task_model": {
+          "currency": "USD",
+          "embedding": {
+            "estimated_cost_usd": 0.0,
+            "estimated_input_tokens": 0,
+            "model": "text-embedding-3-small",
+            "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+            "provider": "openai",
+            "rate_usd_per_million_tokens": 0.02,
+            "token_estimation_method": "unknown"
+          },
+          "estimate_not_invoice": true,
+          "estimated_total_cost_usd": 0.0,
+          "llm": {
+            "cached_input_tokens": 0,
+            "cost_breakdown_usd": {
+              "cached_input": 0.0,
+              "output": 0.0,
+              "uncached_input": 0.0
+            },
+            "estimated_cost_usd": 0.0,
+            "input_tokens": 403104666,
+            "model": "google/gemma-4-26B-A4B-it",
+            "output_tokens": 2590902,
+            "pricing_url": "",
+            "provider": "openai_compatible",
+            "rates_usd_per_million_tokens": {
+              "cached_input": 0.0,
+              "output": 0.0,
+              "uncached_input": 0.0
+            },
+            "reasoning_output_tokens": 49122,
+            "uncached_input_tokens": 403104666
+          },
+          "notes": [
+            "LLM usage is aggregated from provider token metadata on manager and comparison-subagent messages.",
+            "Embedding input tokens are estimated locally because the embedding client does not expose response usage.",
+            "Provider billing, rounding, cache-write charges, taxes, credits, and future pricing changes can make the invoice differ."
+          ],
+          "pricing_as_of": "2026-08-14"
+        }
+      },
+      "missing_traces": 0,
+      "comparison_calls": 0,
+      "full_text_calls": 0,
+      "candidate_parent_pairs": [
+        {
+          "baseline": "off:C0",
+          "challenger": "off:C1",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:12591",
+            "query:bibliographic_report:12909",
+            "query:bibliographic_report:33708",
+            "query:bibliographic_report:41109",
+            "query:bibliographic_report:5792"
+          ],
+          "regressed": [
+            "query:bibliographic_report:13125",
+            "query:bibliographic_report:28610",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:38661",
+            "query:bibliographic_report:40742",
+            "query:bibliographic_report:42214",
+            "query:bibliographic_report:5210"
+          ],
+          "both_correct": 155,
+          "both_incorrect": 33,
+          "accuracy_difference": -0.01,
+          "accuracy_ci95": [
+            -0.045,
+            0.025
+          ],
+          "utility_difference": -0.01,
+          "utility_ci95": [
+            -0.065,
+            0.045
+          ],
+          "mcnemar_p": 0.7744140625,
+          "transitions": {
+            "correct -> correct": 155,
+            "false_match -> false_match": 7,
+            "missed_existing_study -> missed_existing_study": 18,
+            "missed_existing_study -> correct": 3,
+            "false_match -> correct": 2,
+            "correct -> missed_existing_study": 3,
+            "wrong_study_assignment -> wrong_study_assignment": 6,
+            "execution_failure -> missed_existing_study": 1,
+            "correct -> false_match": 4,
+            "wrong_study_assignment -> missed_existing_study": 1
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 5
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 7
+          }
+        },
+        {
+          "baseline": "off:C0",
+          "challenger": "off:C2",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:10620",
+            "query:bibliographic_report:12591",
+            "query:bibliographic_report:33708",
+            "query:bibliographic_report:41109"
+          ],
+          "regressed": [
+            "query:bibliographic_report:13125",
+            "query:bibliographic_report:27011",
+            "query:bibliographic_report:38661",
+            "query:bibliographic_report:40742",
+            "query:bibliographic_report:5210",
+            "query:bibliographic_report:7591"
+          ],
+          "both_correct": 156,
+          "both_incorrect": 34,
+          "accuracy_difference": -0.01,
+          "accuracy_ci95": [
+            -0.04,
+            0.02
+          ],
+          "utility_difference": -0.02,
+          "utility_ci95": [
+            -0.07,
+            0.025
+          ],
+          "mcnemar_p": 0.75390625,
+          "transitions": {
+            "correct -> correct": 156,
+            "false_match -> correct": 1,
+            "missed_existing_study -> missed_existing_study": 17,
+            "missed_existing_study -> correct": 3,
+            "false_match -> false_match": 8,
+            "correct -> missed_existing_study": 3,
+            "wrong_study_assignment -> wrong_study_assignment": 7,
+            "execution_failure -> missed_existing_study": 1,
+            "correct -> false_match": 3,
+            "missed_existing_study -> wrong_study_assignment": 1
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 4
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 6
+          }
+        },
+        {
+          "baseline": "off:C2",
+          "challenger": "off:C3",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:12909",
+            "query:bibliographic_report:23816",
+            "query:bibliographic_report:38661",
+            "query:bibliographic_report:40742",
+            "query:bibliographic_report:5792"
+          ],
+          "regressed": [
+            "query:bibliographic_report:13083",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:42214",
+            "query:bibliographic_report:42937"
+          ],
+          "both_correct": 156,
+          "both_incorrect": 35,
+          "accuracy_difference": 0.005,
+          "accuracy_ci95": [
+            -0.025,
+            0.035
+          ],
+          "utility_difference": 0.015,
+          "utility_ci95": [
+            -0.035,
+            0.065
+          ],
+          "mcnemar_p": 1.0,
+          "transitions": {
+            "correct -> correct": 156,
+            "missed_existing_study -> missed_existing_study": 20,
+            "false_match -> correct": 4,
+            "correct -> wrong_study_assignment": 1,
+            "wrong_study_assignment -> wrong_study_assignment": 8,
+            "false_match -> false_match": 7,
+            "correct -> false_match": 1,
+            "missed_existing_study -> correct": 1,
+            "correct -> missed_existing_study": 2
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 5
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 4
+          }
+        },
+        {
+          "baseline": "off:C3",
+          "challenger": "off:C4",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:13083",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:42214",
+            "query:bibliographic_report:42937",
+            "query:bibliographic_report:7591",
+            "query:bibliographic_report:8182"
+          ],
+          "regressed": [
+            "query:bibliographic_report:10620",
+            "query:bibliographic_report:12591",
+            "query:bibliographic_report:23816",
+            "query:bibliographic_report:33708",
+            "query:bibliographic_report:38433",
+            "query:bibliographic_report:38661"
+          ],
+          "both_correct": 155,
+          "both_incorrect": 33,
+          "accuracy_difference": 0.0,
+          "accuracy_ci95": [
+            -0.035,
+            0.035
+          ],
+          "utility_difference": 0.0,
+          "utility_ci95": [
+            -0.055,
+            0.055
+          ],
+          "mcnemar_p": 1.0,
+          "transitions": {
+            "correct -> correct": 155,
+            "correct -> false_match": 2,
+            "missed_existing_study -> missed_existing_study": 17,
+            "correct -> execution_failure": 1,
+            "wrong_study_assignment -> correct": 1,
+            "wrong_study_assignment -> wrong_study_assignment": 6,
+            "false_match -> false_match": 7,
+            "wrong_study_assignment -> missed_existing_study": 2,
+            "correct -> missed_existing_study": 3,
+            "false_match -> correct": 1,
+            "missed_existing_study -> correct": 4,
+            "missed_existing_study -> wrong_study_assignment": 1
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 5,
+            "search_orchestration_failure": 1
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 5,
+            "execution_failure": 1
+          }
+        },
+        {
+          "baseline": "off:C4",
+          "challenger": "off:C5",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:10620",
+            "query:bibliographic_report:12591",
+            "query:bibliographic_report:23816",
+            "query:bibliographic_report:27011",
+            "query:bibliographic_report:38433",
+            "query:bibliographic_report:39628"
+          ],
+          "regressed": [
+            "query:bibliographic_report:28279",
+            "query:bibliographic_report:28610",
+            "query:bibliographic_report:42214",
+            "query:bibliographic_report:5792"
+          ],
+          "both_correct": 157,
+          "both_incorrect": 33,
+          "accuracy_difference": 0.01,
+          "accuracy_ci95": [
+            -0.02,
+            0.04
+          ],
+          "utility_difference": 0.015,
+          "utility_ci95": [
+            -0.035,
+            0.07
+          ],
+          "mcnemar_p": 0.75390625,
+          "transitions": {
+            "correct -> correct": 157,
+            "false_match -> correct": 3,
+            "missed_existing_study -> wrong_study_assignment": 1,
+            "execution_failure -> correct": 1,
+            "missed_existing_study -> missed_existing_study": 19,
+            "wrong_study_assignment -> wrong_study_assignment": 6,
+            "false_match -> false_match": 6,
+            "correct -> missed_existing_study": 2,
+            "correct -> false_match": 2,
+            "missed_existing_study -> correct": 2,
+            "wrong_study_assignment -> execution_failure": 1
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 5,
+            "execution_failure": 1
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 4
+          }
+        },
+        {
+          "baseline": "off:C5",
+          "challenger": "off:C6",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:13125",
+            "query:bibliographic_report:28279",
+            "query:bibliographic_report:33201",
+            "query:bibliographic_report:33446",
+            "query:bibliographic_report:35929",
+            "query:bibliographic_report:42214",
+            "query:bibliographic_report:8761",
+            "query:bibliographic_report:930",
+            "query:bibliographic_report:9860"
+          ],
+          "regressed": [
+            "query:bibliographic_report:10620",
+            "query:bibliographic_report:12909",
+            "query:bibliographic_report:13146",
+            "query:bibliographic_report:28682",
+            "query:bibliographic_report:38433",
+            "query:bibliographic_report:39628",
+            "query:bibliographic_report:8735"
+          ],
+          "both_correct": 156,
+          "both_incorrect": 28,
+          "accuracy_difference": 0.01,
+          "accuracy_ci95": [
+            -0.03,
+            0.05
+          ],
+          "utility_difference": 0.005,
+          "utility_ci95": [
+            -0.055,
+            0.06
+          ],
+          "mcnemar_p": 0.803619384765625,
+          "transitions": {
+            "correct -> correct": 156,
+            "correct -> false_match": 4,
+            "wrong_study_assignment -> missed_existing_study": 1,
+            "missed_existing_study -> correct": 7,
+            "missed_existing_study -> missed_existing_study": 14,
+            "wrong_study_assignment -> wrong_study_assignment": 5,
+            "false_match -> false_match": 6,
+            "correct -> missed_existing_study": 3,
+            "false_match -> correct": 1,
+            "execution_failure -> wrong_study_assignment": 1,
+            "false_match -> execution_failure": 1,
+            "wrong_study_assignment -> correct": 1
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 9
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 7
+          }
+        }
+      ]
+    },
+    "on": {
+      "run_id": "alessandro-manager-c1-analyst-on-v7-retry1",
+      "best_index": 0,
+      "candidates": [
+        {
+          "index": 0,
+          "sha256": "34baa9f36aaa40560e45883edf55086a6c1b510120afc82a2c0ad0dbb9c002b3",
+          "parent": [
+            null
+          ],
+          "iteration": 0,
+          "proposal": null,
+          "selected": true,
+          "n": 200,
+          "correct": 160,
+          "accuracy": 0.8,
+          "utility": 0.72,
+          "outcomes": {
+            "correct": 160,
+            "wrong_study_assignment": 6,
+            "false_match": 10,
+            "missed_existing_study": 24
+          },
+          "causes": {
+            "correct": 160,
+            "candidate_inspection_failure": 6,
+            "final_decision_failure": 25,
+            "search_orchestration_failure": 9
+          },
+          "subtypes": {
+            "correct": 160,
+            "target_not_inspected": 6,
+            "manager_direct_false_match": 10,
+            "manager_direct_identity_error": 15,
+            "insufficient_search_depth": 4,
+            "relevant_search_route_not_called": 5
+          },
+          "existing_correct": 70,
+          "new_correct": 90,
+          "mean_search_calls": 3.46,
+          "mean_inspection_calls": 2.42,
+          "mean_manager_steps": 7.605,
+          "mean_latency_seconds": 25.01291017,
+          "mean_tokens": 101759.76,
+          "route_case_counts": {
+            "identifier": 101,
+            "lexical": 186,
+            "aspect_intervention": 126,
+            "aspect_condition": 49,
+            "aspect_outcome": 57,
+            "aspect_participants": 97,
+            "dense": 41
+          },
+          "target_disclosed": 91,
+          "target_inspected": 85
+        },
+        {
+          "index": 1,
+          "sha256": "a97af146387dcd9cba60162531a3a9b08e5776e38960eb47f2217cf7c02b5119",
+          "parent": [
+            0
+          ],
+          "iteration": 1,
+          "proposal": 1,
+          "selected": false,
+          "n": 200,
+          "correct": 159,
+          "accuracy": 0.795,
+          "utility": 0.7,
+          "outcomes": {
+            "correct": 159,
+            "wrong_study_assignment": 7,
+            "false_match": 12,
+            "missed_existing_study": 22
+          },
+          "causes": {
+            "correct": 159,
+            "candidate_inspection_failure": 6,
+            "final_decision_failure": 26,
+            "search_orchestration_failure": 9
+          },
+          "subtypes": {
+            "correct": 159,
+            "target_not_inspected": 6,
+            "manager_direct_false_match": 12,
+            "manager_direct_identity_error": 14,
+            "relevant_search_route_not_called": 7,
+            "insufficient_search_depth": 2
+          },
+          "existing_correct": 71,
+          "new_correct": 88,
+          "mean_search_calls": 3.15,
+          "mean_inspection_calls": 2.68,
+          "mean_manager_steps": 7.88,
+          "mean_latency_seconds": 27.12014296,
+          "mean_tokens": 108632.625,
+          "route_case_counts": {
+            "identifier": 94,
+            "lexical": 186,
+            "aspect_intervention": 115,
+            "aspect_outcome": 53,
+            "aspect_condition": 29,
+            "aspect_participants": 77,
+            "dense": 45
+          },
+          "target_disclosed": 91,
+          "target_inspected": 85,
+          "analyst_status": "complete"
+        },
+        {
+          "index": 2,
+          "sha256": "5d2148663bbee5c85de07b1cd20c56f4b9a0f7331f46e5e83c13fd32832a2074",
+          "parent": [
+            0
+          ],
+          "iteration": 19,
+          "proposal": 18,
+          "selected": false,
+          "n": 200,
+          "correct": 158,
+          "accuracy": 0.79,
+          "utility": 0.695,
+          "outcomes": {
+            "correct": 158,
+            "wrong_study_assignment": 8,
+            "false_match": 10,
+            "missed_existing_study": 23,
+            "execution_failure": 1
+          },
+          "causes": {
+            "correct": 158,
+            "candidate_inspection_failure": 6,
+            "final_decision_failure": 27,
+            "search_orchestration_failure": 8,
+            "execution_failure": 1
+          },
+          "subtypes": {
+            "correct": 158,
+            "target_not_inspected": 6,
+            "manager_direct_false_match": 10,
+            "manager_direct_identity_error": 17,
+            "insufficient_search_depth": 2,
+            "relevant_search_route_not_called": 6,
+            "manager_step_limit": 1
+          },
+          "existing_correct": 68,
+          "new_correct": 90,
+          "mean_search_calls": 3.33,
+          "mean_inspection_calls": 3,
+          "mean_manager_steps": 7.96,
+          "mean_latency_seconds": 29.153322735,
+          "mean_tokens": 109088.11,
+          "route_case_counts": {
+            "identifier": 95,
+            "lexical": 186,
+            "aspect_intervention": 111,
+            "aspect_participants": 91,
+            "aspect_condition": 53,
+            "aspect_outcome": 64,
+            "dense": 33
+          },
+          "target_disclosed": 92,
+          "target_inspected": 86,
+          "analyst_status": "complete"
+        },
+        {
+          "index": 3,
+          "sha256": "0165c9cf7b89dbabd55e9086a6dac990402c74300f02cee2056081714eec99c7",
+          "parent": [
+            0
+          ],
+          "iteration": 67,
+          "proposal": 64,
+          "selected": false,
+          "n": 200,
+          "correct": 156,
+          "accuracy": 0.78,
+          "utility": 0.66,
+          "outcomes": {
+            "correct": 156,
+            "wrong_study_assignment": 9,
+            "false_match": 15,
+            "missed_existing_study": 20
+          },
+          "causes": {
+            "correct": 156,
+            "candidate_inspection_failure": 7,
+            "final_decision_failure": 28,
+            "search_orchestration_failure": 9
+          },
+          "subtypes": {
+            "correct": 156,
+            "target_not_inspected": 7,
+            "manager_direct_false_match": 15,
+            "manager_direct_identity_error": 13,
+            "insufficient_search_depth": 3,
+            "relevant_search_route_not_called": 6
+          },
+          "existing_correct": 71,
+          "new_correct": 85,
+          "mean_search_calls": 3.275,
+          "mean_inspection_calls": 2.4,
+          "mean_manager_steps": 7.525,
+          "mean_latency_seconds": 23.998778345,
+          "mean_tokens": 98467.325,
+          "route_case_counts": {
+            "identifier": 99,
+            "lexical": 185,
+            "aspect_intervention": 116,
+            "aspect_outcome": 55,
+            "aspect_participants": 85,
+            "dense": 40,
+            "aspect_condition": 43
+          },
+          "target_disclosed": 91,
+          "target_inspected": 84,
+          "analyst_status": "complete"
+        },
+        {
+          "index": 4,
+          "sha256": "d8f5081dad4189aa86a5340761c302bbaa314b7d987d26e586f3510af889f706",
+          "parent": [
+            2
+          ],
+          "iteration": 100,
+          "proposal": 92,
+          "selected": false,
+          "n": 200,
+          "correct": 158,
+          "accuracy": 0.79,
+          "utility": 0.7,
+          "outcomes": {
+            "correct": 158,
+            "wrong_study_assignment": 9,
+            "false_match": 9,
+            "missed_existing_study": 24
+          },
+          "causes": {
+            "correct": 158,
+            "candidate_inspection_failure": 6,
+            "final_decision_failure": 27,
+            "search_orchestration_failure": 9
+          },
+          "subtypes": {
+            "correct": 158,
+            "target_not_inspected": 6,
+            "manager_direct_false_match": 9,
+            "manager_direct_identity_error": 18,
+            "insufficient_search_depth": 2,
+            "relevant_search_route_not_called": 7
+          },
+          "existing_correct": 67,
+          "new_correct": 91,
+          "mean_search_calls": 3.185,
+          "mean_inspection_calls": 3.06,
+          "mean_manager_steps": 7.865,
+          "mean_latency_seconds": 28.182910795,
+          "mean_tokens": 115468.37,
+          "route_case_counts": {
+            "identifier": 67,
+            "lexical": 185,
+            "aspect_intervention": 112,
+            "aspect_outcome": 56,
+            "aspect_participants": 103,
+            "aspect_condition": 47,
+            "dense": 37
+          },
+          "target_disclosed": 91,
+          "target_inspected": 85,
+          "analyst_status": "unavailable"
+        }
+      ],
+      "iterations": 100,
+      "perfect_skips": 8,
+      "proposals": 92,
+      "proposal_statuses": {
+        "proposed": 92
+      },
+      "writer_format_errors": [],
+      "writer_normalizations": {
+        "preserve_list_to_text": 92
+      },
+      "decision_reasons": {
+        "minibatch_improved_replay_pool_empty": 1,
+        "no_strict_minibatch_improvement": 72,
+        "replay_regression": 16,
+        "replay_passed": 3
+      },
+      "replay_attempts": 19,
+      "analyst": {
+        "reports": 92,
+        "statuses": {
+          "complete": 89,
+          "unavailable": 3
+        },
+        "findings": 221,
+        "empty_complete": 2,
+        "llm_calls": 276,
+        "unavailable_details": [
+          {
+            "report_path": "failure_analysis/022/report.json",
+            "status": "unavailable",
+            "final_error": "ValueError: Expected bounded string list: preserve"
+          },
+          {
+            "report_path": "failure_analysis/040/report.json",
+            "status": "unavailable",
+            "final_error": "ValueError: Invalid confidence or prompt_actionable"
+          },
+          {
+            "report_path": "failure_analysis/092/report.json",
+            "status": "unavailable",
+            "final_error": "ValueError: Expected bounded string list: preserve"
+          }
+        ],
+        "overview_cases": {
+          "unique": 336,
+          "median_per_report": 6.0,
+          "total_exposures": 552
+        },
+        "requested_cases": {
+          "unique": 181,
+          "median_per_report": 4.0,
+          "total_exposures": 316
+        },
+        "detailed_cases": {
+          "unique": 181,
+          "median_per_report": 4.0,
+          "total_exposures": 316
+        },
+        "initial_reads": 552,
+        "requested_successful_reads": 540,
+        "continued_reads": 0,
+        "pages_with_more_remaining": 361,
+        "read_sections": {
+          "/query_publication": 39,
+          "/inspections": 80,
+          "/comparison": 55,
+          "/trace": 289,
+          "/trace/result/decision": 66,
+          "/reviewed_note": 1,
+          "/reference_evidence": 3,
+          "/retrieval_audit": 3,
+          "/trace/result/provenance/events": 4
+        },
+        "call_errors": {
+          "ValueError: suggested_change must be 0..1500 characters of text. An actionable finding needs a nonempty suggested_change; do not use null or omit it.": 2,
+          "ValueError: Expected bounded string list: preserve": 14,
+          "JSONDecodeError: Expecting ',' delimiter: line 1 column 3317 (char 3316)": 1,
+          "JSONDecodeError: Expecting ':' delimiter: line 1 column 3354 (char 3353)": 1,
+          "ValueError: Invalid confidence or prompt_actionable": 5,
+          "ValueError: Request between one and four artifacts": 4,
+          "ValueError: Every supporting case needs a read evidence citation; missing: ['CASE_ID_4822668502097260672']. Remove unread cases from this finding.": 1
+        },
+        "read_errors": {
+          "This section was already read and is in the conversation. Use next_offset, a different pointer/find, or finish the report.": 31,
+          "Read budget exhausted; finish with available evidence": 27
+        },
+        "detailed_case_exposures_by_outcome": {
+          "missed_existing_study": 189,
+          "false_match": 71,
+          "wrong_study_assignment": 36,
+          "correct": 17,
+          "execution_failure": 3
+        },
+        "distinct_successful_cases_detailed": 17,
+        "findings_with_multiple_cases": 45
+      },
+      "metric_accounting": {
+        "total_metric_calls": 3144,
+        "recorded_metric_evaluation_count": 3144,
+        "regression_replay_evaluation_count": 608,
+        "training_coverage": {
+          "eligible_count": 800,
+          "evaluated_count": 800
+        }
+      },
+      "estimated_cost": {
+        "estimate_not_invoice": true,
+        "estimated_total_cost_usd": 0.0,
+        "failure_analysis_model": {
+          "cost_available": true,
+          "enabled": true,
+          "input_tokens": 5602544,
+          "model": "openai/google/gemma-4-26B-A4B-it",
+          "output_tokens": 110841,
+          "provider_reported_cost_usd": 0.0
+        },
+        "reflection_model": {
+          "cost_available": true,
+          "input_tokens": 2864109,
+          "model": "openai/google/gemma-4-26B-A4B-it",
+          "output_tokens": 109604,
+          "provider_reported_cost_usd": 0.0
+        },
+        "task_model": {
+          "currency": "USD",
+          "embedding": {
+            "estimated_cost_usd": 0.0,
+            "estimated_input_tokens": 0,
+            "model": "text-embedding-3-small",
+            "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+            "provider": "openai",
+            "rate_usd_per_million_tokens": 0.02,
+            "token_estimation_method": "unknown"
+          },
+          "estimate_not_invoice": true,
+          "estimated_total_cost_usd": 0.0,
+          "llm": {
+            "cached_input_tokens": 0,
+            "cost_breakdown_usd": {
+              "cached_input": 0.0,
+              "output": 0.0,
+              "uncached_input": 0.0
+            },
+            "estimated_cost_usd": 0.0,
+            "input_tokens": 337938656,
+            "model": "google/gemma-4-26B-A4B-it",
+            "output_tokens": 2455904,
+            "pricing_url": "",
+            "provider": "openai_compatible",
+            "rates_usd_per_million_tokens": {
+              "cached_input": 0.0,
+              "output": 0.0,
+              "uncached_input": 0.0
+            },
+            "reasoning_output_tokens": 42854,
+            "uncached_input_tokens": 337938656
+          },
+          "notes": [
+            "LLM usage is aggregated from provider token metadata on manager and comparison-subagent messages.",
+            "Embedding input tokens are estimated locally because the embedding client does not expose response usage.",
+            "Provider billing, rounding, cache-write charges, taxes, credits, and future pricing changes can make the invoice differ."
+          ],
+          "pricing_as_of": "2026-08-14"
+        }
+      },
+      "missing_traces": 0,
+      "comparison_calls": 0,
+      "full_text_calls": 0,
+      "candidate_parent_pairs": [
+        {
+          "baseline": "on:C0",
+          "challenger": "on:C1",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:23816",
+            "query:bibliographic_report:42937",
+            "query:bibliographic_report:44770",
+            "query:bibliographic_report:9860"
+          ],
+          "regressed": [
+            "query:bibliographic_report:1277",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:40457",
+            "query:bibliographic_report:40742",
+            "query:bibliographic_report:9907"
+          ],
+          "both_correct": 155,
+          "both_incorrect": 36,
+          "accuracy_difference": -0.005,
+          "accuracy_ci95": [
+            -0.035,
+            0.025
+          ],
+          "utility_difference": -0.02,
+          "utility_ci95": [
+            -0.07,
+            0.025
+          ],
+          "mcnemar_p": 1.0,
+          "transitions": {
+            "correct -> correct": 155,
+            "false_match -> false_match": 9,
+            "missed_existing_study -> missed_existing_study": 20,
+            "correct -> false_match": 3,
+            "wrong_study_assignment -> wrong_study_assignment": 6,
+            "false_match -> correct": 1,
+            "missed_existing_study -> wrong_study_assignment": 1,
+            "correct -> missed_existing_study": 2,
+            "missed_existing_study -> correct": 3
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 4
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 5
+          }
+        },
+        {
+          "baseline": "on:C0",
+          "challenger": "on:C2",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:10620",
+            "query:bibliographic_report:28610",
+            "query:bibliographic_report:44770",
+            "query:bibliographic_report:7591"
+          ],
+          "regressed": [
+            "query:bibliographic_report:12909",
+            "query:bibliographic_report:13125",
+            "query:bibliographic_report:33708",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:38433",
+            "query:bibliographic_report:40457"
+          ],
+          "both_correct": 154,
+          "both_incorrect": 36,
+          "accuracy_difference": -0.01,
+          "accuracy_ci95": [
+            -0.04,
+            0.02
+          ],
+          "utility_difference": -0.025,
+          "utility_ci95": [
+            -0.075,
+            0.025
+          ],
+          "mcnemar_p": 0.75390625,
+          "transitions": {
+            "correct -> correct": 154,
+            "false_match -> correct": 2,
+            "missed_existing_study -> wrong_study_assignment": 2,
+            "correct -> false_match": 2,
+            "correct -> missed_existing_study": 4,
+            "missed_existing_study -> missed_existing_study": 19,
+            "wrong_study_assignment -> wrong_study_assignment": 6,
+            "false_match -> false_match": 8,
+            "missed_existing_study -> execution_failure": 1,
+            "missed_existing_study -> correct": 2
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 3,
+            "search_orchestration_failure": 1
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 6
+          }
+        },
+        {
+          "baseline": "on:C0",
+          "challenger": "on:C3",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:22957",
+            "query:bibliographic_report:31342",
+            "query:bibliographic_report:42937",
+            "query:bibliographic_report:44770"
+          ],
+          "regressed": [
+            "query:bibliographic_report:12591",
+            "query:bibliographic_report:12909",
+            "query:bibliographic_report:13125",
+            "query:bibliographic_report:17661",
+            "query:bibliographic_report:34121",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:38433",
+            "query:bibliographic_report:9989"
+          ],
+          "both_correct": 152,
+          "both_incorrect": 36,
+          "accuracy_difference": -0.02,
+          "accuracy_ci95": [
+            -0.055,
+            0.015
+          ],
+          "utility_difference": -0.06,
+          "utility_ci95": [
+            -0.115,
+            -0.01
+          ],
+          "mcnemar_p": 0.3876953125,
+          "transitions": {
+            "correct -> correct": 152,
+            "false_match -> false_match": 10,
+            "missed_existing_study -> wrong_study_assignment": 3,
+            "correct -> missed_existing_study": 3,
+            "correct -> false_match": 5,
+            "missed_existing_study -> missed_existing_study": 17,
+            "wrong_study_assignment -> wrong_study_assignment": 6,
+            "missed_existing_study -> correct": 4
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 4
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 8
+          }
+        },
+        {
+          "baseline": "on:C2",
+          "challenger": "on:C4",
+          "n": 200,
+          "fixed": [
+            "query:bibliographic_report:31342",
+            "query:bibliographic_report:35858",
+            "query:bibliographic_report:42937",
+            "query:bibliographic_report:5792"
+          ],
+          "regressed": [
+            "query:bibliographic_report:10620",
+            "query:bibliographic_report:13083",
+            "query:bibliographic_report:42214",
+            "query:bibliographic_report:7591"
+          ],
+          "both_correct": 154,
+          "both_incorrect": 38,
+          "accuracy_difference": 0.0,
+          "accuracy_ci95": [
+            -0.03,
+            0.03
+          ],
+          "utility_difference": 0.005,
+          "utility_ci95": [
+            -0.045,
+            0.05
+          ],
+          "mcnemar_p": 1.0,
+          "transitions": {
+            "correct -> correct": 154,
+            "correct -> false_match": 1,
+            "wrong_study_assignment -> wrong_study_assignment": 7,
+            "false_match -> false_match": 8,
+            "correct -> wrong_study_assignment": 1,
+            "missed_existing_study -> missed_existing_study": 20,
+            "missed_existing_study -> correct": 2,
+            "missed_existing_study -> wrong_study_assignment": 1,
+            "false_match -> correct": 2,
+            "correct -> missed_existing_study": 2,
+            "execution_failure -> missed_existing_study": 1,
+            "wrong_study_assignment -> missed_existing_study": 1
+          },
+          "fixed_baseline_causes": {
+            "final_decision_failure": 4
+          },
+          "regressed_challenger_causes": {
+            "final_decision_failure": 3,
+            "search_orchestration_failure": 1
+          }
+        }
+      ]
+    }
+  },
+  "paired": {
+    "off_seed_to_best": {
+      "baseline": "off:C0",
+      "challenger": "off:C6",
+      "n": 200,
+      "fixed": [
+        "query:bibliographic_report:12591",
+        "query:bibliographic_report:23816",
+        "query:bibliographic_report:33201",
+        "query:bibliographic_report:33446",
+        "query:bibliographic_report:35929",
+        "query:bibliographic_report:41109",
+        "query:bibliographic_report:8182",
+        "query:bibliographic_report:8761",
+        "query:bibliographic_report:930",
+        "query:bibliographic_report:9860"
+      ],
+      "regressed": [
+        "query:bibliographic_report:13146",
+        "query:bibliographic_report:28610",
+        "query:bibliographic_report:28682",
+        "query:bibliographic_report:38433",
+        "query:bibliographic_report:38661",
+        "query:bibliographic_report:5210",
+        "query:bibliographic_report:8735"
+      ],
+      "both_correct": 155,
+      "both_incorrect": 28,
+      "accuracy_difference": 0.015,
+      "accuracy_ci95": [
+        -0.025,
+        0.055
+      ],
+      "utility_difference": 0.015,
+      "utility_ci95": [
+        -0.05,
+        0.08
+      ],
+      "mcnemar_p": 0.629058837890625,
+      "transitions": {
+        "correct -> correct": 155,
+        "false_match -> false_match": 7,
+        "missed_existing_study -> missed_existing_study": 14,
+        "missed_existing_study -> correct": 6,
+        "correct -> false_match": 3,
+        "wrong_study_assignment -> wrong_study_assignment": 5,
+        "execution_failure -> missed_existing_study": 1,
+        "false_match -> correct": 2,
+        "correct -> missed_existing_study": 3,
+        "wrong_study_assignment -> correct": 2,
+        "missed_existing_study -> wrong_study_assignment": 1,
+        "correct -> execution_failure": 1
+      },
+      "fixed_baseline_causes": {
+        "final_decision_failure": 9,
+        "candidate_inspection_failure": 1
+      },
+      "regressed_challenger_causes": {
+        "final_decision_failure": 6,
+        "execution_failure": 1
+      }
+    },
+    "on_seed_to_best": {
+      "baseline": "on:C0",
+      "challenger": "on:C0",
+      "n": 200,
+      "fixed": [],
+      "regressed": [],
+      "both_correct": 160,
+      "both_incorrect": 40,
+      "accuracy_difference": 0.0,
+      "accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "utility_difference": 0.0,
+      "utility_ci95": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_p": 1.0,
+      "transitions": {
+        "correct -> correct": 160,
+        "false_match -> false_match": 10,
+        "missed_existing_study -> missed_existing_study": 24,
+        "wrong_study_assignment -> wrong_study_assignment": 6
+      },
+      "fixed_baseline_causes": {},
+      "regressed_challenger_causes": {}
+    },
+    "on_best_to_off_best": {
+      "baseline": "on:C0",
+      "challenger": "off:C6",
+      "n": 200,
+      "fixed": [
+        "query:bibliographic_report:23816",
+        "query:bibliographic_report:33201",
+        "query:bibliographic_report:33446",
+        "query:bibliographic_report:35929",
+        "query:bibliographic_report:42937",
+        "query:bibliographic_report:44770",
+        "query:bibliographic_report:7591",
+        "query:bibliographic_report:8182",
+        "query:bibliographic_report:8761",
+        "query:bibliographic_report:930",
+        "query:bibliographic_report:9860"
+      ],
+      "regressed": [
+        "query:bibliographic_report:12909",
+        "query:bibliographic_report:13146",
+        "query:bibliographic_report:28682",
+        "query:bibliographic_report:33708",
+        "query:bibliographic_report:38433",
+        "query:bibliographic_report:8735"
+      ],
+      "both_correct": 154,
+      "both_incorrect": 29,
+      "accuracy_difference": 0.025,
+      "accuracy_ci95": [
+        -0.015,
+        0.065
+      ],
+      "utility_difference": 0.02,
+      "utility_ci95": [
+        -0.04,
+        0.08
+      ],
+      "mcnemar_p": 0.332305908203125,
+      "transitions": {
+        "correct -> correct": 154,
+        "false_match -> false_match": 7,
+        "missed_existing_study -> missed_existing_study": 15,
+        "correct -> false_match": 3,
+        "wrong_study_assignment -> wrong_study_assignment": 5,
+        "false_match -> correct": 2,
+        "correct -> missed_existing_study": 3,
+        "missed_existing_study -> correct": 8,
+        "missed_existing_study -> wrong_study_assignment": 1,
+        "false_match -> execution_failure": 1,
+        "wrong_study_assignment -> correct": 1
+      },
+      "fixed_baseline_causes": {
+        "final_decision_failure": 9,
+        "search_orchestration_failure": 1,
+        "candidate_inspection_failure": 1
+      },
+      "regressed_challenger_causes": {
+        "final_decision_failure": 6
+      }
+    },
+    "same_seed_off_to_on": {
+      "baseline": "off:C0",
+      "challenger": "on:C0",
+      "n": 200,
+      "fixed": [
+        "query:bibliographic_report:12591",
+        "query:bibliographic_report:12909",
+        "query:bibliographic_report:33708",
+        "query:bibliographic_report:41109"
+      ],
+      "regressed": [
+        "query:bibliographic_report:28610",
+        "query:bibliographic_report:38661",
+        "query:bibliographic_report:42937",
+        "query:bibliographic_report:44770",
+        "query:bibliographic_report:5210",
+        "query:bibliographic_report:7591"
+      ],
+      "both_correct": 156,
+      "both_incorrect": 34,
+      "accuracy_difference": -0.01,
+      "accuracy_ci95": [
+        -0.04,
+        0.02
+      ],
+      "utility_difference": -0.005,
+      "utility_ci95": [
+        -0.05,
+        0.04
+      ],
+      "mcnemar_p": 0.75390625,
+      "transitions": {
+        "correct -> correct": 156,
+        "false_match -> false_match": 8,
+        "missed_existing_study -> missed_existing_study": 18,
+        "missed_existing_study -> correct": 3,
+        "false_match -> correct": 1,
+        "wrong_study_assignment -> wrong_study_assignment": 6,
+        "execution_failure -> missed_existing_study": 1,
+        "correct -> false_match": 2,
+        "wrong_study_assignment -> missed_existing_study": 1,
+        "correct -> missed_existing_study": 4
+      },
+      "fixed_baseline_causes": {
+        "final_decision_failure": 4
+      },
+      "regressed_challenger_causes": {
+        "final_decision_failure": 5,
+        "search_orchestration_failure": 1
+      }
+    }
+  },
+  "bootstrap": {
+    "resamples": 20000,
+    "seed": 20261011,
+    "unit": "study",
+    "stratification": "expected decision existing/new"
+  },
+  "limitations": "Exploratory post-selection reused optimization-validation; single sequential on/off pair, stochastic inference; no independent test.",
+  "provenance_differences": {
+    "engine": {
+      "off": {
+        "cache_evaluation": true,
+        "components": [
+          "manager"
+        ],
+        "example_id_scheme": "split-prefixed-query-id",
+        "failure_analysis_enabled": false,
+        "failure_analysis_max_calls": 6,
+        "failure_analysis_max_read_chars": 100000,
+        "failure_analysis_page_chars": 16000,
+        "feedback_max_chars": 12000,
+        "feedback_mode": "evidence",
+        "max_candidate_proposals": 100,
+        "max_prompt_chars": 16000,
+        "max_workers": 8,
+        "module_selector": "round_robin",
+        "reflection_minibatch_size": 8,
+        "regression_max_regressions": 0,
+        "regression_replay_size": 16,
+        "require_full_train_coverage": true,
+        "skip_perfect_score": true
+      },
+      "on": {
+        "cache_evaluation": true,
+        "components": [
+          "manager"
+        ],
+        "example_id_scheme": "split-prefixed-query-id",
+        "failure_analysis_enabled": true,
+        "failure_analysis_max_calls": 6,
+        "failure_analysis_max_read_chars": 100000,
+        "failure_analysis_page_chars": 16000,
+        "feedback_max_chars": 12000,
+        "feedback_mode": "evidence",
+        "max_candidate_proposals": 100,
+        "max_prompt_chars": 16000,
+        "max_workers": 8,
+        "module_selector": "round_robin",
+        "reflection_minibatch_size": 8,
+        "regression_max_regressions": 0,
+        "regression_replay_size": 16,
+        "require_full_train_coverage": true,
+        "skip_perfect_score": true
+      }
+    },
+    "run_id": {
+      "off": "alessandro-manager-c1-analyst-off-v7-retry1",
+      "on": "alessandro-manager-c1-analyst-on-v7-retry1"
+    }
+  },
+  "engine_differences": {
+    "failure_analysis_enabled": {
+      "off": false,
+      "on": true
+    }
+  },
+  "integrity": {
+    "input_hashes_match_provenance": true,
+    "source_hashes_match_provenance": true,
+    "train_unique_studies": 800,
+    "validation_unique_studies": 200,
+    "study_overlap": 0,
+    "all_evaluation_traces_present": true
+  },
+  "qualitative_findings": [
+    {
+      "issue": "analyst conflates reference-only labels with manager-visible evidence",
+      "proposal": 64,
+      "report": "alessandro-manager-c1-analyst-on-v7-retry1/failure_analysis/064/report.json",
+      "evidence": "transcript READ_8 reference includes 2476 and incoming 2478; READ_9 get_candidate_study contains only 2476 and explicitly says incoming excluded. Analyst incorrectly says tool listed both.",
+      "consequence": "C3 adopted rule treating sample-size/condition differences as potential positive evidence. Validation false matches 10 to 15; utility .720 to .660. Association, not causal proof."
+    },
+    {
+      "issue": "questionable explanation despite valid citations",
+      "proposal": 1,
+      "evidence": "Analyst describes S1/S2/BP1 as possibly background research although query Methods explicitly says efficacy data obtained from those trials. Pooled-publication grouping deserves adjudication. No automatic relabeling."
+    },
+    {
+      "issue": "case-specific examples propagated into reusable prompt",
+      "proposal": 1,
+      "evidence": "Candidate C1 contains S1 and BP1 from the training case despite instruction not to encode case IDs."
+    },
+    {
+      "issue": "near-duplicate winner",
+      "arm": "off",
+      "candidate": 6,
+      "parent": 5,
+      "evidence": "Only prompt edit is was less than 10 -> is less than 10; 9 validation fixes and 7 regressions versus parent."
+    }
+  ]
+}

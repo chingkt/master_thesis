@@ -1,0 +1,40 @@
+flowchart TB
+  row["Dataset row: wrapper + task input<br/>Wrapper: example_id, split, source/query IDs, expected label<br/>input: identity_question, query_publication, candidate_study, excerpts"]:::data
+  task["Gemma task call<br/>ONLY input + current comparison prompt + StudyVerification schema<br/>No expected label, mining outcome, analyst or diagnostics"]:::model
+  score["PairwiseEvaluator / judge_pair<br/>Output versus expected_same_study + citation ownership<br/>Return numeric utility AND structured feedback"]:::process
+  observed["Observed records: exact parent + train only<br/>Latest recorded observation per example<br/>May include earlier minibatches and replay; not all prior runs"]:::data
+  analysis["Analyst initial request<br/>Objective, current prompt, schema, exact errors/diagnostics<br/>Observed counts + case index; select up to 4 failures + 2 successes"]:::model
+  read["Analyst read request JSON<br/>action=read; 1..4 requests<br/>case=E#, section, study_id if candidate, offset / optional find"]:::data
+  readserver["Local evidence reader<br/>query / candidate / input / output / errors<br/>diagnostics / execution / reference; paginated with read receipts"]:::process
+  finish["Analyst finish JSON<br/>Assessments: observation, alternative_explanation, uncertainty<br/>recommendation: cases, reason, change, test; control_comparison<br/>Or recommendation=null + no_change_reason"]:::data
+  filter{"Evidence coverage and scope checks<br/>Attach technical facts + receipts; enforce complete relevant reads<br/>Only findings with prompt_actionable=true are forwarded"}:::gate
+  feedback["Minibatch feedback: bounded excerpts<br/>Outcomes + output + exact errors + technical diagnostics<br/>Reference boolean; query/candidate snippets; explicit truncation flags"]:::data
+  writer["Reflector request sections<br/>OBJECTIVE; OUTPUT SCHEMA; ERROR DEFINITIONS<br/>CURRENT PROMPT; MINIBATCH COUNTS<br/>OPTIONAL TRAINING ANALYSIS; TRAINING FEEDBACK"]:::model
+  proposal["Reflector output JSON<br/>failure_pattern; proposed_change; expected_effect<br/>regression_risk; preserve; prompt = full replacement text"]:::data
+  quality{"Parse and validate proposal<br/>Hypothesis saved for audit; only replacement prompt<br/>becomes candidate task instructions after checks"}:::gate
+  boundary["Evidence-access boundary<br/>Labels help scoring and training diagnosis, not deployment evidence<br/>E# = analyst case handle; S# / P# = packet-local study/publication IDs"]:::reference
+  row -->|"row.input only"| task
+  row -.->|"expected label outside task"| score
+  task -->|"output + trace + usage"| score
+  score -->|"save records"| observed
+  score -->|"current training minibatch"| feedback
+  observed --> analysis
+  analysis --> read
+  read --> readserver
+  readserver -->|"reads + errors + next_offset + coverage"| analysis
+  analysis -->|"finish when ready"| finish
+  finish --> filter
+  filter -.->|"one repair opportunity if calls remain"| analysis
+  filter -->|"eligible findings; raw assessments withheld"| writer
+  feedback --> writer
+  writer --> proposal
+  proposal --> quality
+  quality -.->|"eligible replacement used for new evaluations"| task
+  row -.->|"supervised training boundary"| boundary
+  classDef data fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px
+  classDef process fill:#f0fdf4,stroke:#15803d,color:#0f172a,stroke-width:1.5px
+  classDef model fill:#faf5ff,stroke:#9333ea,color:#0f172a,stroke-width:1.5px
+  classDef gate fill:#fff7ed,stroke:#c2410c,color:#0f172a,stroke-width:1.5px
+  classDef reference fill:#fffbeb,stroke:#a16207,color:#0f172a,stroke-width:1.5px
+  classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px
+  classDef upcoming fill:#fff1f2,stroke:#be123c,color:#0f172a,stroke-width:1.5px

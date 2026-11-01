@@ -1,0 +1,35 @@
+flowchart TB
+  source["Normalized Alessandro snapshot<br/>20,290 studies; 28,055 publications<br/>Source membership provides reference labels"]:::data
+  early["Early development samples<br/>100-case MVP + initial 1,000 GEPA queries<br/>Excluded from the later 2,000-query sweep"]:::data
+  sweep["Original seed sweep: 2,000 queries<br/>1,000 existing-study + 1,000 new-study<br/>Hide incoming publication from candidate records"]:::process
+  failures["275 final failures<br/>95 search; 76 comparison; 51 inspection<br/>25 final decision; 24 retrieval; 4 execution"]:::data
+  success["1,725 successful queries<br/>Select 725 controls for the development dataset<br/>Historical success can change on rerun"]:::data
+  hard["Development dataset: 1,000 queries<br/>All 275 failures + 725 successes<br/>Balanced 500 existing / 500 new"]:::data
+  split["Training / validation split: 800 / 200<br/>Train: 220 failures + 580 successes<br/>Validation: 55 failures + 145 successes"]:::data
+  withheld["Later reserved-76 replacement<br/>Exclude 76 comparison-failure sources and evidence<br/>Replace queries; keep 1,000 total: 199 failures + 801 controls"]:::process
+  packets["Comparison-only GEPA: 800 train / 200 validation<br/>Five candidates; correct study supplied in matching cases<br/>Best: comparison C1 (200 selection cases)<br/>Accuracy: 79% → 84%; utility: .600 → .725"]:::process
+  main["Main-agent GEPA: same 800 / 200 split<br/>Complete matcher; comparison C1 frozen<br/>Best: main-agent C4 (200 selection cases)<br/>Accuracy: 82% → 86%; utility: .800 → .830"]:::process
+  corpus["Retrieval corpus is larger than query split<br/>2,000 source studies; 4,564 publications<br/>Each query masks its incoming publication"]:::data
+  endtest["Complete matcher: 2,000-query regression check<br/>Original seeds vs main C4 + comparison C1<br/>Accuracy: 86.35% → 86.50%; utility: .8165 → .8210<br/>Includes optimization cases; not an independent test<br/>Gain not statistically conclusive"]:::process
+  source --> early
+  source --> sweep
+  early -.->|"exclude these query sources"| sweep
+  sweep -->|"automatic primary diagnoses"| failures
+  sweep --> success
+  failures -->|"all 275"| hard
+  success -->|"sample 725"| hard
+  hard -->|"early broad main-agent experiments"| split
+  hard -->|"later component branch"| withheld
+  withheld -->|"rebuild 800 / 200 packets"| packets
+  packets -->|"Use the same training/validation datasets"| main
+  sweep -.->|"background evidence"| corpus
+  corpus -.->|"Serve as the retrieval corpus"| main
+  main -->|"freeze prompts"| endtest
+  sweep -.->|"reuse 2,000 query identities"| endtest
+  classDef data fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px
+  classDef process fill:#f0fdf4,stroke:#15803d,color:#0f172a,stroke-width:1.5px
+  classDef model fill:#faf5ff,stroke:#9333ea,color:#0f172a,stroke-width:1.5px
+  classDef gate fill:#fff7ed,stroke:#c2410c,color:#0f172a,stroke-width:1.5px
+  classDef reference fill:#fffbeb,stroke:#a16207,color:#0f172a,stroke-width:1.5px
+  classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px
+  classDef upcoming fill:#fff1f2,stroke:#be123c,color:#0f172a,stroke-width:1.5px

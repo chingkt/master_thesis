@@ -1,0 +1,462 @@
+{
+  "date": "2026-10-21",
+  "run_id": "alessandro-manager-pairwise-c3-20261021T061426368173Z",
+  "summary": {
+    "best_candidate_sha256": "7f6e1d175e7255f3b90b9b742845fcb4af06788915dec18ba3c954b7149be9a2",
+    "best_component_sha256": {
+      "comparison": "b9851403d0c76424d968fb544cb9c6d8c117c4c0bcf73785c0019f65c106feba",
+      "manager": "7306177870fdfde29c1e1379888be6da8b3ee1c82e71c34bd08c6d5000273f34"
+    },
+    "best_prompt_sha256": "7306177870fdfde29c1e1379888be6da8b3ee1c82e71c34bd08c6d5000273f34",
+    "best_validation_class_metrics": {
+      "balanced_exact_accuracy": 0.885,
+      "exact_assignment_accuracy": 0.885,
+      "execution_failure_count": 0,
+      "existing_study_accuracy": 0.87,
+      "existing_study_count": 100,
+      "false_match_count": 10,
+      "false_match_rate_among_new": 0.1,
+      "missed_existing_study_count": 12,
+      "new_study_accuracy": 0.9,
+      "new_study_count": 100,
+      "outcomes": {
+        "correct": 177,
+        "false_match": 10,
+        "missed_existing_study": 12,
+        "wrong_study_assignment": 1
+      },
+      "wrong_study_assignment_count": 1
+    },
+    "best_validation_score": 0.83,
+    "candidate_count": 4,
+    "estimated_cost": {
+      "estimate_not_invoice": true,
+      "estimated_total_cost_usd": 0.0,
+      "failure_analysis_model": {
+        "cached_input_tokens": 0,
+        "cached_usage_reported_calls": 0,
+        "cost_available": true,
+        "enabled": true,
+        "input_tokens": 7170373,
+        "model": "openai/google/gemma-4-26B-A4B-it",
+        "output_tokens": 812079,
+        "provider_reported_cost_usd": 0.0,
+        "reasoning_output_tokens": 669532
+      },
+      "reflection_model": {
+        "cached_input_tokens": 0,
+        "cached_usage_reported_calls": 0,
+        "cost_available": true,
+        "input_tokens": 4312435,
+        "model": "openai/google/gemma-4-26B-A4B-it",
+        "output_tokens": 166425,
+        "provider_reported_cost_usd": 0.0,
+        "reasoning_output_tokens": 145546
+      },
+      "task_model": {
+        "currency": "USD",
+        "embedding": {
+          "estimated_cost_usd": 0.0,
+          "estimated_input_tokens": 0,
+          "model": "text-embedding-3-small",
+          "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "provider": "openai",
+          "rate_usd_per_million_tokens": 0.02,
+          "token_estimation_method": "unknown"
+        },
+        "estimate_not_invoice": true,
+        "estimated_total_cost_usd": 0.0,
+        "llm": {
+          "cached_input_tokens": 0,
+          "cost_breakdown_usd": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "estimated_cost_usd": 0.0,
+          "input_tokens": 368168811,
+          "model": "google/gemma-4-26B-A4B-it",
+          "output_tokens": 5814454,
+          "pricing_url": "",
+          "provider": "openai_compatible",
+          "rates_usd_per_million_tokens": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "reasoning_output_tokens": 55786,
+          "uncached_input_tokens": 368168811
+        },
+        "notes": [
+          "LLM usage is aggregated from provider token metadata on manager and comparison-subagent messages.",
+          "Embedding input tokens are estimated locally because the embedding client does not expose response usage.",
+          "Provider billing, rounding, cache-write charges, taxes, credits, and future pricing changes can make the invoice differ."
+        ],
+        "pricing_as_of": "2026-08-14"
+      }
+    },
+    "failure_layers": {
+      "comparison": 352,
+      "execution": 12,
+      "manager": 43,
+      "success": 3530
+    },
+    "held_out_test_evaluated": false,
+    "metric_call_accounting": "total_metric_calls is GEPA budget accounting, including charged replay calls; recorded_metric_evaluation_count counts actual evaluator calls. GEPA adapter cache hits can consume engine budget without producing a new evaluator record.",
+    "optimized_components": [
+      "manager"
+    ],
+    "recorded_metric_evaluation_count": 3937,
+    "recorded_outcomes": {
+      "correct": 3530,
+      "execution_failure": 12,
+      "false_match": 144,
+      "missed_existing_study": 237,
+      "wrong_study_assignment": 14
+    },
+    "regression_replay_evaluation_count": 640,
+    "run_id": "alessandro-manager-pairwise-c3-20261021T061426368173Z",
+    "schema_version": "study-matcher-prompt-optimization-v1",
+    "seed_candidate_sha256": "7f6e1d175e7255f3b90b9b742845fcb4af06788915dec18ba3c954b7149be9a2",
+    "seed_component_sha256": {
+      "comparison": "b9851403d0c76424d968fb544cb9c6d8c117c4c0bcf73785c0019f65c106feba",
+      "manager": "7306177870fdfde29c1e1379888be6da8b3ee1c82e71c34bd08c6d5000273f34"
+    },
+    "seed_prompt_sha256": "7306177870fdfde29c1e1379888be6da8b3ee1c82e71c34bd08c6d5000273f34",
+    "seed_validation_class_metrics": {
+      "balanced_exact_accuracy": 0.885,
+      "exact_assignment_accuracy": 0.885,
+      "execution_failure_count": 0,
+      "existing_study_accuracy": 0.87,
+      "existing_study_count": 100,
+      "false_match_count": 10,
+      "false_match_rate_among_new": 0.1,
+      "missed_existing_study_count": 12,
+      "new_study_accuracy": 0.9,
+      "new_study_count": 100,
+      "outcomes": {
+        "correct": 177,
+        "false_match": 10,
+        "missed_existing_study": 12,
+        "wrong_study_assignment": 1
+      },
+      "wrong_study_assignment_count": 1
+    },
+    "total_metric_calls": 4160,
+    "training_coverage": {
+      "eligible_count": 800,
+      "evaluated_count": 800
+    },
+    "validation_no_regression": {
+      "existing_study_accuracy": true,
+      "false_match_rate": true,
+      "new_study_accuracy": true
+    }
+  },
+  "frozen_c3_verified": true,
+  "candidates": [
+    {
+      "candidate": "C0",
+      "sha256": "7f6e1d175e7255f3b90b9b742845fcb4af06788915dec18ba3c954b7149be9a2",
+      "selected": true,
+      "proposal": null,
+      "iteration": 0,
+      "manager_prompt": "BACKGROUND\nA biomedical study may have multiple publications. Find whether the incoming publication belongs\nto an existing study, or needs a new study record.\n\nWORKFLOW\nUse the supplied search and inspection tools according to the available evidence. Verify plausible\ncandidates individually with verify_candidate_study: each call takes exactly one discovered study ID.\nConsider several candidates when evidence is ambiguous; do not stop merely because the first candidate\nis rejected. A no result with insufficient_evidence=true is uncertainty, not proof of a different study.\nUse further inspection or search when useful. A failed verification call is unavailable evidence, not no.\nIf multiple candidates receive yes, resolve the ambiguity through the visible evidence instead of taking\nthe first yes. Weigh specific identity evidence and contradictions; shared topic alone is insufficient.\n\nOUTPUT\nReturn match_existing with one matched_study_id when evidence supports that study, otherwise create_new.\nInclude concise reason_codes and visible evidence_publication_ids. Use tool descriptions for constraints.\n",
+      "hypothesis": null,
+      "utility": 0.83,
+      "correct": 177,
+      "outcomes": {
+        "correct": 177,
+        "missed_existing_study": 12,
+        "false_match": 10,
+        "wrong_study_assignment": 1
+      },
+      "fixed": 0,
+      "regressed": 0,
+      "accuracy_difference": 0.0,
+      "accuracy_95_bootstrap": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_p": 1.0,
+      "changes": []
+    },
+    {
+      "candidate": "C1",
+      "sha256": "6c2792fac7f2213cce8b6871629f9740aae9cfc1356c894928ec5b3898644e27",
+      "selected": false,
+      "proposal": 10,
+      "iteration": 11,
+      "manager_prompt": "BACKGROUND\nA biomedical study may have multiple publications. Find whether the incoming publication belongs\nto an existing study, or needs a new study record.\n\nWORKFLOW\nUse the supplied search and inspection tools according to the available evidence. Verify plausible\ncandidates individually with verify_candidate_study: each call takes exactly one discovered study ID.\nConsider several candidates when evidence is ambiguous; do not stop merely because the first candidate\nis rejected. A no result with insufficient_evidence=true is uncertainty, not proof of a different study.\nUse further inspection or search when useful. A failed verification call is unavailable evidence, not no.\nIf multiple candidates receive yes, resolve the ambiguity through the visible evidence instead of taking\nthe first yes. Weigh specific identity evidence and contradictions; shared topic alone is insufficient.\nIf a comparison result returns `conflicting_evidence` regarding a core clinical pillar (Intervention,\nCondition, Design, or Population), treat this as a definitive identity mismatch; do not attempt to\nreconcile pillar-level contradictions as metadata discrepancies.\n\nOUTPUT\nReturn match_existing with one matched_study_id when evidence supports that study, otherwise create_new.\nInclude concise reason_codes and visible evidence_publication_ids. Use tool descriptions for constraints.",
+      "hypothesis": {
+        "expected_effect": "The manager will strictly adhere to the subagent's identity rejections when core clinical features mismatch, reducing false matches (incorrectly assigning an existing study) caused by over-reconciling discrepancies.",
+        "failure_pattern": "The manager ignores `conflicting_evidence` from the comparison subagent when that evidence points to a mismatch in a core clinical pillar (Intervention, Condition, Design, or Population), attempting to reconcile these contradictions by labeling them as metadata discrepancies or subset analyses.",
+        "preserve": "- The instruction to use metadata discrepancies (like sample size) to explain relationships between reports of the same trial.",
+        "proposed_change": "In the WORKFLOW section, add: 'If a comparison result returns `conflicting_evidence` regarding a core clinical pillar (Intervention, Condition, Design, or Population), treat this as a definitive identity mismatch; do not attempt to reconcile pillar-level contradictions as metadata discrepancies.'",
+        "regression_risk": "A minor increase in missed existing studies if the manager becomes overly sensitive to conflicts that the subagent may have flagged incorrectly, though the rule is explicitly limited to core clinical pillars."
+      },
+      "utility": 0.8,
+      "correct": 173,
+      "outcomes": {
+        "correct": 173,
+        "false_match": 11,
+        "missed_existing_study": 14,
+        "wrong_study_assignment": 2
+      },
+      "fixed": 2,
+      "regressed": 6,
+      "accuracy_difference": -0.02,
+      "accuracy_95_bootstrap": [
+        -0.05,
+        0.005
+      ],
+      "mcnemar_p": 0.2890625,
+      "changes": [
+        {
+          "query_id": "query:bibliographic_report:12431",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "comparison_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:1260",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:1552",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "comparison_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:1817",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:28246",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "candidate_inspection_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:33024",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "candidate_inspection_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:38879",
+          "seed_outcome": "correct",
+          "candidate_outcome": "false_match",
+          "candidate_primary_cause": "comparison_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:5655",
+          "seed_outcome": "correct",
+          "candidate_outcome": "wrong_study_assignment",
+          "candidate_primary_cause": "comparison_failure"
+        }
+      ]
+    },
+    {
+      "candidate": "C2",
+      "sha256": "3e92a489f321dae1ae7e133d4f5b7bfec184e5a35b5eb3e599fff02481540fd0",
+      "selected": false,
+      "proposal": 16,
+      "iteration": 18,
+      "manager_prompt": "BACKGROUND\nA biomedical study may have multiple publications. Find whether the incoming publication belongs to an existing study, or needs a new study record.\n\nWORKFLOW\nUse the supplied search and inspection tools according to the available evidence. Verify plausible candidates individually with verify_candidate_study: each call takes exactly one discovered study ID. \n\nWhen interpreting the comparison subagent's results:\n1. Distinguish between core clinical pillar contradictions and metadata discrepancies. If the subagent identifies differences in authors, diagnostic versions (e.g., CCMD-2-R vs CCMD-III), sample sizes, or publication years, but the core pillars (Intervention, Condition, Design, Population) match, treat these as potential different reports or subset analyses of the SAME underlying study rather than proof of a new study.\n2. A 'no' result with insufficient_evidence=true indicates uncertainty, not proof of a different study. \n3. A failed verification call is unavailable evidence, not a mismatch. \n4. If multiple candidates receive 'same_study=true', resolve the ambiguity by weighing the specific clinical evidence (pillars) against the contradictions instead of taking the first 'yes'.\n\nConsider several candidates when evidence is ambiguous; do not stop merely because the first candidate is rejected. Shared topic alone is insufficient for a match.\n\nOUTPUT\nReturn match_existing with one matched_study_id when evidence supports that study, otherwise create_new. Include concise reason_codes and visible evidence_publication_ids. Use tool descriptions for constraints.",
+      "hypothesis": {
+        "expected_effect": "Reduced false 'create_new' decisions caused by the manager over-reacting to metadata mismatches in the subagent's rationale, thereby improving the identification of existing studies that are reported via multiple or subset publications.",
+        "failure_pattern": "The manager component occasionally fails to correctly interpret the comparison subagent's 'conflicting_evidence' by treating metadata discrepancies (such as diagnostic criteria versions, author lists, or sample size differences) as proof of a different study identity, rather than recognizing them as potential indicators of different reporting scopes, subsets, or follow-up analyses of the same underlying trial.",
+        "preserve": "- The manager's match_existing/create_new schema\n- The comparison subagent's StudyVerification schema and visible evidence citations\n- The distinction between uncertainty (insufficient_evidence=true) and mismatch (same_study=false)\n- The requirement to resolve multiple 'yes' responses through evidence rather than picking the first one",
+        "proposed_change": "Strengthen the manager's instruction to evaluate the comparison subagent's output critically, specifically directing it to distinguish between contradictions in 'core clinical pillars' (Intervention, Condition, Design, Population) and discrepancies in 'metadata' (authors, diagnostic versions, sample sizes, journal, timeframe) when resolving identity.",
+        "regression_risk": "Low. The instruction reinforces existing logic within the fixed comparison prompt and does not override the subagent's ability to report true clinical mismatches."
+      },
+      "utility": 0.815,
+      "correct": 176,
+      "outcomes": {
+        "correct": 176,
+        "missed_existing_study": 11,
+        "false_match": 10,
+        "wrong_study_assignment": 2,
+        "execution_failure": 1
+      },
+      "fixed": 2,
+      "regressed": 3,
+      "accuracy_difference": -0.005,
+      "accuracy_95_bootstrap": [
+        -0.025,
+        0.015
+      ],
+      "mcnemar_p": 1.0,
+      "changes": [
+        {
+          "query_id": "query:bibliographic_report:14460",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:1552",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "comparison_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:17363",
+          "seed_outcome": "correct",
+          "candidate_outcome": "execution_failure",
+          "candidate_primary_cause": "execution_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:1817",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:5655",
+          "seed_outcome": "correct",
+          "candidate_outcome": "wrong_study_assignment",
+          "candidate_primary_cause": "comparison_failure"
+        }
+      ]
+    },
+    {
+      "candidate": "C3",
+      "sha256": "5b464eb8c9096532696d98b1d716a970c216037db8912b75985dd0276fdb1d7c",
+      "selected": false,
+      "proposal": 32,
+      "iteration": 34,
+      "manager_prompt": "BACKGROUND\nA biomedical study may have multiple publications. Find whether the incoming publication belongs to an existing study, or needs a new study record.\n\nWORKFLOW\nUse the supplied search and inspection tools according to the available evidence. Verify plausible candidates individually with verify_candidate_study: each call takes exactly one discovered study ID. \n\nWhen interpreting the comparison subagent's results:\n1. Prioritize core clinical pillars (Intervention, Condition, Design, Population). If the subagent's rationale or conflicting_evidence focuses solely on metadata (e.g., sample size, author lists, publication year, journal, or diagnostic versions) while the core pillars match, you must ignore the subagent's mismatch classification and treat the candidate as a match.\n2. A 'no' result with insufficient_evidence=true indicates uncertainty. Do not force a match based on uncertainty; if no other candidates provide strong pillar-based evidence, default to create_new.\n3. A failed verification call is unavailable evidence, not a mismatch.\n4. If multiple candidates receive 'same_study=true', resolve the ambiguity by weighing the specific clinical evidence (pillars) against the contradictions instead of taking the first 'yes'.\n\nConsider several candidates when evidence is ambiguous; do not stop merely because the first candidate is rejected. Shared topic alone is insufficient for a match.\n\nOUTPUT\nReturn match_existing with one matched_study_id when evidence supports that study, otherwise create_new. Include concise reason_codes and visible evidence_publication_ids. Use tool descriptions for constraints.",
+      "hypothesis": {
+        "expected_effect": "Improved recall and accuracy by preventing incorrect 'create_new' decisions triggered by metadata discrepancies and reducing false matches caused by forcing identity on uncertain evidence.",
+        "failure_pattern": "The manager incorrectly defers to the subagent's 'mismatch' classification when conflicts are limited to metadata (e.g., sample size, author order, publication year) and incorrectly resolves subagent uncertainty (insufficient_evidence=true) as a match.",
+        "preserve": "- The distinction between core clinical pillars and metadata discrepancies (sample size, author count, etc.) is critical for correct matching.\n- A failed verification call is unavailable evidence, not a mismatch.\n- If multiple candidates receive 'same_study=true', resolve the ambiguity by weighing the specific clinical evidence (pillars) against the contradictions instead of taking the first 'yes'.",
+        "proposed_change": "Replace the advisory subagent interpretation rules in the WORKFLOW with authoritative instructions that command the manager to override the subagent's mismatch classification when conflicts are limited to metadata and to avoid forcing matches on uncertainty.",
+        "regression_risk": "Small risk of false matches if the manager ignores a genuine clinical pillar conflict that the subagent has miscategorized as metadata."
+      },
+      "utility": 0.785,
+      "correct": 172,
+      "outcomes": {
+        "correct": 172,
+        "false_match": 11,
+        "missed_existing_study": 13,
+        "execution_failure": 2,
+        "wrong_study_assignment": 2
+      },
+      "fixed": 3,
+      "regressed": 8,
+      "accuracy_difference": -0.025,
+      "accuracy_95_bootstrap": [
+        -0.06,
+        0.005
+      ],
+      "mcnemar_p": 0.2265625,
+      "changes": [
+        {
+          "query_id": "query:bibliographic_report:10764",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:1260",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:1552",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "comparison_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:17363",
+          "seed_outcome": "correct",
+          "candidate_outcome": "execution_failure",
+          "candidate_primary_cause": "execution_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:1817",
+          "seed_outcome": "missed_existing_study",
+          "candidate_outcome": "correct",
+          "candidate_primary_cause": null
+        },
+        {
+          "query_id": "query:bibliographic_report:24888",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "search_orchestration_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:28153",
+          "seed_outcome": "correct",
+          "candidate_outcome": "execution_failure",
+          "candidate_primary_cause": "execution_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:33024",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "candidate_inspection_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:38879",
+          "seed_outcome": "correct",
+          "candidate_outcome": "false_match",
+          "candidate_primary_cause": "comparison_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:4865",
+          "seed_outcome": "correct",
+          "candidate_outcome": "missed_existing_study",
+          "candidate_primary_cause": "search_orchestration_failure"
+        },
+        {
+          "query_id": "query:bibliographic_report:5655",
+          "seed_outcome": "correct",
+          "candidate_outcome": "wrong_study_assignment",
+          "candidate_primary_cause": "comparison_failure"
+        }
+      ]
+    }
+  ],
+  "process": {
+    "reflection_timeout_iterations": 13,
+    "perfect_minibatch_skips": 2,
+    "analyst_reports": 62,
+    "analyst_calls": 301,
+    "analyst_statuses": {
+      "complete": 62
+    },
+    "analyst_findings": 108,
+    "saved_proposals": 35,
+    "decisions": {
+      "no_strict_minibatch_improvement": 25,
+      "replay_regression": 7,
+      "replay_passed": 3
+    },
+    "recorded_phases": {
+      "validation:optimization": 800,
+      "train:optimization": 2497,
+      "train:regression_replay": 640
+    },
+    "analyst_findings_mentioning_metadata_or_pillars": 77
+  },
+  "usage": {
+    "analyst_tokens": 7982452,
+    "reflection_tokens": 4478860,
+    "optimizer_input_tokens": 11482808,
+    "optimizer_output_tokens": 978504,
+    "optimizer_total_tokens": 12461312,
+    "task_tokens": 373983265,
+    "all_roles_tokens": 386444577
+  },
+  "interpretation": "Seed manager remains selected; no improvement demonstrated. Reused development validation, no independent test. All task/analyst/reflection models Gemma; paid OpenAI settings not used."
+}

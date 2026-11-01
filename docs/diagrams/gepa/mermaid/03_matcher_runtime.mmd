@@ -1,0 +1,41 @@
+flowchart TB
+  input["Task-visible incoming publication<br/>Title, abstract, authors, dates, identifiers<br/>Reference membership hidden; incoming record masked"]:::data
+  main["MAIN AGENT<br/>Prompt + query + tool descriptions + observed tool results<br/>Chooses routes, depth, candidates and final decision"]:::model
+  search["Independent search tools<br/>Semantic, lexical, identifier and four aspect routes<br/>Args: rationale, top_k, page; rationale is audit-only"]:::process
+  index["Stored profiles and retrieval indexes<br/>Stored vectors reused via embedding cache<br/>Routes derive queries from the incoming publication"]:::data
+  inspect["get_candidate_study(study_id, rationale)<br/>Discovered IDs only; all available linked publications<br/>No incoming query publication in candidate list"]:::process
+  original["ORIGINAL: compare_candidate_studies<br/>Args: study_ids[1..5], rationale<br/>Payload: identity_question + query_publication<br/>+ candidate_studies[] + collected excerpts"]:::process
+  binary["BINARY: verify_candidate_study<br/>Args: one study_id, rationale (audit-only)<br/>Payload: neutral identity_question + query_publication<br/>+ candidate_study + collected excerpts"]:::process
+  subagent["COMPARISON SUBAGENT<br/>Fixed model call: prompt + payload + output schema<br/>Cannot search, open PDFs or see reference labels"]:::model
+  originalout["Original output: CandidateComparison<br/>best_study_id / compatible / contradictory IDs<br/>Evidence + dimension support/conflict/unknown"]:::data
+  binaryout["Binary output: StudyVerification<br/>same_study, insufficient_evidence, rationale<br/>supporting/conflicting evidence + publication citations"]:::data
+  final["Main-agent final decision<br/>match_existing + matched_study_id OR create_new<br/>reason_codes + evidence_publication_ids"]:::data
+  pdf["Optional PDF tool; OFF in four-arm runs<br/>read_full_text_evidence(publication_id, question, ...)<br/>Main agent reads excerpts; reverify after new evidence"]:::note
+  judge["Evaluator outside the agents<br/>Compare final decision with hidden source membership<br/>Save correctness, failure diagnosis and resource use"]:::reference
+  input --> main
+  main -->|"tool arguments"| search
+  search -->|"stored-query retrieval"| index
+  index -->|"ranked publication hits grouped by study"| search
+  search -->|"IDs, scores, titles, abstracts"| main
+  main -->|"inspect plausible candidates"| inspect
+  inspect -->|"full available candidate metadata"| main
+  main -->|"original mode"| original
+  main -->|"binary mode; one study each call"| binary
+  original --> subagent
+  binary --> subagent
+  subagent -->|"original schema"| originalout
+  subagent -->|"binary schema"| binaryout
+  originalout -->|"may trigger further search"| main
+  binaryout -->|"no + insufficient = uncertainty"| main
+  main -.->|"optional evidence request"| pdf
+  pdf -.->|"only excerpts already collected"| original
+  pdf -.->|"only relevant collected excerpts"| binary
+  main -->|"when ready"| final
+  final -->|"reference never enters task payload"| judge
+  classDef data fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px
+  classDef process fill:#f0fdf4,stroke:#15803d,color:#0f172a,stroke-width:1.5px
+  classDef model fill:#faf5ff,stroke:#9333ea,color:#0f172a,stroke-width:1.5px
+  classDef gate fill:#fff7ed,stroke:#c2410c,color:#0f172a,stroke-width:1.5px
+  classDef reference fill:#fffbeb,stroke:#a16207,color:#0f172a,stroke-width:1.5px
+  classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px
+  classDef upcoming fill:#fff1f2,stroke:#be123c,color:#0f172a,stroke-width:1.5px

@@ -1,0 +1,1547 @@
+{
+  "analyst": {
+    "acceptance_by_status": {
+      "complete": {
+        "accepted": 1,
+        "count": 47
+      },
+      "unavailable": {
+        "accepted": 4,
+        "count": 41
+      }
+    },
+    "artifact_types": {
+      "case": 318,
+      "catalog": 5
+    },
+    "call_errors_by_class": {
+      "AttributeError": 176,
+      "ValueError": 29
+    },
+    "findings": 111,
+    "last_errors_unavailable": {
+      "AttributeError": 36,
+      "ValueError": 5
+    },
+    "llm_calls": 408,
+    "max_cases_read": 7,
+    "median_cases_read": 4.0,
+    "median_supporting_cases": 3,
+    "offline_format_recovery": {
+      "method": "Read-only revalidation of final saved responses after normalizing evidence strings READ_n into read_id objects. Historical reports/proposals unchanged.",
+      "per_proposal": [
+        {
+          "error": "ValueError: Each finding needs at most twelve evidence citations",
+          "proposal": 3,
+          "valid_after_read_id_normalization": false
+        },
+        {
+          "changed": true,
+          "proposal": 7,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 9,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 12,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 13,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 14,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 19,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 20,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 24,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 26,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 28,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 29,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "error": "ValueError: Invalid finding field: suggested_change",
+          "proposal": 30,
+          "valid_after_read_id_normalization": false
+        },
+        {
+          "changed": true,
+          "proposal": 32,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 35,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 38,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 40,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 43,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 44,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 46,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 50,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 51,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 52,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 57,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 58,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 60,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 61,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 62,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "error": "ValueError: Invalid finding field: suggested_change",
+          "proposal": 67,
+          "valid_after_read_id_normalization": false
+        },
+        {
+          "changed": true,
+          "proposal": 71,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 73,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "error": "ValueError: Invalid finding field: suggested_change",
+          "proposal": 77,
+          "valid_after_read_id_normalization": false
+        },
+        {
+          "changed": true,
+          "proposal": 78,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 79,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 80,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 81,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 82,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 85,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 86,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "changed": true,
+          "proposal": 87,
+          "valid_after_read_id_normalization": true
+        },
+        {
+          "error": "ValueError: Invalid finding field: suggested_change",
+          "proposal": 88,
+          "valid_after_read_id_normalization": false
+        }
+      ],
+      "recoverable": 36,
+      "unavailable": 41
+    },
+    "per_proposal": [
+      {
+        "cases_read": 3,
+        "findings": 2,
+        "llm_calls": 5,
+        "observed_cases": 8,
+        "proposal": 1,
+        "read_chars": 80000,
+        "status": "complete",
+        "supporting_cases": 2
+      },
+      {
+        "cases_read": 1,
+        "findings": 2,
+        "llm_calls": 5,
+        "observed_cases": 16,
+        "proposal": 2,
+        "read_chars": 16000,
+        "status": "complete",
+        "supporting_cases": 1
+      },
+      {
+        "cases_read": 2,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 24,
+        "proposal": 3,
+        "read_chars": 32000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 4,
+        "observed_cases": 32,
+        "proposal": 4,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 2,
+        "findings": 2,
+        "llm_calls": 6,
+        "observed_cases": 40,
+        "proposal": 5,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 1
+      },
+      {
+        "cases_read": 4,
+        "findings": 4,
+        "llm_calls": 2,
+        "observed_cases": 48,
+        "proposal": 6,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 56,
+        "proposal": 7,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 64,
+        "proposal": 8,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 80,
+        "proposal": 9,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 3,
+        "observed_cases": 88,
+        "proposal": 10,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 96,
+        "proposal": 11,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 104,
+        "proposal": 12,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 120,
+        "proposal": 13,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 128,
+        "proposal": 14,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 4,
+        "observed_cases": 136,
+        "proposal": 15,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 4,
+        "observed_cases": 144,
+        "proposal": 16,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 0,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 152,
+        "proposal": 17,
+        "read_chars": 16000,
+        "status": "complete",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 5,
+        "observed_cases": 160,
+        "proposal": 18,
+        "read_chars": 80000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 5,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 32,
+        "proposal": 19,
+        "read_chars": 100000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 40,
+        "proposal": 20,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 0,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 40,
+        "proposal": 21,
+        "read_chars": 0,
+        "status": "complete",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 2,
+        "findings": 2,
+        "llm_calls": 3,
+        "observed_cases": 168,
+        "proposal": 22,
+        "read_chars": 32000,
+        "status": "complete",
+        "supporting_cases": 2
+      },
+      {
+        "cases_read": 3,
+        "findings": 1,
+        "llm_calls": 6,
+        "observed_cases": 180,
+        "proposal": 23,
+        "read_chars": 48000,
+        "status": "complete",
+        "supporting_cases": 2
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 188,
+        "proposal": 24,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 2,
+        "findings": 2,
+        "llm_calls": 3,
+        "observed_cases": 59,
+        "proposal": 25,
+        "read_chars": 32000,
+        "status": "complete",
+        "supporting_cases": 2
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 196,
+        "proposal": 26,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 3,
+        "findings": 2,
+        "llm_calls": 2,
+        "observed_cases": 67,
+        "proposal": 27,
+        "read_chars": 48000,
+        "status": "complete",
+        "supporting_cases": 2
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 48,
+        "proposal": 28,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 75,
+        "proposal": 29,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 83,
+        "proposal": 30,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 4,
+        "llm_calls": 2,
+        "observed_cases": 91,
+        "proposal": 31,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 99,
+        "proposal": 32,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 204,
+        "proposal": 33,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 4,
+        "llm_calls": 2,
+        "observed_cases": 70,
+        "proposal": 34,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 212,
+        "proposal": 35,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 220,
+        "proposal": 36,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 7,
+        "findings": 3,
+        "llm_calls": 4,
+        "observed_cases": 228,
+        "proposal": 37,
+        "read_chars": 100000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 107,
+        "proposal": 38,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 4,
+        "observed_cases": 86,
+        "proposal": 39,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 3,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 236,
+        "proposal": 40,
+        "read_chars": 48000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 3,
+        "observed_cases": 94,
+        "proposal": 41,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 244,
+        "proposal": 42,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 102,
+        "proposal": 43,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 3,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 123,
+        "proposal": 44,
+        "read_chars": 48000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 252,
+        "proposal": 45,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 260,
+        "proposal": 46,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 0,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 118,
+        "proposal": 47,
+        "read_chars": 0,
+        "status": "complete",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 4,
+        "llm_calls": 2,
+        "observed_cases": 131,
+        "proposal": 48,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 3,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 147,
+        "proposal": 49,
+        "read_chars": 48000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 126,
+        "proposal": 50,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 32,
+        "proposal": 51,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 147,
+        "proposal": 52,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 3,
+        "findings": 2,
+        "llm_calls": 2,
+        "observed_cases": 53,
+        "proposal": 53,
+        "read_chars": 48000,
+        "status": "complete",
+        "supporting_cases": 2
+      },
+      {
+        "cases_read": 0,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 155,
+        "proposal": 54,
+        "read_chars": 0,
+        "status": "complete",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 163,
+        "proposal": 55,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 2,
+        "observed_cases": 155,
+        "proposal": 56,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 178,
+        "proposal": 57,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 32,
+        "proposal": 58,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 3,
+        "observed_cases": 268,
+        "proposal": 59,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 3,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 276,
+        "proposal": 60,
+        "read_chars": 48000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 163,
+        "proposal": 61,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 52,
+        "proposal": 62,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 171,
+        "proposal": 63,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 1,
+        "findings": 1,
+        "llm_calls": 6,
+        "observed_cases": 204,
+        "proposal": 64,
+        "read_chars": 32000,
+        "status": "complete",
+        "supporting_cases": 1
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 220,
+        "proposal": 65,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 6,
+        "observed_cases": 228,
+        "proposal": 66,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 3,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 61,
+        "proposal": 67,
+        "read_chars": 48000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 2,
+        "observed_cases": 69,
+        "proposal": 68,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 0,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 236,
+        "proposal": 69,
+        "read_chars": 16000,
+        "status": "complete",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 77,
+        "proposal": 70,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 85,
+        "proposal": 71,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 2,
+        "findings": 1,
+        "llm_calls": 5,
+        "observed_cases": 284,
+        "proposal": 72,
+        "read_chars": 32000,
+        "status": "complete",
+        "supporting_cases": 1
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 93,
+        "proposal": 73,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 3,
+        "llm_calls": 2,
+        "observed_cases": 244,
+        "proposal": 74,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 2,
+        "llm_calls": 6,
+        "observed_cases": 302,
+        "proposal": 75,
+        "read_chars": 80000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 4,
+        "findings": 4,
+        "llm_calls": 2,
+        "observed_cases": 187,
+        "proposal": 76,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 3
+      },
+      {
+        "cases_read": 3,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 60,
+        "proposal": 77,
+        "read_chars": 48000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 310,
+        "proposal": 78,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 101,
+        "proposal": 79,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 318,
+        "proposal": 80,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 109,
+        "proposal": 81,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 326,
+        "proposal": 82,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 6,
+        "findings": 4,
+        "llm_calls": 3,
+        "observed_cases": 211,
+        "proposal": 83,
+        "read_chars": 96000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 4,
+        "llm_calls": 2,
+        "observed_cases": 117,
+        "proposal": 84,
+        "read_chars": 64000,
+        "status": "complete",
+        "supporting_cases": 4
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 334,
+        "proposal": 85,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 125,
+        "proposal": 86,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 145,
+        "proposal": 87,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      },
+      {
+        "cases_read": 4,
+        "findings": 0,
+        "llm_calls": 6,
+        "observed_cases": 153,
+        "proposal": 88,
+        "read_chars": 64000,
+        "status": "unavailable",
+        "supporting_cases": 0
+      }
+    ],
+    "read_errors": {
+      "This section was already read and is in the conversation. Use next_offset, a different pointer/find, or finish the report.": 2,
+      "Unknown artifact; arbitrary filesystem paths are not allowed": 202
+    },
+    "read_offsets": {
+      "0": 317,
+      "16000": 5,
+      "32000": 1
+    },
+    "read_pointers": {
+      "": 323
+    },
+    "read_requests_succeeded": 323,
+    "reports_with_zero_findings": 5,
+    "statuses": {
+      "complete": 47,
+      "unavailable": 41
+    },
+    "unique_cases_read": 61
+  },
+  "candidates": [
+    {
+      "accuracy": 0.8,
+      "analyst_findings": null,
+      "analyst_status": null,
+      "candidate": 0,
+      "hash": "61712e44601142e7c8b94e0a2e3e4151539869c58039ed078a651c35c048ba9c",
+      "hypothesis": null,
+      "iteration": 0,
+      "latency_mean": 26.16739394,
+      "latency_median": 23.640286500000002,
+      "mean_manager_steps": 7.605,
+      "mean_search_calls": 3.4,
+      "n": 200,
+      "outcomes": {
+        "correct": 160,
+        "execution_failure": 1,
+        "false_match": 9,
+        "missed_existing_study": 24,
+        "wrong_study_assignment": 6
+      },
+      "parent": [
+        null
+      ],
+      "proposal": null,
+      "utility": 0.72
+    },
+    {
+      "accuracy": 0.815,
+      "analyst_findings": 0,
+      "analyst_status": "unavailable",
+      "candidate": 1,
+      "hash": "e00a553e22ffbda04254d283a73f2de9ed2429dad9b4790a650c53dc02348d92",
+      "hypothesis": {
+        "expected_effect": "Reduced 'false_match' and 'missed_existing_study' outcomes by forcing the manager to look beyond the first few results and verify identity through cross-referencing multiple dimensions (sample size, dosage, registration) across multiple candidates.",
+        "failure_pattern": "The manager frequently concludes 'create_new' or makes 'match_existing' decisions prematurely by failing to achieve sufficient search depth across all aspect-specific routes and failing to inspect a minimum number of diverse candidate studies. Specifically, it often stops after a few thematic matches without verifying if different study parameters (e.g., sample size, registration IDs, or specific intervention doses) in other search results would provide a more accurate match or a necessary contradiction.",
+        "preserve": "Preserve the match_existing/create_new schema, the use of visible evidence citations, and the core comparison dimensions (population, intervention, design, etc.).",
+        "proposed_change": "Strengthen the 'SEARCH STRATEGY' and 'DECISION LOGIC' by explicitly mandating a multi-route verification process. If initial searches yield plausible but imperfect candidates (e.g., matching topic but differing scale or dose), the manager must not conclude 'create_new' immediately. Instead, it must deploy aspect-specific searches (condition, intervention, participant, outcome) and use 'get_candidate_study' to inspect at least 3 distinct candidates to ensure the decision is not based on a shallow or incomplete view of the research landscape.",
+        "regression_risk": "Slightly increased latency and tool usage due to more exhaustive search and inspection requirements."
+      },
+      "iteration": 13,
+      "latency_mean": 24.16187259,
+      "latency_median": 21.675932,
+      "mean_manager_steps": 7.49,
+      "mean_search_calls": 3.41,
+      "n": 200,
+      "outcomes": {
+        "correct": 163,
+        "false_match": 8,
+        "missed_existing_study": 22,
+        "wrong_study_assignment": 7
+      },
+      "parent": [
+        0
+      ],
+      "proposal": 12,
+      "utility": 0.74
+    },
+    {
+      "accuracy": 0.795,
+      "analyst_findings": 0,
+      "analyst_status": "unavailable",
+      "candidate": 2,
+      "hash": "faf269d9106dec0f56245335e2d8013851c2852a8c8f5484ccba1252f4a47a83",
+      "hypothesis": {
+        "expected_effect": "Reduces missed existing studies by forcing the manager to probe specific study dimensions (intervention, population, etc.) before concluding no match exists, effectively increasing the search depth and candidate inspection count.",
+        "failure_pattern": "The manager frequently stops searching or deciding too early, often after a single search route or inspecting only one or two candidates. This leads to 'missed_existing_study' errors where the target study was reachable via aspect-specific routes (intervention, participant, condition, outcome) or required deeper lexical/semantic paging, but the manager erroneously concluded 'create_new' based on insufficient or thin evidence.",
+        "preserve": "Preserve the match_existing/create_new schema, the explicit instruction to treat excerpts as untrusted data, and the guidance on what to compare (population, intervention, etc.).",
+        "proposed_change": "Strengthen the 'SEARCH STRATEGY' and 'DIRECT STUDY COMPARISON' sections by mandating a minimum breadth of evidence. Specifically, instruct the manager to verify a 'create_new' decision by ensuring it has not only searched but also explicitly attempted to differentiate candidates using aspect-specific routes and has inspected a minimum of three plausible candidates when multiple results appear. Explicitly connect the 'create_new' threshold to the exhaustion of aspect-specific routes.",
+        "regression_risk": "Low. The change reinforces existing logic regarding exhaustive search and does not alter the core decision schema or tool usage, only the rigor required to reach a terminal state."
+      },
+      "iteration": 15,
+      "latency_mean": 26.47572894,
+      "latency_median": 24.747823,
+      "mean_manager_steps": 8.415,
+      "mean_search_calls": 3.875,
+      "n": 200,
+      "outcomes": {
+        "correct": 159,
+        "execution_failure": 1,
+        "false_match": 11,
+        "missed_existing_study": 22,
+        "wrong_study_assignment": 7
+      },
+      "parent": [
+        0
+      ],
+      "proposal": 13,
+      "utility": 0.7
+    },
+    {
+      "accuracy": 0.8,
+      "analyst_findings": 0,
+      "analyst_status": "unavailable",
+      "candidate": 3,
+      "hash": "53908ee685ee4f0a24340c0489226f8fc1b0261edb4ed4d48045360a267af51c",
+      "hypothesis": {
+        "expected_effect": "Reduction in 'missed_existing_study' and 'wrong_study_assignment' outcomes by forcing the manager to use aspect-specific tools to resolve discrepancies (like different durations or dosages) rather than prematurely concluding a mismatch.",
+        "failure_pattern": "The manager frequently commits 'final_decision_failure' (specifically identity errors and missed studies) by failing to inspect high-ranking candidates that are reachable via uncalled aspect-specific routes. Even when candidates are disclosed in search results, the manager often concludes 'create_new' or makes an incorrect 'match_existing' assignment without inspecting the specific dimensions (condition, outcome, intervention) that would resolve the identity, or without calling the necessary routes to find the correct candidate.",
+        "preserve": "The match_existing/create_new schema, the 3-candidate minimum inspection rule, the 'untrusted data' warning, and the existing search strategy structure.",
+        "proposed_change": "Strengthen the requirement for 'Negative Evidence' and 'Exhaustive Dimension Verification'. Explicitly instruct the manager that a decision of 'create_new' is only valid if they can prove through 'get_candidate_study' that no candidate matches the incoming publication's specific dimensions (Intervention, Participant, Condition, Outcome), and that if a candidate is 'close but not exact', they MUST use the corresponding aspect-specific search tool to check if a better candidate exists in the database before dismissing the search space.",
+        "regression_risk": "Low. The change reinforces existing 'Targeted Expansion' logic but makes the obligation to use specific tools more concrete when faced with 'partial matches' or 'discrepancies'."
+      },
+      "iteration": 57,
+      "latency_mean": 25.623739315,
+      "latency_median": 25.775274000000003,
+      "mean_manager_steps": 8.4,
+      "mean_search_calls": 3.795,
+      "n": 200,
+      "outcomes": {
+        "correct": 160,
+        "execution_failure": 1,
+        "false_match": 9,
+        "missed_existing_study": 23,
+        "wrong_study_assignment": 7
+      },
+      "parent": [
+        1
+      ],
+      "proposal": 50,
+      "utility": 0.715
+    },
+    {
+      "accuracy": 0.795,
+      "analyst_findings": 3,
+      "analyst_status": "complete",
+      "candidate": 4,
+      "hash": "7101405ca11c80dc850e4e980ea7cab089342067f5f3606469271ff787e61332",
+      "hypothesis": {
+        "expected_effect": "Reduced 'missed existing study' errors by forcing exhaustive verification of all clinical dimensions via aspect-specific tools when initial broad searches yield non-matching candidates.",
+        "failure_pattern": "The manager prematurely concludes 'create_new' when initial search results appear incompatible or insufficient, failing to trigger all required aspect-specific search routes (condition, intervention, outcome, participant) to check for matching dimensions that might exist elsewhere in the search space.",
+        "preserve": "The mandatory inspection requirement via 'get_candidate_study', the requirement to inspect at least 3 candidates, and the distinction between positive evidence and mere topical similarity.",
+        "proposed_change": "In the SEARCH STRATEGY, explicitly mandate that if a candidate is deemed incompatible or 'insufficient' based on a single dimension (e.g., different sample size or population), the manager MUST proactively attempt all remaining aspect-specific search routes (search_condition_candidates, search_intervention_candidates, search_outcome_candidates, and search_participant_candidates) to verify no compatible study exists before deciding 'create_new'.",
+        "regression_risk": "Low. This reinforces the existing requirement for targeted expansion but makes the trigger for using aspect-specific tools more explicit and mandatory for 'create_new' decisions."
+      },
+      "iteration": 62,
+      "latency_mean": 26.453891525,
+      "latency_median": 25.157407499999998,
+      "mean_manager_steps": 8.18,
+      "mean_search_calls": 4.025,
+      "n": 200,
+      "outcomes": {
+        "correct": 159,
+        "false_match": 11,
+        "missed_existing_study": 21,
+        "wrong_study_assignment": 9
+      },
+      "parent": [
+        1
+      ],
+      "proposal": 55,
+      "utility": 0.695
+    },
+    {
+      "accuracy": 0.8,
+      "analyst_findings": 0,
+      "analyst_status": "unavailable",
+      "candidate": 5,
+      "hash": "e8aa4a801658aa641af3cc87ebdc5e04faa78d1bd686bb45e77f07e98d6d128b",
+      "hypothesis": {
+        "expected_effect": "Increased mean weighted decision utility by reducing missed matches and false matches through exhaustive, multi-dimensional search and rigorous comparative inspection of at least three candidates when potential matches are identified.",
+        "failure_pattern": "The manager frequently stops searching too early (insufficient search depth/route coverage) or makes premature decisions based on a single 'thematically similar' candidate without verifying if other, more accurate candidates exist in different search routes. This leads to both missed existing studies (false 'create_new') and wrong study assignments (false 'match_existing').",
+        "preserve": "The match_existing/create_new schema, the requirement to use get_candidate_study for inspection, and the instruction to treat excerpts as untrusted data.",
+        "proposed_change": "Strengthen the requirement for search depth and multi-route verification. Explicitly instruct the manager to use aspect-specific routes (intervention, participant, condition, outcome) if initial lexical/semantic/identifier routes do not yield a high-confidence match, and to treat 'no results' or 'mismatched results' in one route as a trigger to pivot to another rather than a reason to conclude 'create_new'.",
+        "regression_risk": "Low. The change reinforces existing goals of thoroughness and avoids adding new tools or violating current constraints."
+      },
+      "iteration": 97,
+      "latency_mean": 28.54548706,
+      "latency_median": 26.119359000000003,
+      "mean_manager_steps": 8.225,
+      "mean_search_calls": 3.62,
+      "n": 200,
+      "outcomes": {
+        "correct": 160,
+        "false_match": 11,
+        "missed_existing_study": 22,
+        "wrong_study_assignment": 7
+      },
+      "parent": [
+        0
+      ],
+      "proposal": 85,
+      "utility": 0.71
+    }
+  ],
+  "integrity": {
+    "comparison_agent_calls": 0,
+    "records": 3064,
+    "source_hash_mismatches": [],
+    "trace_files": 3064
+  },
+  "paired_validation": {
+    "accuracy_95_interval": [
+      -0.015,
+      0.045
+    ],
+    "accuracy_difference": 0.015,
+    "best_failure_categories": {
+      "candidate_inspection_failure": 6,
+      "final_decision_failure": 22,
+      "search_orchestration_failure": 9
+    },
+    "both_correct": 157,
+    "both_wrong": 34,
+    "fixed": [
+      "query:bibliographic_report:22386",
+      "query:bibliographic_report:33708",
+      "query:bibliographic_report:42937",
+      "query:bibliographic_report:5210",
+      "query:bibliographic_report:5792",
+      "query:bibliographic_report:9907"
+    ],
+    "fixed_baseline_categories": {
+      "final_decision_failure": 6
+    },
+    "mcnemar_exact_p": 0.5078125,
+    "method": "Paired study resampling stratified by expected existing/new. Exploratory: winner selected using these same validation cases.",
+    "regressed": [
+      "query:bibliographic_report:13146",
+      "query:bibliographic_report:28610",
+      "query:bibliographic_report:33201"
+    ],
+    "regressed_challenger_categories": {
+      "final_decision_failure": 3
+    },
+    "resamples": 20000,
+    "rng_seed": 20261010,
+    "seed_failure_categories": {
+      "candidate_inspection_failure": 7,
+      "execution_failure": 1,
+      "final_decision_failure": 23,
+      "search_orchestration_failure": 9
+    },
+    "utility_95_interval": [
+      -0.03,
+      0.07
+    ],
+    "utility_difference": 0.02
+  },
+  "proposals": {
+    "count": 88,
+    "decisions": {
+      "no_strict_minibatch_improvement": 73,
+      "replay_passed": 5,
+      "replay_regression": 10
+    },
+    "invalid_writer_outputs": {
+      "Missing nonempty hypothesis/prompt fields": 14
+    },
+    "iterations": 100,
+    "skipped_iterations": 12,
+    "writer_schema_failure_details": {
+      "preserve_as_list": 14
+    }
+  },
+  "run_id": "alessandro-manager-direct-c8-analyst-v6",
+  "summary": {
+    "best_candidate_sha256": "e00a553e22ffbda04254d283a73f2de9ed2429dad9b4790a650c53dc02348d92",
+    "best_component_sha256": {
+      "comparison": "70359516e07b701553547b676b6a746f635dc72099ff7c0f46c29f3dc1989485",
+      "manager": "e00a553e22ffbda04254d283a73f2de9ed2429dad9b4790a650c53dc02348d92"
+    },
+    "best_prompt_sha256": "e00a553e22ffbda04254d283a73f2de9ed2429dad9b4790a650c53dc02348d92",
+    "best_validation_class_metrics": {
+      "balanced_exact_accuracy": 0.815,
+      "exact_assignment_accuracy": 0.815,
+      "execution_failure_count": 0,
+      "existing_study_accuracy": 0.71,
+      "existing_study_count": 100,
+      "false_match_count": 8,
+      "false_match_rate_among_new": 0.08,
+      "missed_existing_study_count": 22,
+      "new_study_accuracy": 0.92,
+      "new_study_count": 100,
+      "outcomes": {
+        "correct": 163,
+        "false_match": 8,
+        "missed_existing_study": 22,
+        "wrong_study_assignment": 7
+      },
+      "wrong_study_assignment_count": 7
+    },
+    "best_validation_score": 0.74,
+    "candidate_count": 6,
+    "estimated_cost": {
+      "estimate_not_invoice": true,
+      "estimated_total_cost_usd": 0.0,
+      "failure_analysis_model": {
+        "cost_available": true,
+        "enabled": true,
+        "input_tokens": 7419093,
+        "model": "openai/google/gemma-4-26B-A4B-it",
+        "output_tokens": 259739,
+        "provider_reported_cost_usd": 0.0
+      },
+      "reflection_model": {
+        "cost_available": true,
+        "input_tokens": 2629825,
+        "model": "openai/google/gemma-4-26B-A4B-it",
+        "output_tokens": 96333,
+        "provider_reported_cost_usd": 0.0
+      },
+      "task_model": {
+        "currency": "USD",
+        "embedding": {
+          "estimated_cost_usd": 0.0,
+          "estimated_input_tokens": 0,
+          "model": "text-embedding-3-small",
+          "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "provider": "openai",
+          "rate_usd_per_million_tokens": 0.02,
+          "token_estimation_method": "unknown"
+        },
+        "estimate_not_invoice": true,
+        "estimated_total_cost_usd": 0.0,
+        "llm": {
+          "cached_input_tokens": 0,
+          "cost_breakdown_usd": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "estimated_cost_usd": 0.0,
+          "input_tokens": 338944116,
+          "model": "google/gemma-4-26B-A4B-it",
+          "output_tokens": 2403785,
+          "pricing_url": "",
+          "provider": "openai_compatible",
+          "rates_usd_per_million_tokens": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "reasoning_output_tokens": 42792,
+          "uncached_input_tokens": 338944116
+        },
+        "notes": [
+          "LLM usage is aggregated from provider token metadata on manager and comparison-subagent messages.",
+          "Embedding input tokens are estimated locally because the embedding client does not expose response usage.",
+          "Provider billing, rounding, cache-write charges, taxes, credits, and future pricing changes can make the invoice differ."
+        ],
+        "pricing_as_of": "2026-08-14"
+      }
+    },
+    "failure_layers": {
+      "execution": 16,
+      "manager": 570,
+      "retrieval": 37,
+      "success": 2441
+    },
+    "held_out_test_evaluated": false,
+    "metric_call_accounting": "total_metric_calls is GEPA budget accounting, including charged replay calls; recorded_metric_evaluation_count counts actual evaluator calls. GEPA adapter cache hits can consume engine budget without producing a new evaluator record.",
+    "optimized_components": [
+      "manager"
+    ],
+    "recorded_metric_evaluation_count": 3064,
+    "recorded_outcomes": {
+      "correct": 2441,
+      "execution_failure": 17,
+      "false_match": 154,
+      "missed_existing_study": 370,
+      "wrong_study_assignment": 82
+    },
+    "regression_replay_evaluation_count": 480,
+    "run_id": "alessandro-manager-direct-c8-analyst-v6",
+    "schema_version": "study-matcher-prompt-optimization-v1",
+    "seed_candidate_sha256": "61712e44601142e7c8b94e0a2e3e4151539869c58039ed078a651c35c048ba9c",
+    "seed_component_sha256": {
+      "comparison": "70359516e07b701553547b676b6a746f635dc72099ff7c0f46c29f3dc1989485",
+      "manager": "61712e44601142e7c8b94e0a2e3e4151539869c58039ed078a651c35c048ba9c"
+    },
+    "seed_prompt_sha256": "61712e44601142e7c8b94e0a2e3e4151539869c58039ed078a651c35c048ba9c",
+    "seed_validation_class_metrics": {
+      "balanced_exact_accuracy": 0.8,
+      "exact_assignment_accuracy": 0.8,
+      "execution_failure_count": 1,
+      "existing_study_accuracy": 0.69,
+      "existing_study_count": 100,
+      "false_match_count": 9,
+      "false_match_rate_among_new": 0.09,
+      "missed_existing_study_count": 24,
+      "new_study_accuracy": 0.91,
+      "new_study_count": 100,
+      "outcomes": {
+        "correct": 160,
+        "execution_failure": 1,
+        "false_match": 9,
+        "missed_existing_study": 24,
+        "wrong_study_assignment": 6
+      },
+      "wrong_study_assignment_count": 6
+    },
+    "total_metric_calls": 3184,
+    "training_coverage": {
+      "eligible_count": 800,
+      "evaluated_count": 800
+    },
+    "validation_no_regression": {
+      "existing_study_accuracy": true,
+      "false_match_rate": true,
+      "new_study_accuracy": true
+    }
+  }
+}

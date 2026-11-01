@@ -1,0 +1,13 @@
+{
+  "category_ids": [
+    "alessandro_population:schizophrenia"
+  ],
+  "expected_decision": "match_existing",
+  "expected_study_id": "study:ba98fb279fa844bb50938790",
+  "has_who_evidence": false,
+  "query_id": "query:bibliographic_report:1125",
+  "query_publication_id": "bibliographic_report:1125",
+  "query_year": 1977,
+  "source_study_id": "study:ba98fb279fa844bb50938790",
+  "study_publication_count": 2
+}

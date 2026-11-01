@@ -123,14 +123,26 @@ def estimate_run_cost(config: MatcherConfig, run: str = "latest") -> dict[str, A
         embedding_token_estimation_method = str(
             index_manifest.get("embedding_token_estimation_method") or "unknown"
         )
+    index_build_embedding = None
+    if index_manifest_path.is_file():
+        index_build_embedding = {
+            **estimate_cost(
+                config,
+                token_usage={},
+                embedding_input_tokens=embedding_input_tokens,
+                embedding_token_estimation_method=embedding_token_estimation_method,
+            )["embedding"],
+            "scope": "one_time_index_build_not_this_matcher_run",
+        }
     report = {
         "run_id": run_dir.name,
         **estimate_cost(
             config,
             token_usage=token_usage,
-            embedding_input_tokens=embedding_input_tokens,
-            embedding_token_estimation_method=embedding_token_estimation_method,
+            embedding_input_tokens=0,
+            embedding_token_estimation_method="stored_query_vectors",
         ),
+        "index_build_embedding": index_build_embedding,
     }
     write_json(run_dir / "cost_estimate.json", report)
     return report

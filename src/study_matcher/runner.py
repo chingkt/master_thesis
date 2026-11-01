@@ -17,6 +17,8 @@ from .agent import (
     MANAGER_PROMPT_VERSION,
     TRACE_SCHEMA_VERSION,
     create_chat_model,
+    effective_manager_prompt,
+    effective_comparison_prompt,
     run_query,
 )
 from .config import MatcherConfig
@@ -107,6 +109,8 @@ def _run_provenance_manifest(
     comparison_prompt: str,
 ) -> dict[str, Any]:
     root = config.config_path.parent
+    manager_prompt = effective_manager_prompt(config, manager_prompt)
+    comparison_prompt = effective_comparison_prompt(config, comparison_prompt)
     sample_inputs = [
         config.sample_dir / name
         for name in (
@@ -178,12 +182,14 @@ def _run_provenance_manifest(
             "audit_combination": "best_rank_across_enabled_routes",
         },
         "execution": {
+            "comparison_enabled": config.agent.comparison_enabled,
             "evaluation_workers": config.agent.evaluation_workers,
             "deterministic_output_order": True,
             "message_history_scope": "single_query_invocation",
             "persistent_cross_query_memory": False,
             "comparison_subagent_state_isolated": True,
             "comparison_max_attempts": config.agent.comparison_max_attempts,
+            "comparison_mode": config.agent.comparison_mode,
             "comparison_retry_control": "manual_model_attempt_budget",
             "langgraph_recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT,
         },
@@ -196,6 +202,7 @@ def _run_provenance_manifest(
                 "text": manager_prompt,
             },
             "comparison_subagent": {
+                "enabled": config.agent.comparison_enabled,
                 "version": COMPARISON_PROMPT_VERSION
                 if comparison_prompt == COMPARISON_PROMPT
                 else "custom",
@@ -252,6 +259,14 @@ def run_sample(
     manager_prompt: str = MANAGER_PROMPT,
     comparison_prompt: str = COMPARISON_PROMPT,
 ) -> dict[str, Any]:
+    if config.agent.comparison_mode == "pairwise":
+        from .pairwise_contract import PAIRWISE_PROMPT, PAIRWISE_MANAGER_PROMPT
+        if manager_prompt == MANAGER_PROMPT:
+            manager_prompt = PAIRWISE_MANAGER_PROMPT
+        if comparison_prompt == COMPARISON_PROMPT:
+            comparison_prompt = PAIRWISE_PROMPT
+    manager_prompt = effective_manager_prompt(config, manager_prompt)
+    comparison_prompt = effective_comparison_prompt(config, comparison_prompt)
     publications, studies, all_queries = _load_profiles(config)
     available_query_ids = {str(query["query_id"]) for query in all_queries}
     requested_query_ids = set(query_ids or available_query_ids)

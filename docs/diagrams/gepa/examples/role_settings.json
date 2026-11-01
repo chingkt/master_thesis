@@ -1,0 +1,43 @@
+{
+  "task_model": "google/gemma-4-26B-A4B-it",
+  "optimizer_roles": {
+    "analyst": {
+      "arm": "C",
+      "max_output_tokens": 16384,
+      "model": "google/gemma-4-26B-A4B-it",
+      "provider": "gemma",
+      "reasoning_effort": "high",
+      "role": "analyst",
+      "timeout_seconds": 300
+    },
+    "reflection": {
+      "arm": "C",
+      "budget_ledger": "/Users/kei/master_thesis/.cache/study_matcher/four_arm_experiments/binary-comparison-v1/spending.sqlite3",
+      "max_output_tokens": 16384,
+      "model": "gpt-6-sol",
+      "provider": "openai",
+      "reasoning_effort": "high",
+      "reasoning_mode": "standard",
+      "role": "reflection",
+      "sdk_retries": 0,
+      "service_tier": "default",
+      "timeout_seconds": 300,
+      "transport": "responses"
+    }
+  },
+  "analysis_limits": {
+    "max_calls": 10,
+    "max_read_chars": 150000,
+    "page_chars": 16000
+  },
+  "analysis_protocol": "binary-evidence-audit-v1",
+  "analyst_reasoning_effort": "high",
+  "analyst_max_output_tokens": 16384,
+  "reflection_reasoning_effort": "high",
+  "reflection_max_output_tokens": 16384,
+  "minibatch": 32,
+  "replay_size": 32,
+  "iterations": 10,
+  "budget": 4000,
+  "gepa_version": "0.1.4"
+}

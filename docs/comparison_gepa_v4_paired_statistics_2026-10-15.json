@@ -1,0 +1,50 @@
+{
+  "interpretation": "Exploratory paired analysis of reused selection validation; not independent confirmation or reasoning-effort causal test.",
+  "bootstrap_replicates": 20000,
+  "bootstrap_seed": 20261015,
+  "stratification": "reference target present/absent",
+  "cases": 200,
+  "fixes": [
+    "validation:query:bibliographic_report:11563",
+    "validation:query:bibliographic_report:12706",
+    "validation:query:bibliographic_report:14110",
+    "validation:query:bibliographic_report:16688",
+    "validation:query:bibliographic_report:16925",
+    "validation:query:bibliographic_report:27011",
+    "validation:query:bibliographic_report:28840",
+    "validation:query:bibliographic_report:31077",
+    "validation:query:bibliographic_report:31516",
+    "validation:query:bibliographic_report:31626",
+    "validation:query:bibliographic_report:34744",
+    "validation:query:bibliographic_report:34974",
+    "validation:query:bibliographic_report:34997",
+    "validation:query:bibliographic_report:35031",
+    "validation:query:bibliographic_report:36707",
+    "validation:query:bibliographic_report:40080",
+    "validation:query:bibliographic_report:40903",
+    "validation:query:bibliographic_report:42671",
+    "validation:query:bibliographic_report:42937"
+  ],
+  "regressions": [
+    "validation:query:bibliographic_report:11761",
+    "validation:query:bibliographic_report:1251",
+    "validation:query:bibliographic_report:13125",
+    "validation:query:bibliographic_report:18969",
+    "validation:query:bibliographic_report:21945",
+    "validation:query:bibliographic_report:33201",
+    "validation:query:bibliographic_report:37206",
+    "validation:query:bibliographic_report:40457",
+    "validation:query:bibliographic_report:44812"
+  ],
+  "accuracy_delta": 0.05,
+  "accuracy_ci95": [
+    0.0,
+    0.1
+  ],
+  "utility_delta": 0.125,
+  "utility_ci95": [
+    0.025,
+    0.225
+  ],
+  "mcnemar_exact_two_sided_p": 0.08715855330228806
+}

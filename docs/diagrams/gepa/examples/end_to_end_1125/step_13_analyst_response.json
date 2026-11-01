@@ -1,0 +1,21 @@
+{
+  "action": "read",
+  "requests": [
+    {
+      "case": "C1",
+      "section": "full_trace"
+    },
+    {
+      "case": "C1",
+      "section": "decision"
+    },
+    {
+      "case": "C4",
+      "section": "full_trace"
+    },
+    {
+      "case": "C4",
+      "section": "comparison"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "automated_verification": {
+    "coverage": "Real GEPA acceptance/validation with fake models; dataset isolation/masking/hash checks; scorer/false support/citations; analyst scope; uncertain finding filter; replay; grouped bootstrap; existing matcher execution.",
+    "existing_matcher_tests": 65,
+    "focused_tests": 96,
+    "total_passed": 161,
+    "withheld_dataset_checks": "Class-preserving deterministic replacement; withheld-study distractor exclusion; actual zero overlap for all 76 studies and 94 associated publications."
+  },
+  "dataset_dir": ".cache/study_matcher/comparison_optimization/datasets/alessandro-comparison-1k-withheld76-v2",
+  "dataset_manifest_sha256": "942be3c509bea055012d2838926a7d1e4fb965416f3c6cd6a152bd0b840ef950",
+  "dataset_revision": "withheld76-v2",
+  "date": "2026-10-12",
+  "excluded_studies": 76,
+  "exclusion_manifest": ".cache/study_matcher/comparison_optimization/datasets/alessandro-comparison-1k-withheld76-v2/withheld_cases.json",
+  "exclusion_verification": {
+    "old_dataset_preserved": true,
+    "overlap_in_candidate_evidence": 0,
+    "overlap_in_queries": 0,
+    "replacements": 76,
+    "reserved_publications": 94,
+    "reserved_studies": 76
+  },
+  "full_optimization_started": false,
+  "limitations": [
+    "No independent comparison-task test yet.",
+    "No quantitative gain claimed.",
+    "Source membership is not clinical-dimension ground truth.",
+    "Comparison-conditional evidence packets do not measure retrieval or end-to-end accuracy."
+  ],
+  "live_smoke": {
+    "analysis_completed": true,
+    "analyst_calls": 3,
+    "comparison_cases": 2,
+    "limitation": "Wiring check only. An uncertain clinical mechanism was overgeneralized by reflection; actionability/receipt filtering and named evidence reads were tightened afterward and verified offline. The final feedback revision was not rerun live. Original smoke artifacts preserved.",
+    "outcomes": [
+      "missed_match",
+      "correct"
+    ],
+    "path": ".cache/study_matcher/development_checks/comparison-task-20261012-203539",
+    "reflection_completed": true,
+    "structured_outputs_valid": 2
+  },
+  "new_embedding_calls": 0,
+  "recommended_run": {
+    "analysis_enabled": true,
+    "iterations": 50,
+    "metric_budget": 10000,
+    "minibatch": 32,
+    "replay_size": 32,
+    "workers": 8
+  },
+  "seed_prompt": "prompts/study_matcher/comparison_seed.txt",
+  "seed_prompt_sha256": "90c7c90fcc660871489f6a46829865d3a571527e75aa3e7e7db77f8dbc8b6a0e",
+  "source_hashes": {
+    "src/study_matcher/agent.py": "696c20f5b40185c49963aa1991cbc187262aed57ade0b62d066d73a39378f201",
+    "src/study_matcher/cli.py": "401da43b8badbe76a504b43c4ef31243c4420199f37c38c2a17f587d18ea7f24",
+    "src/study_matcher/comparison_dataset.py": "292965efd38d06f3bf04666eea4b53e6f9ed909a28bcf6ae1d092e1552b26f51",
+    "src/study_matcher/comparison_feedback.py": "d36b0154f22227aa4aea39297590774016982f93a633469af965e0e0d8f1b700",
+    "src/study_matcher/comparison_optimization.py": "ace7eccd12ac0849e09c9bd7c024c256a4f7a37a9d946001a80a5a46390c47ba"
+  },
+  "splits": {
+    "train": {
+      "no_supplied_match": 400,
+      "source_outcomes": {
+        "correct": 641,
+        "execution_failure": 6,
+        "false_match": 6,
+        "missed_existing_study": 114,
+        "wrong_study_assignment": 33
+      },
+      "studies": 800,
+      "target_added_beyond_original_top_k": 77,
+      "target_positions": {
+        "S1": 72,
+        "S2": 82,
+        "S3": 90,
+        "S4": 82,
+        "S5": 74
+      },
+      "target_present": 400
+    },
+    "validation": {
+      "no_supplied_match": 100,
+      "source_outcomes": {
+        "correct": 160,
+        "execution_failure": 1,
+        "missed_existing_study": 28,
+        "wrong_study_assignment": 11
+      },
+      "studies": 200,
+      "target_added_beyond_original_top_k": 15,
+      "target_positions": {
+        "S1": 27,
+        "S2": 10,
+        "S3": 19,
+        "S4": 22,
+        "S5": 22
+      },
+      "target_present": 100
+    }
+  }
+}

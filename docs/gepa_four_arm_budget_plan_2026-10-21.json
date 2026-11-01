@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-21",
+  "status": "Steps 1 and 2 implemented and prepared offline; no calibration or paid run launched.",
+  "model": "gpt-6.1-sol",
+  "mode": "standard processing and standard reasoning mode",
+  "rates_usd_per_million": {
+    "input": 2,
+    "output": 10
+  },
+  "rate_source": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+  "experiment": {
+    "architecture": "binary comparison",
+    "component": "comparison verifier",
+    "train": 200,
+    "selection_validation": 200,
+    "proposal_limit_per_arm": 10,
+    "task_model": "Gemma",
+    "arms": {
+      "A": {
+        "analyst": "Gemma",
+        "reflection": "Gemma"
+      },
+      "B": {
+        "analyst": "Sol",
+        "reflection": "Gemma"
+      },
+      "C": {
+        "analyst": "Gemma",
+        "reflection": "Sol"
+      },
+      "D": {
+        "analyst": "Sol",
+        "reflection": "Sol"
+      }
+    },
+    "paid_effort": "one shared setting selected after calibration; do not mix effort levels within the four-arm comparison"
+  },
+  "historical_usage_scaling": {
+    "source_run": "alessandro-pairwise-all-failures-v3-gepa",
+    "recorded_proposals": 48,
+    "scale_per_arm": 0.20833333333333334,
+    "estimated_B_usd": 1.9101783333333333,
+    "estimated_C_usd": 1.5055562500000002,
+    "estimated_D_usd": 3.4157345833333337,
+    "estimated_all_arms_usd": 6.831469166666667,
+    "assumption": "Gemma token usage repriced and linearly scaled; not measured Sol high/medium/low consumption."
+  },
+  "reasoning_only_sensitivity": {
+    "assumption": "Same input, visible output and calls; vary only reasoning-output count relative to historical Gemma usage. These are not effort-to-token mappings.",
+    "cost_by_reasoning_multiplier": {
+      "0.5": 5.880365000000001,
+      "1": 6.831469166666667,
+      "2": 8.733677500000002
+    }
+  },
+  "proposed_controls": {
+    "experiment_total_usd": 20,
+    "calibration_counts_toward_total": true,
+    "alert_usd": 10,
+    "per_arm_usd": {
+      "A": 0,
+      "B": 5,
+      "C": 5,
+      "D": 10
+    },
+    "reserve_maximum_request_cost_before_dispatch": true,
+    "shared_ledger_all_paid_roles_retries_and_restarts": true,
+    "unknown_timeout_charge": "retain full reserved cost; no automatic release or unlimited retry",
+    "budget_exhaustion": "stop new paid calls, save artifacts and report incomplete; never convert into task failures or auto-switch to Gemma",
+    "platform_backup": "dedicated project with Enforce a hard limit enabled; propagation may allow slight overrun; alerts alone do not enforce",
+    "current_enforcement": "IMPLEMENTED in optimizer_budget.py and optimizer_roles.py; shared persistent ledger; provider cap not configured."
+  },
+  "frozen_experiment": "/Users/kei/master_thesis/.cache/study_matcher/four_arm_experiments/binary-comparison-v1",
+  "frozen_dataset": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/datasets/alessandro-pairwise-paid-pilot-200-v1",
+  "training_strata": {
+    "negative:correct": 95,
+    "negative:false_support": 5,
+    "positive:correct": 72,
+    "positive:missed_match": 28
+  }
+}

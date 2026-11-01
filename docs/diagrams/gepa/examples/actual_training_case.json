@@ -1,0 +1,278 @@
+{
+  "provenance": {
+    "run": ".cache/study_matcher/comparison_optimization/runs/binary-arm-c-sol-factorial-20261023T220221157900Z",
+    "proposal": "008",
+    "case": "train:query:bibliographic_report:214",
+    "note": "Actual saved training case and model exchanges; no new LLM calls. The case is illustrative and is not claimed to be the analyst's selected case for this proposal."
+  },
+  "dataset_wrapper_NOT_task_input": {
+    "example_id": "train:query:bibliographic_report:214",
+    "expected_same_study": true,
+    "expected_study_id": "S1",
+    "packet_sha256": "128bbc938264c3b1b9e155f7b3e329d9978b7612ee009e1e470759f89d22a4ee",
+    "provenance": {
+      "aliases": {
+        "bibliographic_report:214": "P1",
+        "bibliographic_report:215": "P2",
+        "study:64b6714169aee84d9e0219d1": "S1"
+      },
+      "candidate_source_study_id": "study:64b6714169aee84d9e0219d1",
+      "historical_call_outcome": "missed_match",
+      "mining_rule": "comparison_failure_required",
+      "origin": "actual_recorded_verifier_call",
+      "review_flags": [],
+      "selected_sequence": 6,
+      "source_failure_cause": "comparison_failure",
+      "source_outcome": "missed_existing_study",
+      "source_packet_sha256": "ce76f0f0fd690bf28d3b76d4857653cf8a1db0a8a6bea644c49aa22c681cd019"
+    },
+    "query_id": "query:bibliographic_report:214",
+    "source_study_id": "study:64b6714169aee84d9e0219d1",
+    "split": "train"
+  },
+  "task_input": {
+    "candidate_study": {
+      "characteristics": {
+        "comparisons": [],
+        "conditions": [
+          "A - Schizophrenia",
+          "B - Not Described",
+          "C - Acute",
+          "D - Chronic-Persistent",
+          "D - First Episode",
+          "E - Not Described"
+        ],
+        "countries": [],
+        "durations": [],
+        "interventions": [
+          "Combination",
+          "Placebo",
+          "Vitamin B3 (Niacin=Nicotinic Acid)",
+          "Vitamin B6 (Pyridoxine)"
+        ],
+        "methods": [],
+        "notes": [],
+        "outcomes": [
+          "Admissions / discharge",
+          "Adverse effects",
+          "Brief Psychiatric Rating Scale (BPRS)",
+          "Drug dosage",
+          "Global improvement / deterioration",
+          "Mental State",
+          "Nurses Observation Scale for Inpatient Evaluation (NOSIE)",
+          "Physical tests"
+        ],
+        "participants": [
+          "30"
+        ],
+        "sample_sizes": [
+          "30"
+        ],
+        "study_statuses": []
+      },
+      "evidence_note": "All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.",
+      "missing_publication_ids": [],
+      "publication_count_available": 1,
+      "publications": [
+        {
+          "abstract": "No abstract available",
+          "authors": [
+            "Ananth JV",
+            "Ban TA",
+            "Kekhwa G",
+            "Sterlin C",
+            "Vacaflor L"
+          ],
+          "journal": "Internationale Zeitschrift Für Klinische Pharmakologie, Therapie Und Toxicologie",
+          "mesh_terms": [],
+          "publication_id": "P2",
+          "publication_type": "bibliographic_report",
+          "registration_ids": [],
+          "title": "Nicotinic acid in the treatment of newly admitted schizophrenic patients: a placebo-controlled study",
+          "year": 1972
+        }
+      ],
+      "source_reviews": [],
+      "study_id": "S1",
+      "study_names": [
+        "Ananth 1972a"
+      ],
+      "study_profile_schema_version": "study-matcher-study-profile-v2",
+      "trial_registration_ids": []
+    },
+    "identity_question": "Does the incoming publication belong to this candidate study?",
+    "query_publication": {
+      "abstract": "Hypothesized that the administration of pyridoxine would enhance the therapeutic effect of nicotinic acid in schizophrenic patients by opening up the kynurenine cycle of tryptophan metabolism and thereby decreasing the formation of indoles. In a 48-wk double-blind placebo- controlled study with 15 male and 15 female 20-57 yr old chronic schizophrenics, the therapeutic effect of a combination of nicotinic acid and pyridoxine was compared with that of treatment with either nicotinic acid or pyridoxine alone. Of the 3 indices of therapeutic effects, global improvement in psychopathology (via the Brief Psychiatric Rating Scale and the Nurses Observance Scale for Inpatient Evaluation) scores was seen in all 3 groups. The number of days of hospitalization during the period of the clinical study was lower in both the nicotinic acid and the combined treatment group. Only in the combined treatment group was the daily average dosage of phenothiazine medication decreased. Thus, improvement in all 3 indices was noted in the combined treatment group. Several side effects were observed during the therapeutic trials, indicating that the vitamins used are not completely safe. (French summary) (32 ref)",
+      "authors": [
+        "Ananth JV",
+        "Ban TA",
+        "Lehmann HE"
+      ],
+      "journal": "Canadian Psychiatric Association Journal",
+      "mesh_terms": [],
+      "publication_id": "P1",
+      "publication_type": "bibliographic_report",
+      "registration_ids": [],
+      "title": "Potentiation of therapeutic effects of nicotinic acid by pyridoxine in chronic schizophrenics",
+      "year": 1973
+    },
+    "targeted_full_text_evidence": {}
+  },
+  "task_output": {
+    "conflicting_evidence": [
+      "The candidate study (P2) title is 'Nicotinic acid in the treatment of newly admitted schizophrenic patients: a placebo-controlled study' (1972), whereas the query publication (P1) title is 'Potentiation of therapeutic effects of nicotinic acid by pyridoxine in chronic schizophrenics' (1973).",
+      "The candidate study (P2) focuses on newly admitted patients, while the query publication (P1) focuses on chronic schizophrenics.",
+      "The candidate study (P2) lists 30 participants, which matches the query publication (P1) total of 30 (15 male, 15 female).",
+      "The candidate study (P2) lists interventions as Vitamin B3 and Vitamin B6, while the query publication (P1) describes a comparison of nicotinic acid + pyridoxine vs nicotinic acid alone vs pyridoxine alone."
+    ],
+    "evidence_publication_ids": [
+      "P1",
+      "P2"
+    ],
+    "insufficient_evidence": false,
+    "rationale": "The two publications appear to be different studies by the same lead author (Ananth JV). P2 (1972) focuses on newly admitted patients and nicotinic acid alone (placebo-controlled), whereas P1 (1973) focuses on chronic patients and the potentiation effect of adding pyridoxine to nicotinic acid. While the sample size (30) is identical, the study populations (newly admitted vs chronic) and the specific intervention designs (placebo-controlled nicotinic acid vs three-arm combination study) are distinct.",
+    "same_study": false,
+    "supporting_evidence": [
+      "Both studies share the same primary author (Ananth JV).",
+      "Both studies involve nicotinic acid and schizophrenia.",
+      "Both studies have a sample size of 30."
+    ]
+  },
+  "scoring_result": {
+    "outcome": "missed_match",
+    "score": 0.0,
+    "errors": [],
+    "selection_correct": false,
+    "valid_output": true
+  },
+  "evaluator_feedback_BEFORE_bounding": {
+    "errors": [],
+    "input": {
+      "candidate_study": {
+        "characteristics": {
+          "comparisons": [],
+          "conditions": [
+            "A - Schizophrenia",
+            "B - Not Described",
+            "C - Acute",
+            "D - Chronic-Persistent",
+            "D - First Episode",
+            "E - Not Described"
+          ],
+          "countries": [],
+          "durations": [],
+          "interventions": [
+            "Combination",
+            "Placebo",
+            "Vitamin B3 (Niacin=Nicotinic Acid)",
+            "Vitamin B6 (Pyridoxine)"
+          ],
+          "methods": [],
+          "notes": [],
+          "outcomes": [
+            "Admissions / discharge",
+            "Adverse effects",
+            "Brief Psychiatric Rating Scale (BPRS)",
+            "Drug dosage",
+            "Global improvement / deterioration",
+            "Mental State",
+            "Nurses Observation Scale for Inpatient Evaluation (NOSIE)",
+            "Physical tests"
+          ],
+          "participants": [
+            "30"
+          ],
+          "sample_sizes": [
+            "30"
+          ],
+          "study_statuses": []
+        },
+        "evidence_note": "All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.",
+        "missing_publication_ids": [],
+        "publication_count_available": 1,
+        "publications": [
+          {
+            "abstract": "No abstract available",
+            "authors": [
+              "Ananth JV",
+              "Ban TA",
+              "Kekhwa G",
+              "Sterlin C",
+              "Vacaflor L"
+            ],
+            "journal": "Internationale Zeitschrift Für Klinische Pharmakologie, Therapie Und Toxicologie",
+            "mesh_terms": [],
+            "publication_id": "P2",
+            "publication_type": "bibliographic_report",
+            "registration_ids": [],
+            "title": "Nicotinic acid in the treatment of newly admitted schizophrenic patients: a placebo-controlled study",
+            "year": 1972
+          }
+        ],
+        "source_reviews": [],
+        "study_id": "S1",
+        "study_names": [
+          "Ananth 1972a"
+        ],
+        "study_profile_schema_version": "study-matcher-study-profile-v2",
+        "trial_registration_ids": []
+      },
+      "identity_question": "Does the incoming publication belong to this candidate study?",
+      "query_publication": {
+        "abstract": "Hypothesized that the administration of pyridoxine would enhance the therapeutic effect of nicotinic acid in schizophrenic patients by opening up the kynurenine cycle of tryptophan metabolism and thereby decreasing the formation of indoles. In a 48-wk double-blind placebo- controlled study with 15 male and 15 female 20-57 yr old chronic schizophrenics, the therapeutic effect of a combination of nicotinic acid and pyridoxine was compared with that of treatment with either nicotinic acid or pyridoxine alone. Of the 3 indices of therapeutic effects, global improvement in psychopathology (via the Brief Psychiatric Rating Scale and the Nurses Observance Scale for Inpatient Evaluation) scores was seen in all 3 groups. The number of days of hospitalization during the period of the clinical study was lower in both the nicotinic acid and the combined treatment group. Only in the combined treatment group was the daily average dosage of phenothiazine medication decreased. Thus, improvement in all 3 indices was noted in the combined treatment group. Several side effects were observed during the therapeutic trials, indicating that the vitamins used are not completely safe. (French summary) (32 ref)",
+        "authors": [
+          "Ananth JV",
+          "Ban TA",
+          "Lehmann HE"
+        ],
+        "journal": "Canadian Psychiatric Association Journal",
+        "mesh_terms": [],
+        "publication_id": "P1",
+        "publication_type": "bibliographic_report",
+        "registration_ids": [],
+        "title": "Potentiation of therapeutic effects of nicotinic acid by pyridoxine in chronic schizophrenics",
+        "year": 1973
+      },
+      "targeted_full_text_evidence": {}
+    },
+    "outcome": "missed_match",
+    "output": {
+      "conflicting_evidence": [
+        "The candidate study (P2) title is 'Nicotinic acid in the treatment of newly admitted schizophrenic patients: a placebo-controlled study' (1972), whereas the query publication (P1) title is 'Potentiation of therapeutic effects of nicotinic acid by pyridoxine in chronic schizophrenics' (1973).",
+        "The candidate study (P2) focuses on newly admitted patients, while the query publication (P1) focuses on chronic schizophrenics.",
+        "The candidate study (P2) lists 30 participants, which matches the query publication (P1) total of 30 (15 male, 15 female).",
+        "The candidate study (P2) lists interventions as Vitamin B3 and Vitamin B6, while the query publication (P1) describes a comparison of nicotinic acid + pyridoxine vs nicotinic acid alone vs pyridoxine alone."
+      ],
+      "evidence_publication_ids": [
+        "P1",
+        "P2"
+      ],
+      "insufficient_evidence": false,
+      "rationale": "The two publications appear to be different studies by the same lead author (Ananth JV). P2 (1972) focuses on newly admitted patients and nicotinic acid alone (placebo-controlled), whereas P1 (1973) focuses on chronic patients and the potentiation effect of adding pyridoxine to nicotinic acid. While the sample size (30) is identical, the study populations (newly admitted vs chronic) and the specific intervention designs (placebo-controlled nicotinic acid vs three-arm combination study) are distinct.",
+      "same_study": false,
+      "supporting_evidence": [
+        "Both studies share the same primary author (Ananth JV).",
+        "Both studies involve nicotinic acid and schizophrenia.",
+        "Both studies have a sample size of 30."
+      ]
+    },
+    "reference_note": "Source membership determines yes/no, not evidence sufficiency. No gold uncertainty or clinical explanation labels.",
+    "reference_same_study": true,
+    "split": "train",
+    "technical_diagnostics": {
+      "candidate_publication_ids": {
+        "S1": [
+          "P2"
+        ]
+      },
+      "citation_violations": [],
+      "error_definitions": {
+        "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+        "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+      },
+      "errors": [],
+      "query_publication_id": "P1",
+      "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+    }
+  }
+}

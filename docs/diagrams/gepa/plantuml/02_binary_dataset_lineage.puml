@@ -1,0 +1,50 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam rectangleBorderColor #64748B
+top to bottom direction
+title Binary setup: datasets, results and upcoming experiments
+rectangle "Binary seed sweep: same 2,000 queries\n1,684 correct; 316 final failures\nAlso save actual publication-candidate verifier calls" as sweep #f0fdf4
+rectangle "166 comparison-primary failures\nSelect latest relevant failed call per query\n140 false no + 26 false yes; one packet per source" as required #eff6ff
+rectangle "Upcoming: use the other 150 failures\nNot selected in the current optimization dataset\n69 search; 39 inspection; 22 retrieval\n10 final decision; 10 execution" as omitted #fff1f2
+rectangle "834 controls from successful queries\nActual correct yes on existing-study queries\nActual correct no on successful new-study queries" as controls #eff6ff
+rectangle "Comparison dataset: 1,000 fixed pairs\n166 failures + 834 controls\n500 expected yes / 500 expected no\nOne incoming publication + one candidate per case" as cohort #eff6ff
+rectangle "Training: 800\n112 false no + 21 false yes + 667 controls\n400 positive / 400 negative pairs" as train #eff6ff
+rectangle "Selection-validation: 200\n28 false no + 5 false yes + 167 controls\n100 positive / 100 negative pairs" as val #eff6ff
+rectangle "Four-arm training: same 200 cases in EVERY arm\nCost-controlled subset of the 800; preserve case-group mix\n28 false no + 5 false yes + 167 controls" as pilottrain #eff6ff
+rectangle "Comparison GEPA — Gemma only\n800 training / 200 selection-validation pairs\nBest: comparison C3\nAccuracy: 85.5% → 89.0%; utility: .825 → .850" as comparison_gepa #f0fdf4
+rectangle "Later four-arm comparison pilot\nSame unoptimized seed prompt in every arm\nGemma task model fixed; same 200 train / 200 validation\nA: Gemma/Gemma; B: paid/Gemma\nC: Gemma/paid; D: paid/paid — analyst/reflector" as fourarms #f0fdf4
+rectangle "Main-agent GEPA — comparison C3 fixed\nFull 800 / 200 query split; uses the earlier Gemma winner\nSeed retained: 88.5% accuracy; utility .830\nNo main-agent run followed the later four-arm winners" as main #f0fdf4
+rectangle "Four-arm outcomes: GPT-6 Luna in paid roles\nEach entry = accuracy / utility; SEED → SELECTED on 200 cases\nA: 86.5% / .840 → 89.0% / .865\nB: 85.0% / .825 → 85.0% / .825 (seed retained)\nC: 86.0% / .830 → 87.5% / .835\nD: 85.0% / .820 → 88.5% / .850\nRecorded results from separate runs\nSame seed text; baseline scores measured in each run\nDevelopment-selection results, not an independent test" as luna_results #f0fdf4
+rectangle "Four-arm outcomes: GPT-6 Sol in paid roles\nEach entry = accuracy / utility; SEED → SELECTED on 200 cases\nA: 86.0% / .840 → 87.0% / .845\nB: 86.0% / .830 → 86.0% / .830 (seed best so far)\nC: 85.0% / .820 → 86.0% / .835\nD: 85.5% / .830 → 85.5% / .830 (seed retained)\nSame seed text; fresh executions yield different baseline scores\nB stopped early at its budget guard\nNo demonstrated advantage from paid optimizer roles\nDevelopment-selection results, not an independent test" as sol_results #f0fdf4
+rectangle "Upcoming: broaden development coverage\nInclude the omitted failure categories in future datasets\nCurrent optimization used comparison-focused cases\nNot run yet" as warning #fff1f2
+rectangle "Upcoming: main-agent prompt optimization\nSelect and freeze a comparison prompt from the four-arm results\nOptimize the main-agent prompt with that comparison fixed\nPlanned; no results yet" as upcoming_main #fff1f2
+rectangle "Upcoming: full-matcher evaluation\nCompare the baseline and newly optimized prompt pair\n2,000-query development regression check\nReport accuracy, utility, fixes/regressions and paired intervals\nNot run yet; not an independent test" as upcoming_evaluation #fff1f2
+sweep --> required
+sweep --> omitted
+sweep --> controls : mine successful call controls
+required --> cohort
+controls --> cohort
+cohort --> train : 80% of each case group
+cohort --> val : 20% of each case group
+train --> pilottrain : subsample within training only
+pilottrain --> fourarms : Use these 200 training cases
+val --> fourarms : Same 200 validation cases
+train --> comparison_gepa : 800 training pairs
+val --> comparison_gepa : 200 selection cases
+comparison_gepa --> main : Freeze comparison C3
+omitted ..> warning : Broaden coverage
+fourarms ..> warning : Future development
+fourarms --> luna_results : Luna pilot
+fourarms --> sol_results : Sol pilot
+luna_results ..> upcoming_main : Candidate prompts
+sol_results ..> upcoming_main : Candidate prompts
+upcoming_main ..> upcoming_evaluation : Freeze main + comparison prompts
+@enduml

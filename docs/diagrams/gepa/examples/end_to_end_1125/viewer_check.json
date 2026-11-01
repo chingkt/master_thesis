@@ -1,0 +1,12 @@
+{
+  "stages": 9,
+  "payload_views": 34,
+  "new_model_calls": 0,
+  "new_embedding_calls": 0,
+  "browser_script_errors": [],
+  "mobile_layout_checked": true,
+  "mermaid_sequence_rendered": true,
+  "local_markdown_links_checked": 110,
+  "extraction_hashes_match": true,
+  "sequence_svg_valid_xml": true
+}

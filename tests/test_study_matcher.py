@@ -11,7 +11,7 @@ import pytest
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
 
 from study_matcher.agent import (
     _bounded_model_messages,
@@ -47,7 +47,7 @@ from study_matcher.retrieval import (
 from study_matcher.cli import _read_query_id_file, evaluate_run
 from study_matcher.runner import inspect_query_trace, run_sample
 from study_matcher.reports import render_rationale_report
-from study_matcher.vector_store import StudyVectorStore, build_index, estimate_embedding_tokens
+from study_matcher.vector_store import StudyVectorStore, build_index, collection_name, estimate_embedding_tokens, point_id
 from study_matcher.visualize import (
     build_case_inspection,
     render_metrics_dashboard,
@@ -69,6 +69,16 @@ class FakeEmbeddings:
 
     def embed_query(self, text: str) -> list[float]:
         return self._vector(text)
+
+
+class CountingEmbeddings(FakeEmbeddings):
+    def __init__(self, dimensions: int = 3) -> None:
+        super().__init__(dimensions)
+        self.texts: list[str] = []
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        self.texts.extend(texts)
+        return super().embed_documents(texts)
 
 
 class ScriptedToolModel(FakeMessagesListChatModel):
@@ -359,6 +369,30 @@ def test_prepare_alessandro_dataset_is_deterministic_and_matcher_ready(
     assert normalized_manifest["statistics"]["retained_study_count"] == 3
     assert (config.dataset_dir / "ambiguity_audit.jsonl").is_file()
     assert (config.dataset_dir / "excluded_studies.jsonl").is_file()
+
+
+def test_prepare_alessandro_sample_excludes_locked_cohort_studies(
+    tmp_path: Path,
+) -> None:
+    source_path = tmp_path / "studies_dataset.json"
+    write_json(source_path, _alessandro_source())
+    excluded_id = next(
+        row["study_id"]
+        for row in load_alessandro_candidates(source_path)["candidates"]
+        if row["publication_count"] == 1
+    )
+    exclusion_path = tmp_path / "locked_cohort.json"
+    write_json(exclusion_path, {"split_study_ids": {"validation": [excluded_id]}})
+    config = _alessandro_config(tmp_path)
+    config = replace(
+        config,
+        sample=replace(config.sample, exclusion_manifests=(exclusion_path,)),
+    )
+    prepare_mvp_dataset(config)
+    manifest = read_json(config.sample_dir / "manifest.json")
+    assert excluded_id not in manifest["selected_study_ids"]
+    assert manifest["excluded_study_id_count"] == 1
+    assert str(exclusion_path) in manifest["exclusion_manifest_sha256"]
 
 
 def test_build_study_profile_includes_cochrane_study_characteristics(
@@ -883,6 +917,229 @@ def test_qdrant_stores_vectors_groups_studies_and_excludes_query(tmp_path: Path)
     assert sorted(route_results) == ["dense", "identifier", "lexical"]
 
 
+def test_embedding_cache_survives_rebuild_and_only_embeds_new_inputs(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    publications = [
+        {
+            "publication_id": "pmid:one",
+            "publication_type": "pubmed_article",
+            "title": "First trial",
+            "abstract": "First abstract",
+            "embedding_text": "First trial\nFirst abstract",
+            "embedding_text_sha256": hashlib.sha256(b"First trial\nFirst abstract").hexdigest(),
+            "embedding_eligible": True,
+        }
+    ]
+    studies = [{"study_id": "study:one", "publication_ids": ["pmid:one"]}]
+    write_jsonl(config.sample_dir / "publication_profiles.jsonl", publications)
+    write_jsonl(config.sample_dir / "study_profiles.jsonl", studies)
+    client = QdrantClient(":memory:")
+
+    first_embedder = CountingEmbeddings()
+    first = build_index(config, embedding_client=first_embedder, qdrant_client=client)
+    assert len(first_embedder.texts) == 5
+    assert first["newly_embedded_vector_count"] == 5
+    assert first["estimated_embedding_input_tokens"] > 0
+
+    second_embedder = CountingEmbeddings()
+    second = build_index(config, embedding_client=second_embedder, qdrant_client=client)
+    assert second_embedder.texts == []
+    assert second["newly_embedded_vector_count"] == 0
+    assert second["embedding_cache_reused_vector_count"] == 5
+    assert second["estimated_embedding_input_tokens"] == 0
+
+    publications.append(
+        {
+            "publication_id": "pmid:two",
+            "publication_type": "pubmed_article",
+            "title": "Second trial",
+            "abstract": "Second abstract",
+            "embedding_text": "Second trial\nSecond abstract",
+            "embedding_text_sha256": hashlib.sha256(b"Second trial\nSecond abstract").hexdigest(),
+            "embedding_eligible": True,
+        }
+    )
+    studies.append({"study_id": "study:two", "publication_ids": ["pmid:two"]})
+    write_jsonl(config.sample_dir / "publication_profiles.jsonl", publications)
+    write_jsonl(config.sample_dir / "study_profiles.jsonl", studies)
+    third_embedder = CountingEmbeddings()
+    third = build_index(config, embedding_client=third_embedder, qdrant_client=client)
+    assert len(third_embedder.texts) == 5
+    assert third["newly_embedded_vector_count"] == 5
+    assert third["embedding_cache_reused_vector_count"] == 5
+    assert third["indexed_publication_count"] == 2
+
+    # The persistent cache also works when the Qdrant collection is replaced.
+    fresh_client = QdrantClient(":memory:")
+    fourth_embedder = CountingEmbeddings()
+    fourth = build_index(config, embedding_client=fourth_embedder, qdrant_client=fresh_client)
+    assert fourth_embedder.texts == []
+    assert fourth["embedding_cache_reused_vector_count"] == 10
+    no_client_needed = build_index(config, qdrant_client=QdrantClient(":memory:"))
+    assert no_client_needed["newly_embedded_vector_count"] == 0
+
+    publications[0]["embedding_text"] = "Revised general embedding input"
+    publications[0]["embedding_text_sha256"] = hashlib.sha256(
+        b"Revised general embedding input"
+    ).hexdigest()
+    write_jsonl(config.sample_dir / "publication_profiles.jsonl", publications)
+    revised_embedder = CountingEmbeddings()
+    revised = build_index(config, embedding_client=revised_embedder, qdrant_client=fresh_client)
+    assert revised_embedder.texts == ["Revised general embedding input"]
+    assert revised["newly_embedded_vector_count"] == 1
+    assert revised["embedding_cache_reused_vector_count"] == 9
+
+
+def test_embedding_cache_imports_existing_qdrant_vectors(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    text = "Previously indexed title\nAbstract"
+    write_jsonl(
+        config.sample_dir / "publication_profiles.jsonl",
+        [{
+            "publication_id": "pmid:old",
+            "publication_type": "pubmed_article",
+            "title": "Previously indexed title",
+            "abstract": "Abstract",
+            "embedding_text": text,
+            "embedding_text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "embedding_eligible": True,
+        }],
+    )
+    write_jsonl(
+        config.sample_dir / "study_profiles.jsonl",
+        [{"study_id": "study:old", "publication_ids": ["pmid:old"]}],
+    )
+    client = QdrantClient(":memory:")
+    build_index(config, embedding_client=CountingEmbeddings(), qdrant_client=client)
+    (config.paths.work_dir / "embedding_cache.sqlite3").unlink()
+    reuse_embedder = CountingEmbeddings()
+    summary = build_index(config, embedding_client=reuse_embedder, qdrant_client=client)
+    assert reuse_embedder.texts == []
+    assert summary["embedding_cache_imported_vector_count"] == 5
+    assert summary["newly_embedded_vector_count"] == 0
+
+    (config.paths.work_dir / "embedding_cache.sqlite3").unlink()
+    new_text = "New publication\nNew abstract"
+    write_jsonl(
+        config.sample_dir / "publication_profiles.jsonl",
+        [
+            *list(read_jsonl(config.sample_dir / "publication_profiles.jsonl")),
+            {
+                "publication_id": "pmid:new",
+                "publication_type": "pubmed_article",
+                "title": "New publication",
+                "abstract": "New abstract",
+                "embedding_text": new_text,
+                "embedding_text_sha256": hashlib.sha256(new_text.encode()).hexdigest(),
+                "embedding_eligible": True,
+            },
+        ],
+    )
+    write_jsonl(
+        config.sample_dir / "study_profiles.jsonl",
+        [
+            *list(read_jsonl(config.sample_dir / "study_profiles.jsonl")),
+            {"study_id": "study:new", "publication_ids": ["pmid:new"]},
+        ],
+    )
+    new_embedder = CountingEmbeddings()
+    new_summary = build_index(
+        config,
+        embedding_client=new_embedder,
+        qdrant_client=client,
+        collection_namespace="new-cohort",
+    )
+    assert new_summary["embedding_cache_imported_vector_count"] == 5
+    assert new_summary["newly_embedded_vector_count"] == 5
+    assert len(new_embedder.texts) == 5
+
+
+def test_embedding_cache_keeps_completed_calls_after_index_failure(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    text = "Interrupted indexing trial"
+    write_jsonl(
+        config.sample_dir / "publication_profiles.jsonl",
+        [{
+            "publication_id": "pmid:interrupted",
+            "publication_type": "pubmed_article",
+            "title": text,
+            "embedding_text": text,
+            "embedding_text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "embedding_eligible": True,
+        }],
+    )
+    write_jsonl(
+        config.sample_dir / "study_profiles.jsonl",
+        [{"study_id": "study:interrupted", "publication_ids": ["pmid:interrupted"]}],
+    )
+
+    class InterruptedEmbeddings(CountingEmbeddings):
+        def embed_documents(self, texts: list[str]) -> list[list[float]]:
+            if self.texts:
+                raise RuntimeError("simulated provider interruption")
+            return super().embed_documents(texts)
+
+    client = QdrantClient(":memory:")
+    with pytest.raises(RuntimeError, match="simulated provider interruption"):
+        build_index(
+            config,
+            embedding_client=InterruptedEmbeddings(),
+            qdrant_client=client,
+        )
+    assert not client.collection_exists(collection_name(config))
+    resumed_embedder = CountingEmbeddings()
+    summary = build_index(
+        config,
+        embedding_client=resumed_embedder,
+        qdrant_client=client,
+    )
+    assert len(resumed_embedder.texts) == 4
+    assert summary["newly_embedded_vector_count"] == 4
+
+
+def test_embedding_cache_imports_matching_legacy_general_vector(tmp_path: Path) -> None:
+    config = _config(tmp_path)
+    text = "Legacy publication input"
+    write_jsonl(
+        config.sample_dir / "publication_profiles.jsonl",
+        [{
+            "publication_id": "pmid:legacy",
+            "publication_type": "pubmed_article",
+            "title": text,
+            "embedding_text": text,
+            "embedding_text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "embedding_eligible": True,
+        }],
+    )
+    write_jsonl(
+        config.sample_dir / "study_profiles.jsonl",
+        [{"study_id": "study:legacy", "publication_ids": ["pmid:legacy"]}],
+    )
+    client = QdrantClient(":memory:")
+    legacy_name = "test_matcher_fake_model_legacy"
+    client.create_collection(
+        legacy_name,
+        vectors_config=models.VectorParams(size=3, distance=models.Distance.COSINE),
+        metadata={"embedding_provider": "fake", "embedding_model": "fake-model"},
+    )
+    client.upsert(
+        legacy_name,
+        points=[models.PointStruct(
+            id=point_id("pmid:legacy"),
+            vector=FakeEmbeddings()._vector(text),
+            payload={
+                "publication_id": "pmid:legacy",
+                "embedding_text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            },
+        )],
+    )
+    embedder = CountingEmbeddings()
+    summary = build_index(config, embedding_client=embedder, qdrant_client=client)
+    assert summary["embedding_cache_imported_vector_count"] == 1
+    assert summary["newly_embedded_vector_count"] == 4
+    assert len(embedder.texts) == 4
+
+
 def test_aspect_embedding_text_is_deterministic_and_publication_only() -> None:
     profile = {
         "publication_type": "bibliographic_report",
@@ -1166,6 +1423,8 @@ def test_evaluation_always_writes_cost_estimate(tmp_path: Path) -> None:
     )
     report = evaluate_run(config, "priced")
     assert report["estimated_cost"]["estimated_total_cost_usd"] > 0
+    assert report["estimated_cost"]["embedding"]["estimated_input_tokens"] == 0
+    assert report["estimated_cost"]["index_build_embedding"]["estimated_input_tokens"] == 2_000
     assert report["latency"]["mean_seconds"] == 1.25
     assert (run_dir / "cost_estimate.json").is_file()
 
@@ -2282,6 +2541,32 @@ def test_manager_cannot_read_undisclosed_full_text(tmp_path: Path) -> None:
     assert "not visible" in full_text_event["details"]["result"]["error"]
 
 
+@pytest.mark.parametrize("enabled", [False, True])
+def test_full_text_tool_follows_evidence_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, enabled: bool
+) -> None:
+    config = _config(tmp_path)
+    config = replace(config, evidence=replace(config.evidence, full_text_enabled=enabled))
+    query, studies, publications = _agent_inputs()
+    observed: list[str] = []
+
+    def capture_agent(*args, **kwargs):
+        observed.extend(tool.name for tool in kwargs["tools"])
+        raise RuntimeError("captured manager tools")
+
+    monkeypatch.setattr("study_matcher.agent.create_agent", capture_agent)
+    with pytest.raises(RuntimeError, match="captured manager tools"):
+        run_query(
+            config,
+            query,
+            studies,
+            publications,
+            StubVectorStore(),
+            model=FakeMessagesListChatModel(responses=[]),
+        )
+    assert ("read_full_text_evidence" in observed) is enabled
+
+
 def test_manager_can_delegate_candidate_comparison(tmp_path: Path) -> None:
     config = _config(tmp_path)
     query, studies, publications = _agent_inputs()
@@ -2729,7 +3014,7 @@ def test_mocked_end_to_end_runner_writes_prediction_and_trace(tmp_path: Path) ->
     assert manifest["query_ids"] == ["query:pmid:only"]
     assert prediction["decision"]["decision"] == "create_new"
     assert trace["tool_usage"]["terminated_without_search"] is True
-    assert trace["provenance"]["trace_schema_version"] == "3.6"
+    assert trace["provenance"]["trace_schema_version"] == "3.7"
     assert trace["provenance"]["state"]["persistent_cross_query_memory"] is False
     assert (run_dir / "failure_summary.json").is_file()
     assert read_json(run_dir / "failure_summary.json")["failure_count"] == 0

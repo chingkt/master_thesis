@@ -1,0 +1,18 @@
+{
+  "frozen_on": "2026-10-21",
+  "source_run": "alessandro-pairwise-all-failures-v3-gepa",
+  "source_proposal": 26,
+  "candidate": "C3",
+  "sha256": "b9851403d0c76424d968fb544cb9c6d8c117c4c0bcf73785c0019f65c106feba",
+  "interface": "single-candidate StudyVerification",
+  "status": "frozen experimental component; not independently validated or promoted",
+  "validation_accuracy": 0.89,
+  "validation_utility": 0.85,
+  "full_matcher_accuracy": 0.856,
+  "full_matcher_seed_accuracy": 0.851,
+  "limitations": [
+    "Full-matcher paired gain uncertain; 70 fixes and 60 regressions.",
+    "False matches increased from 32 to 61; new-study accuracy declined from .966 to .929.",
+    "All 166 mined failures are development data; no reserved-test claim."
+  ]
+}

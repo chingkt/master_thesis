@@ -1,0 +1,111 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="06_debug_artifact_map" name="Debugging map: question to artifact to code">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1654" pageHeight="2339" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="diagram_title" parent="1" vertex="1" value="Debugging map: question to artifact to code&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Read immutable run artifacts first; compare hashes before attributing score differences to a prompt.&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;whiteSpace=wrap;">
+          <mxGeometry x="40" y="10" width="3000" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="node_dataset" parent="1" vertex="1" value="&lt;b&gt;Why was this case selected?&lt;/b&gt;&lt;br&gt;Dataset manifest.json + selection.json / mining_records.jsonl&lt;br&gt;train.jsonl / validation.jsonl include wrapper + exact input" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="600" y="150" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_provenance" parent="1" vertex="1" value="&lt;b&gt;What configuration actually ran?&lt;/b&gt;&lt;br&gt;Run provenance_manifest.json + paid_arm_plan.json&lt;br&gt;Prompt/model/config/source/input hashes; usage and budget ledger" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="150" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_evaluation" parent="1" vertex="1" value="&lt;b&gt;What happened on this case?&lt;/b&gt;&lt;br&gt;metric_evaluations.jsonl: split, prompt hash, packet hash&lt;br&gt;output, outcome, errors, utility, trace events and tokens" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="540" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_analysis" parent="1" vertex="1" value="&lt;b&gt;What did the component analyst read?&lt;/b&gt;&lt;br&gt;analysis/NNN.json: history, reads, case_sources&lt;br&gt;result.analysis, investigation_complete, withheld findings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="500" y="930" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_mainanalysis" parent="1" vertex="1" value="&lt;b&gt;What did the main-agent analyst read?&lt;/b&gt;&lt;br&gt;failure_analysis/NNN/report.json + snapshot.json&lt;br&gt;transcript.json and read/visibility evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1700" y="930" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_proposal" parent="1" vertex="1" value="&lt;b&gt;What exactly reached the reflector?&lt;/b&gt;&lt;br&gt;proposals/NNN.json: reflection_input + raw_response&lt;br&gt;proposed_prompt + hypothesis + quality/error + role usage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="1320" width="600" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="node_gate" parent="1" vertex="1" value="&lt;b&gt;Why was a proposal rejected?&lt;/b&gt;&lt;br&gt;proposal_decisions.jsonl: parent/candidate scores&lt;br&gt;minibatch IDs; replay cases; regressions; reason" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="1710" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_summary" parent="1" vertex="1" value="&lt;b&gt;What does the selected score mean?&lt;/b&gt;&lt;br&gt;optimization_summary.json + best_prompt.txt&lt;br&gt;Selection validation, not independent/end-to-end performance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="2100" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_whole" parent="1" vertex="1" value="&lt;b&gt;Did the complete matcher improve?&lt;/b&gt;&lt;br&gt;runs/ID: predictions + traces + diagnostic_cases&lt;br&gt;comparisons/ID: report.md + summary.json + paired cases" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="2490" width="600" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="node_logic" parent="1" vertex="1" value="&lt;b&gt;Locate the mechanism in source&lt;/b&gt;&lt;br&gt;Dataset builders -&amp;gt; agent.py / models.py -&amp;gt; evaluator&lt;br&gt;comparison_feedback.py -&amp;gt; comparison_optimization.py&lt;br&gt;Main-agent path uses optimization_analysis / optimization_strategy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="2200" y="2490" width="600" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0" parent="1" edge="1" source="node_dataset" target="node_evaluation" value="input and reference" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.25;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="440" />
+              <mxPoint x="1250" y="440" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_1" parent="1" edge="1" source="node_provenance" target="node_evaluation" value="same hashes?" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.75;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1900" y="440" />
+              <mxPoint x="1550" y="440" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_2" parent="1" edge="1" source="node_evaluation" target="node_analysis" value="component path: train + exact parent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1250" y="820" />
+              <mxPoint x="800" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_3" parent="1" edge="1" source="node_evaluation" target="node_mainanalysis" value="full-matcher optimization path" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1550" y="820" />
+              <mxPoint x="2000" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_4" parent="1" edge="1" source="node_analysis" target="node_proposal" value="filtered findings" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.25;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="1210" />
+              <mxPoint x="1250" y="1210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_5" parent="1" edge="1" source="node_mainanalysis" target="node_proposal" value="main-agent findings" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.75;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2000" y="1210" />
+              <mxPoint x="1550" y="1210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_6" parent="1" edge="1" source="node_proposal" target="node_gate" value="actual proposed prompt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_7" parent="1" edge="1" source="node_gate" target="node_summary" value="admitted candidates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_8" parent="1" edge="1" source="node_summary" target="node_whole" value="separate end-to-end evaluation if executed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_9" parent="1" edge="1" source="node_whole" target="node_logic" value="outcome / diagnosis / behavior" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_10" parent="1" edge="1" source="node_gate" target="node_logic" value="acceptance rules" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2500" y="1800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

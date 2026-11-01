@@ -1,0 +1,4 @@
+{
+  "response_producer": "LLM: Gemma reflector",
+  "encoding": "Saved input and output text wrapped in content fields for JSON display; not full HTTP envelopes."
+}

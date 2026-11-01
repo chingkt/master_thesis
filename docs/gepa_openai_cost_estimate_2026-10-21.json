@@ -1,0 +1,200 @@
+{
+  "priced_on": "2026-10-21",
+  "currency": "USD",
+  "pricing_url": "https://developers.openai.com/api/docs/pricing",
+  "rates_per_million_tokens": {
+    "gpt-6-luna": {
+      "input": 0.1,
+      "output": 0.5
+    },
+    "gpt-6.1-sol": {
+      "input": 2,
+      "output": 10
+    },
+    "gpt-6-astra": {
+      "input": 10,
+      "output": 50
+    }
+  },
+  "assumptions": [
+    "Standard short-context processing; no cache reads/writes or cache discounts assumed.",
+    "Gemma input and output counts repriced without retokenizing for OpenAI; actual usage may differ.",
+    "Reported output includes reasoning tokens.",
+    "No matcher-task evaluation, embeddings, taxes, regional uplifts, tool fees, retry inflation, or future calls included.",
+    "No paid model calls made or settings changed."
+  ],
+  "runs": [
+    {
+      "run_id": "alessandro-comparison-v4-both-high-20261014-221321",
+      "usage_source": ".cache/study_matcher/comparison_optimization/runs/alessandro-comparison-v4-both-high-20261014-221321",
+      "basis": "provider-reported Gemma usage",
+      "analyst": {
+        "input_tokens": 4169651,
+        "output_tokens": 469534,
+        "reasoning_tokens": 378157,
+        "calls": 92,
+        "max_request_input_tokens": 60378,
+        "missing_usage_calls": 0
+      },
+      "reflection": {
+        "input_tokens": 4266049,
+        "output_tokens": 179071,
+        "reasoning_tokens": 146017,
+        "calls": 50,
+        "max_request_input_tokens": 89836,
+        "missing_usage_calls": 0
+      },
+      "costs_usd": {
+        "gpt-6-luna": {
+          "analyst": 0.6517321000000001,
+          "reflection": 0.5161404,
+          "total": 1.1678725
+        },
+        "gpt-6.1-sol": {
+          "analyst": 13.034642,
+          "reflection": 10.322808,
+          "total": 23.35745
+        },
+        "gpt-6-astra": {
+          "analyst": 65.17321,
+          "reflection": 51.61404,
+          "total": 116.78725
+        }
+      }
+    },
+    {
+      "run_id": "alessandro-pairwise-reconstructed-v2-gepa",
+      "usage_source": ".cache/study_matcher/comparison_optimization/runs/alessandro-pairwise-reconstructed-v2-gepa",
+      "basis": "provider-reported Gemma usage",
+      "analyst": {
+        "input_tokens": 3512823,
+        "output_tokens": 464513,
+        "reasoning_tokens": 367041,
+        "calls": 106,
+        "max_request_input_tokens": 49755,
+        "missing_usage_calls": 0
+      },
+      "reflection": {
+        "input_tokens": 2406435,
+        "output_tokens": 156937,
+        "reasoning_tokens": 129123,
+        "calls": 43,
+        "max_request_input_tokens": 59396,
+        "missing_usage_calls": 0
+      },
+      "costs_usd": {
+        "gpt-6-luna": {
+          "analyst": 0.5835388,
+          "reflection": 0.319112,
+          "total": 0.9026508
+        },
+        "gpt-6.1-sol": {
+          "analyst": 11.670776,
+          "reflection": 6.38224,
+          "total": 18.053016
+        },
+        "gpt-6-astra": {
+          "analyst": 58.35388,
+          "reflection": 31.9112,
+          "total": 90.26508
+        }
+      }
+    },
+    {
+      "run_id": "alessandro-pairwise-all-failures-v3-gepa",
+      "usage_source": ".cache/study_matcher/comparison_optimization/runs/alessandro-pairwise-all-failures-v3-gepa",
+      "basis": "provider-reported Gemma usage",
+      "analyst": {
+        "input_tokens": 2599063,
+        "output_tokens": 397073,
+        "reasoning_tokens": 307476,
+        "calls": 85,
+        "max_request_input_tokens": 43177,
+        "missing_usage_calls": 0
+      },
+      "reflection": {
+        "input_tokens": 2717200,
+        "output_tokens": 179227,
+        "reasoning_tokens": 149054,
+        "calls": 48,
+        "max_request_input_tokens": 59680,
+        "missing_usage_calls": 0
+      },
+      "costs_usd": {
+        "gpt-6-luna": {
+          "analyst": 0.45844280000000004,
+          "reflection": 0.3613335,
+          "total": 0.8197763
+        },
+        "gpt-6.1-sol": {
+          "analyst": 9.168856,
+          "reflection": 7.22667,
+          "total": 16.395526
+        },
+        "gpt-6-astra": {
+          "analyst": 45.84428,
+          "reflection": 36.13335,
+          "total": 81.97763
+        }
+      },
+      "mixed_costs_usd": {
+        "analyst=gpt-6.1-sol,reflection=gpt-6-astra": 45.302206,
+        "analyst=gpt-6-astra,reflection=gpt-6.1-sol": 53.070949999999996
+      },
+      "double_output_sensitivity_usd": {
+        "gpt-6-luna": 1.1079263,
+        "gpt-6.1-sol": 22.158526000000002,
+        "gpt-6-astra": 110.79263
+      }
+    },
+    {
+      "run_id": "alessandro-main-frozen-c1-both-high-20261018-210714",
+      "usage_source": ".cache/study_matcher/prompt_optimization/runs/alessandro-main-frozen-c1-both-high-20261018-210714/cost_estimate.json",
+      "basis": "saved provider-usage aggregation",
+      "analyst": {
+        "input_tokens": 6349352,
+        "output_tokens": 694718,
+        "reasoning_tokens": 605643
+      },
+      "reflection": {
+        "input_tokens": 6362175,
+        "output_tokens": 254007,
+        "reasoning_tokens": 226524,
+        "calls": 50,
+        "max_request_input_tokens": 132985
+      },
+      "costs_usd": {
+        "gpt-6-luna": {
+          "analyst": 0.9822942000000001,
+          "reflection": 0.763221,
+          "total": 1.7455152000000003
+        },
+        "gpt-6.1-sol": {
+          "analyst": 19.645884,
+          "reflection": 15.26442,
+          "total": 34.910304
+        },
+        "gpt-6-astra": {
+          "analyst": 98.22942,
+          "reflection": 76.3221,
+          "total": 174.55152
+        }
+      },
+      "mixed_costs_usd": {
+        "analyst=gpt-6.1-sol,reflection=gpt-6-astra": 95.967984,
+        "analyst=gpt-6-astra,reflection=gpt-6.1-sol": 113.49384
+      },
+      "double_output_sensitivity_usd": {
+        "gpt-6-luna": 2.2198777,
+        "gpt-6.1-sol": 44.397554,
+        "gpt-6-astra": 221.98777
+      }
+    }
+  ],
+  "excluded_incomplete_metering": [
+    {
+      "run_id": "alessandro-comparison-v3-analyst-high-20261013-201227",
+      "reason": "Analyst provider usage exists, but reflection proposals do not store provider usage. Do not interpret missing reflection tokens as zero."
+    }
+  ]
+}

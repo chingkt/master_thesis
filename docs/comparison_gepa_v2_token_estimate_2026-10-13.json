@@ -1,0 +1,73 @@
+{
+  "method": "Estimated tokens from exact saved request/response character counts, central estimate 4 characters/token, sensitivity range 3\u20135. Includes each full repeated analyst conversation request. Not provider-reported usage; excludes hidden reasoning, chat wrapper overhead, transport retries and cached-input discounts.",
+  "arms": {
+    "off": {
+      "reflection": {
+        "calls": 50,
+        "input_chars": 14595360,
+        "output_chars": 215869,
+        "estimated_input_tokens": 3648840,
+        "estimated_output_tokens": 53967,
+        "input_token_range": [
+          2919072,
+          4865120
+        ],
+        "output_token_range": [
+          43174,
+          71956
+        ],
+        "largest_input_chars": 300393
+      },
+      "analyst": {
+        "calls": 0,
+        "input_chars": 0,
+        "output_chars": 0,
+        "estimated_input_tokens": 0,
+        "estimated_output_tokens": 0,
+        "input_token_range": [
+          0,
+          0
+        ],
+        "output_token_range": [
+          0,
+          0
+        ],
+        "largest_input_chars": 0
+      }
+    },
+    "on": {
+      "reflection": {
+        "calls": 50,
+        "input_chars": 14659811,
+        "output_chars": 218409,
+        "estimated_input_tokens": 3664953,
+        "estimated_output_tokens": 54602,
+        "input_token_range": [
+          2931962,
+          4886604
+        ],
+        "output_token_range": [
+          43682,
+          72803
+        ],
+        "largest_input_chars": 303424
+      },
+      "analyst": {
+        "calls": 232,
+        "input_chars": 13762923,
+        "output_chars": 220370,
+        "estimated_input_tokens": 3440731,
+        "estimated_output_tokens": 55092,
+        "input_token_range": [
+          2752585,
+          4587641
+        ],
+        "output_token_range": [
+          44074,
+          73457
+        ],
+        "largest_input_chars": 104810
+      }
+    }
+  }
+}

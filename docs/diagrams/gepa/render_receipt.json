@@ -1,0 +1,116 @@
+{
+  "mermaid": {
+    "01_original_dataset_lineage": {
+      "parsed": true,
+      "nodes": 12,
+      "width": 985.640625,
+      "height": 2346,
+      "svg_sha256": "115af058e8c06f65337cd6cc37c3fc8a835c7aa34e2edda39df1a30b5d57ce7b"
+    },
+    "02_binary_dataset_lineage": {
+      "parsed": true,
+      "nodes": 16,
+      "width": 1532.953125,
+      "height": 2841,
+      "svg_sha256": "8e3a9b51cfa005be7d44bf5c7e7fa5161b2a752da2ed27d941676b29330aa000"
+    },
+    "03_matcher_runtime": {
+      "parsed": true,
+      "nodes": 13,
+      "width": 2336.4375,
+      "height": 1506,
+      "svg_sha256": "dac20e72f2780e06d2cfbf9dc0329af208ab141312b266e2a96ade8b0b871f01"
+    },
+    "04_gepa_optimization_loop": {
+      "parsed": true,
+      "nodes": 15,
+      "width": 1261.984375,
+      "height": 3431.140625,
+      "svg_sha256": "925ebc234ea729059da002d79e1738b3eb9fd64427123927574993bdf0acde96"
+    },
+    "05_analyst_reflector_interfaces": {
+      "parsed": true,
+      "nodes": 14,
+      "width": 1421,
+      "height": 2988.5,
+      "svg_sha256": "cea3595b51b618bc852724b9834b273a588ed8aae89e067fa6470192c21c99e5"
+    },
+    "06_debug_artifact_map": {
+      "parsed": true,
+      "nodes": 10,
+      "width": 3679.953125,
+      "height": 403.5,
+      "svg_sha256": "9e3b818bb07f9de585ae4e08e7375a940cedb146678706a9f336be4b6b40f761"
+    }
+  },
+  "drawio": {
+    "pages": 6,
+    "xml_valid": true,
+    "native_shapes_and_edges": true,
+    "geometry": "Explicit box positions and orthogonal routes for all six draw.io views",
+    "application_rendered": "mxGraph renderer (not diagrams.net editor UI)",
+    "previews": {
+      "01_original_dataset_lineage": {
+        "rendered_with": "mxGraph XML decoder and SVG exporter",
+        "vertices_including_title": 13,
+        "edges": 15
+      },
+      "02_binary_dataset_lineage": {
+        "rendered_with": "mxGraph XML decoder and SVG exporter",
+        "vertices_including_title": 17,
+        "edges": 20
+      },
+      "03_matcher_runtime": {
+        "rendered_with": "mxGraph XML decoder and SVG exporter",
+        "vertices_including_title": 14,
+        "edges": 20
+      },
+      "04_gepa_optimization_loop": {
+        "rendered_with": "mxGraph XML decoder and SVG exporter",
+        "vertices_including_title": 16,
+        "edges": 21
+      },
+      "05_analyst_reflector_interfaces": {
+        "rendered_with": "mxGraph XML decoder and SVG exporter",
+        "vertices_including_title": 15,
+        "edges": 18
+      },
+      "06_debug_artifact_map": {
+        "rendered_with": "mxGraph XML decoder and SVG exporter",
+        "vertices_including_title": 11,
+        "edges": 11
+      }
+    }
+  },
+  "plantuml": {
+    "01_original_dataset_lineage": {
+      "rendered": true,
+      "svg_sha256": "2ad9e1db0180f31e8e27e4e23aa0e7beb9ea2dcb484a6fa2b3f69aae6fc83ffa"
+    },
+    "02_binary_dataset_lineage": {
+      "rendered": true,
+      "svg_sha256": "d001e3f18bdd2e08ae8989a3f8bd8306d511fc1bb0d7b5d955fd9fb29f22dd31"
+    },
+    "03_matcher_runtime": {
+      "rendered": true,
+      "svg_sha256": "77e91f9ddd53d42e09069cf76ac9433540ae53f7a6fa734d473d7a5a73ad8fe1"
+    },
+    "04_gepa_optimization_loop": {
+      "rendered": true,
+      "svg_sha256": "c95d7923b354e265b98282a84b3a0de10fc3f2b0c08486bfcd8bf531ec72653e"
+    },
+    "05_analyst_reflector_interfaces": {
+      "rendered": true,
+      "svg_sha256": "c50f6958bec9b58d79757337846fbd6bff6bd68dbfc4889ce6e0ce5e7422bbaa"
+    },
+    "06_debug_artifact_map": {
+      "rendered": true,
+      "svg_sha256": "991e47a0eb15539d012a51070f4af78ad54c8e8c9f22b0c66a2276f9a99c05bd"
+    }
+  },
+  "dependencies": {
+    "mermaid": "11.12.0",
+    "plantuml": "1.2025.10",
+    "renderer_scope": "Local files only; HTTP(S) blocked in Chrome rendering."
+  }
+}

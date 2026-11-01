@@ -1,0 +1,63 @@
+{
+  "characteristics": {
+    "comparisons": [],
+    "conditions": [
+      "A - Schizophrenia",
+      "B - Not Described",
+      "C - Partial Remission",
+      "D - Chronic-Persistent",
+      "E - Not Described"
+    ],
+    "countries": [],
+    "durations": [],
+    "interventions": [
+      "Chlorpromazine",
+      "Penfluridol",
+      "Placebo"
+    ],
+    "methods": [],
+    "notes": [],
+    "outcomes": [
+      "Adverse effects",
+      "Brief Psychiatric Rating Scale (BPRS)",
+      "Clinical Global Impression (CGI)",
+      "Global improvement / deterioration",
+      "Inpatient Multidimensional Psychiatric Rating Scale (IMPRS/IMPS)",
+      "Mental State",
+      "Physical tests"
+    ],
+    "participants": [
+      "33"
+    ],
+    "sample_sizes": [
+      "33"
+    ],
+    "study_statuses": []
+  },
+  "evidence_note": "All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.",
+  "missing_publication_ids": [],
+  "publication_count_available": 1,
+  "publications": [
+    {
+      "abstract": "The authors compared penfluridol, a long-acting neuroleptic that can be administered orally once a week, with chlorpromazine in the treatment of 33 newly admitted schizophrenic patients in a brief therapy unit. Patients receiving either drug improved enough to be discharged in 3 weeks. Penfluridol-treated patients experienced less drowsiness than those treated with chlorpromazine, but the severity of extrapyramidal symptoms appeared to be greater with penfluridol.",
+      "authors": [
+        "Annable L",
+        "Chouinard G"
+      ],
+      "journal": "American Journal of Psychiatry",
+      "mesh_terms": [],
+      "publication_id": "bibliographic_report:1124",
+      "publication_type": "bibliographic_report",
+      "registration_ids": [],
+      "title": "Penfluridol in the treatment of newly admitted schizophrenic patients in a brief therapy unit",
+      "year": 1976
+    }
+  ],
+  "source_reviews": [],
+  "study_id": "study:ba98fb279fa844bb50938790",
+  "study_names": [
+    "Chouinard 1976a"
+  ],
+  "study_profile_schema_version": "study-matcher-study-profile-v2",
+  "trial_registration_ids": []
+}

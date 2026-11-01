@@ -1,0 +1,41 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam rectangleBorderColor #64748B
+top to bottom direction
+title Original setup: how the datasets were built
+rectangle "Normalized Alessandro snapshot\n20,290 studies; 28,055 publications\nSource membership provides reference labels" as source #eff6ff
+rectangle "Early development samples\n100-case MVP + initial 1,000 GEPA queries\nExcluded from the later 2,000-query sweep" as early #eff6ff
+rectangle "Original seed sweep: 2,000 queries\n1,000 existing-study + 1,000 new-study\nHide incoming publication from candidate records" as sweep #f0fdf4
+rectangle "275 final failures\n95 search; 76 comparison; 51 inspection\n25 final decision; 24 retrieval; 4 execution" as failures #eff6ff
+rectangle "1,725 successful queries\nSelect 725 controls for the development dataset\nHistorical success can change on rerun" as success #eff6ff
+rectangle "Development dataset: 1,000 queries\nAll 275 failures + 725 successes\nBalanced 500 existing / 500 new" as hard #eff6ff
+rectangle "Training / validation split: 800 / 200\nTrain: 220 failures + 580 successes\nValidation: 55 failures + 145 successes" as split #eff6ff
+rectangle "Later reserved-76 replacement\nExclude 76 comparison-failure sources and evidence\nReplace queries; keep 1,000 total: 199 failures + 801 controls" as withheld #f0fdf4
+rectangle "Comparison-only GEPA: 800 train / 200 validation\nFive candidates; correct study supplied in matching cases\nBest: comparison C1 (200 selection cases)\nAccuracy: 79% → 84%; utility: .600 → .725" as packets #f0fdf4
+rectangle "Main-agent GEPA: same 800 / 200 split\nComplete matcher; comparison C1 frozen\nBest: main-agent C4 (200 selection cases)\nAccuracy: 82% → 86%; utility: .800 → .830" as main #f0fdf4
+rectangle "Retrieval corpus is larger than query split\n2,000 source studies; 4,564 publications\nEach query masks its incoming publication" as corpus #eff6ff
+rectangle "Complete matcher: 2,000-query regression check\nOriginal seeds vs main C4 + comparison C1\nAccuracy: 86.35% → 86.50%; utility: .8165 → .8210\nIncludes optimization cases; not an independent test\nGain not statistically conclusive" as endtest #f0fdf4
+source --> early
+source --> sweep
+early ..> sweep : exclude these query sources
+sweep --> failures : automatic primary diagnoses
+sweep --> success
+failures --> hard : all 275
+success --> hard : sample 725
+hard --> split : early broad main-agent experiments
+hard --> withheld : later component branch
+withheld --> packets : rebuild 800 / 200 packets
+packets --> main : Use the same training/validation datasets
+sweep ..> corpus : background evidence
+corpus ..> main : Serve as the retrieval corpus
+main --> endtest : freeze prompts
+sweep ..> endtest : reuse 2,000 query identities
+@enduml

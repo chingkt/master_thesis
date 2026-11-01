@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, StrictBool, ConfigDict, model_validator
 
 
 class MatchExistingDecision(BaseModel):
@@ -59,3 +59,26 @@ class CandidateComparison(BaseModel):
     dimension_assessments: list[CandidateDimensionAssessment] = Field(
         default_factory=list
     )
+
+
+class StudyVerification(BaseModel):
+    """One publication versus one study; false includes unsupported identity."""
+    model_config = ConfigDict(extra="forbid")
+    same_study: StrictBool
+    insufficient_evidence: StrictBool
+    rationale: str = Field(min_length=1)
+    supporting_evidence: list[str]
+    conflicting_evidence: list[str]
+    evidence_publication_ids: list[str]
+
+    @model_validator(mode="after")
+    def coherent_decision(self):
+        if not self.rationale.strip():
+            raise ValueError("Explain the decision")
+        if self.same_study and (self.insufficient_evidence or not any(s.strip() for s in self.supporting_evidence)):
+            raise ValueError("Yes requires positive evidence and sufficient evidence")
+        if not self.same_study and not self.insufficient_evidence and not any(s.strip() for s in self.conflicting_evidence):
+            raise ValueError("An explicit mismatch requires conflicting evidence; otherwise mark insufficient_evidence")
+        if (self.supporting_evidence or self.conflicting_evidence) and not self.evidence_publication_ids:
+            raise ValueError("Evidence claims require visible publication citations")
+        return self

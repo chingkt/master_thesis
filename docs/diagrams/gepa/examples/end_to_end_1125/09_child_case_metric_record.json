@@ -1,0 +1,204 @@
+{
+  "candidate_sha256": "c42dcdf34cc87aa921824538e3c4487da41fd1f2462135cca8fa211dd0fbe83e",
+  "component_sha256": {
+    "comparison": "cd2148fe45b98b9e7d4a71ccc8f3e082b1d9d1af972337bff4f400174b5d5a7a",
+    "manager": "aa101a42cabee8ac1eef0b8ef1cb266e280bf014986bb547e4c63539dca8a976"
+  },
+  "diagnosis": {
+    "automatic_classification": true,
+    "evidence": {
+      "comparison_best_study_id": null,
+      "comparison_compatible_study_ids": [],
+      "comparison_contradictory_study_ids": [
+        "study:ba98fb279fa844bb50938790"
+      ],
+      "comparison_inconsistent": false,
+      "invalid_evidence_publication_ids": [],
+      "matched_study_was_disclosed": null,
+      "maximum_requested_rank": 5,
+      "maximum_requested_top_k": 5,
+      "searched_route_depths": {
+        "dense": 5,
+        "identifier": 5,
+        "lexical": 5
+      },
+      "target_compared": true,
+      "target_disclosed": true,
+      "target_indexed_companion_ids": [
+        "bibliographic_report:1124"
+      ],
+      "target_inspected": true,
+      "target_rank": 1,
+      "target_route_ranks": {
+        "aspect_condition": 1,
+        "aspect_intervention": 1,
+        "aspect_outcome": 1,
+        "aspect_participants": 1,
+        "dense": 1,
+        "lexical": 1
+      },
+      "target_score": 237.85591173034658,
+      "trace_sequences": [
+        2,
+        3,
+        4,
+        7,
+        8,
+        15
+      ]
+    },
+    "expected_decision": "match_existing",
+    "expected_study_id": "study:ba98fb279fa844bb50938790",
+    "manual_review_required": false,
+    "observed_decision": "create_new",
+    "observed_study_id": null,
+    "outcome": "missed_existing_study",
+    "primary_cause": "comparison_failure",
+    "query_id": "query:bibliographic_report:1125",
+    "query_publication_id": "bibliographic_report:1125",
+    "secondary_tags": [
+      "single_indexed_companion",
+      "target_rank_1"
+    ],
+    "subtype": "target_marked_contradictory"
+  },
+  "evaluation_phase": "optimization",
+  "example_id": "train:query:bibliographic_report:1125",
+  "failure_scope": {
+    "classification_status": "automatic diagnosis, not manual adjudication",
+    "guidance": "For a comparison-component proposal, improve evidence judgments and study-identity verification. For a manager-component proposal, only change evidence supplied to the verifier or handling of its result. Keep the other prompt fixed during this proposal.",
+    "layer": "comparison"
+  },
+  "latency_seconds": 50.95246,
+  "query_id": "query:bibliographic_report:1125",
+  "reflection_feedback": {
+    "behavior": {
+      "coverage": {
+        "candidate_studies_compared": 1,
+        "candidate_studies_disclosed": 8,
+        "candidate_studies_inspected": 2,
+        "checks": {
+          "adequate_search_depth": false,
+          "aspect_condition_route_attempted": false,
+          "aspect_intervention_route_attempted": false,
+          "aspect_outcome_route_attempted": false,
+          "aspect_participants_route_attempted": false,
+          "coverage_check_called": false,
+          "dense_route_attempted": true,
+          "enough_candidates_inspected": false,
+          "identifier_route_attempted": true,
+          "inspected_candidates_compared": true,
+          "lexical_route_attempted": true,
+          "search_performed": true
+        },
+        "comparison_mode": "subagent",
+        "maximum_search_depth": 5,
+        "minimum_candidates_to_inspect": 3,
+        "minimum_search_depth": 10,
+        "missing_requirements": [
+          "adequate_search_depth",
+          "aspect_condition_route_attempted",
+          "aspect_intervention_route_attempted",
+          "aspect_outcome_route_attempted",
+          "aspect_participants_route_attempted",
+          "coverage_check_called",
+          "enough_candidates_inspected"
+        ],
+        "required_routes": [
+          "aspect_condition",
+          "aspect_intervention",
+          "aspect_outcome",
+          "aspect_participants",
+          "dense",
+          "identifier",
+          "lexical"
+        ],
+        "routes_attempted": [
+          "dense",
+          "identifier",
+          "lexical"
+        ],
+        "schema_version": "study-matcher-evidence-coverage-v1",
+        "sufficient_for_create_new": false
+      },
+      "interpretation": "Audit-only training evidence. Reachability is not proof of identity. Tool counts are not rewards; choose routes freely.",
+      "manager_steps": 9,
+      "reachable_target_routes_not_called": {
+        "aspect_condition": 1,
+        "aspect_intervention": 1,
+        "aspect_outcome": 1,
+        "aspect_participants": 1
+      },
+      "route_depths": {
+        "dense": 5,
+        "identifier": 5,
+        "lexical": 5
+      },
+      "target_disclosed": true,
+      "target_inspected": true,
+      "target_reachable_within_tools": true,
+      "target_routes_stopped_too_early": {}
+    },
+    "comparison_calls": 3,
+    "evidence_excerpt": "{\"actual\":{\"decision\":\"create_new\",\"evidence_publication_ids\":[\"CASE_ID_1\"],\"reason_codes\":[\"population_conflict\",\"sample_size_conflict\",\"design_conflict\"]},\"audit_evidence\":{\"comparison_best_study_id\":null,\"comparison_compatible_study_ids\":[],\"comparison_contradictory_study_ids\":[\"CASE_ID_2\"],\"comparison_inconsistent\":false,\"invalid_evidence_publication_ids\":[],\"matched_study_was_disclosed\":null,\"maximum_requested_rank\":5,\"maximum_requested_top_k\":5,\"searched_route_depths\":{\"dense\":5,\"identifier\":5,\"lexical\":5},\"target_compared\":true,\"target_disclosed\":true,\"target_indexed_companion_ids\":[\"CASE_ID_3\"],\"target_inspected\":true,\"target_rank\":1,\"target_route_ranks\":{\"aspect_condition\":1,\"aspect_intervention\":1,\"aspect_outcome\":1,\"aspect_participants\":1,\"dense\":1,\"lexical\":1},\"target_score\":237.85591173034658,\"trace_sequences\":[2,3,4,7,8,15]},\"behavior\":{\"coverage\":{\"candidate_studies_compared\":1,\"candidate_studies_disclosed\":8,\"candidate_studies_inspected\":2,\"checks\":{\"adequate_search_depth\":false,\"aspect_condition_route_attempted\":false,\"aspect_intervention_route_attempted\":false,\"aspect_outcome_route_attempted\":false,\"aspect_participants_route_attempted\":false,\"coverage_check_called\":false,\"dense_route_attempted\":true,\"enough_candidates_inspected\":false,\"identifier_route_attempted\":true,\"inspected_candidates_compared\":true,\"lexical_route_attempted\":true,\"search_performed\":true},\"comparison_mode\":\"subagent\",\"maximum_search_depth\":5,\"minimum_candidates_to_inspect\":3,\"minimum_search_depth\":10,\"missing_requirements\":[\"adequate_search_depth\",\"aspect_condition_route_attempted\",\"aspect_intervention_route_attempted\",\"aspect_outcome_route_attempted\",\"aspect_participants_route_attempted\",\"coverage_check_called\",\"enough_candidates_inspected\"],\"required_routes\":[\"aspect_condition\",\"aspect_intervention\",\"aspect_outcome\",\"aspect_participants\",\"dense\",\"identifier\",\"lexical\"],\"routes_attempted\":[\"dense\",\"identifier\",\"lexical\"],\"schema_version\":\"study-matcher-evidence-coverage-v1\",\"sufficient_for_create_new\":false},\"interpretation\":\"Audit-only training evidence. Reachability is not proof of identity. Tool counts are not rewards; choose routes freely.\",\"manager_steps\":9,\"reachable_target_routes_not_called\":{\"aspect_condition\":1,\"aspect_intervention\":1,\"aspect_outcome\":1,\"aspect_participants\":1},\"route_depths\":{\"dense\":5,\"identifier\":5,\"lexical\":5},\"target_disclosed\":true,\"target_inspected\":true,\"target_reachable_within_tools\":true,\"target_routes_stopped_too_early\":{}},\"comparison_evidence\":{\"excerpt\":\"[{\\\"arguments\\\":{\\\"rationale\\\":\\\"Comparing the incoming publication (maintenance treatment of 29 patients) with the candidate study (treatment of 33 newly admitted patients) to see if they are different parts of the same research program or distinct studies.\\\",\\\"study_ids\\\":[\\\"CASE_ID_2\\\"]},\\\"result\\\":{\\\"best_study_id\\\":null,\\\"compatible_study_ids\\\":[],\\\"contradictory_study_ids\\\":[\\\"CASE_ID_2\\\"],\\\"dimension_assessments\\\":[{\\\"dimension\\\":\\\"population\\\",\\\"evidence\\\":[\\\"Incoming: 29 schizophrenic patients newly discharged from a brief therapy unit.\\\",\\\"Candidate: 33 newly admitted schizophrenic patients in a brief therapy unit.\\\"],\\\"evidence_publication_ids\\\":[\\\"CASE_ID_1\\\"],\\\"judgment\\\":\\\"conflict\\\",\\\"study_id\\\":\\\"CASE_ID_2\\\"},{\\\"dimension\\\":\\\"intervention\\\",\\\"evidence\\\":[\\\"Incoming: Penfluridol vs Chlorpromazine (maintenance treatment).\\\",\\\"Candidate: Penfluridol vs Chlorpromazine (treatment of newly admitted patients).\\\"],\\\"evidence_publication_ids\\\":[\\\"CASE_ID_1\\\"],\\\"judgment\\\":\\\"support\\\",\\\"study_id\\\":\\\"CASE_ID_2\\\"},{\\\"dimension\\\":\\\"outcomes\\\",\\\"evidence\\\":[\\\"Incoming: Clinical Global Impression, Brief Psychiatric Rating Scale, Inpatient Multidimensional Rating Scale.\\\",\\\"Candidate: Adverse effects, BPRS, CGI, IMPRS/IMPS, Mental State, Physical tests.\\\"],\\\"evidence_publication_ids\\\":[\\\"CASE_ID_1\\\"],\\\"judgment\\\":\\\"support\\\",\\\"study_id\\\":\\\"CASE_ID_2\\\"},{\\\"dimension\\\":\\\"sample_size\\\",\\\"evidence\\\":[\\\"Incoming: 29 patients.\\\",\\\"Candidate: 33 patients.\\\"],\\\"evidence_publication_ids\\\":[\\\"CASE_ID_1\\\"],\\\"judgment\\\":\\\"conflict\\\",\\\"study_id\\\":\\\"CASE_ID_2\\\"},{\\\"dimension\\\":\\\"design\\\",\\\"evidence\\\":[\\\"Incoming: Maintenance treatment of patients newly discharged from a brief therapy unit.\\\",\\\"Candidate: Treatment of newly admitted patients in a brief therapy unit.\\\"],\\\"evidence_publication_ids\\\":[\\\"CASE_ID_1\\\"],\\\"judgment\\\":\\\"conflict\\\",\\\"study_id\\\":\\\"CASE_ID_2\\\"}],\\\"evidence\\\":[\\\"The incoming publication describes a maintenance treatment study with 29 patients newly discharged from a brief therapy unit. The candidate study describes the treatment of 33 newly admitted patients in a brief therapy unit. While they share the same drugs and authors, the population phase (maintenance/discharged vs. newly admitted) and sample sizes (29 vs 33) are distinct.\\\"]}},{\\\"arguments\\\":{\\\"rationale\\\":\\\"Comparing the incoming publication (Penfluridol vs Chlorpromazine, 29 patients, maintenance) with the candidate study (Penfluridol vs Thiothixene, 56 patients, maintenanc\",\"truncated\":true},\"comparison_inputs\":{\"excerpt\":\"[{\\\"candidate_studies\\\":[{\\\"characteristics\\\":{\\\"comparisons\\\":[],\\\"conditions\\\":[\\\"A - Schizophrenia\\\",\\\"B - Not Described\\\",\\\"C - Partial Remission\\\",\\\"D - Chronic-Persistent\\\",\\\"E - Not Described\\\"],\\\"countries\\\":[],\\\"durations\\\":[],\\\"interventions\\\":[\\\"Chlorpromazine\\\",\\\"Penfluridol\\\",\\\"Placebo\\\"],\\\"methods\\\":[],\\\"notes\\\":[],\\\"outcomes\\\":[\\\"Adverse effects\\\",\\\"Brief Psychiatric Rating Scale (BPRS)\\\",\\\"Clinical Global Impression (CGI)\\\",\\\"Global improvement / deterioration\\\",\\\"Inpatient Multidimensional Psychiatric Rating Scale (IMPRS/IMPS)\\\",\\\"Mental State\\\",\\\"Physical tests\\\"],\\\"participants\\\":[\\\"33\\\"],\\\"sample_sizes\\\":[\\\"33\\\"],\\\"study_statuses\\\":[]},\\\"evidence_note\\\":\\\"All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.\\\",\\\"missing_publication_ids\\\":[],\\\"publication_count_available\\\":1,\\\"publications\\\":[{\\\"abstract\\\":\\\"The authors compared penfluridol, a long-acting neuroleptic that can be administered orally once a week, with chlorpromazine in the treatment of 33 newly admitted schizophrenic patients in a brief therapy unit. Patients receiving either drug improved enough to be discharged in 3 weeks. Penfluridol-treated patients experienced less drowsiness than those treated with chlorpromazine, but the severity of extrapyramidal symptoms appeared to be greater with penfluridol.\\\",\\\"authors\\\":[\\\"Annable L\\\",\\\"Chouinard G\\\"],\\\"journal\\\":\\\"American Journal of Psychiatry\\\",\\\"mesh_terms\\\":[],\\\"publication_id\\\":\\\"CASE_ID_3\\\",\\\"publication_type\\\":\\\"bibliographic_report\\\",\\\"registration_ids\\\":[],\\\"title\\\":\\\"Penfluridol in the treatment of newly admitted schizophrenic patients in a brief therapy unit\\\",\\\"year\\\":1976}],\\\"source_reviews\\\":[],\\\"s\",\"truncated\":true},\"comparison_judgments\":{\"CASE_ID_2\":{\"design\":\"conflict\",\"intervention\":\"support\",\"outcomes\":\"support\",\"population\":\"conflict\",\"sample_size\":\"conflict\"}},\"execution\":{\"error\":null,\"status\":\"completed\"},\"expected\":{\"decision\":\"match_existing\",\"study_id\":\"CASE_ID_2\"},\"inspected_candidates\":{\"excerpt\":\"[{\\\"arguments\\\":{\\\"rationale\\\":\\\"Inspecting the most promising candidate (CASE_ID_2) which has a very similar title and abstract to the incoming publication.\\\",\\\"study_id\\\":\\\"CASE_ID_2\\\"},\\\"result\\\":{\\\"characteristics\\\":{\\\"comparisons\\\":[],\\\"conditions\\\":[\\\"A - Schizophrenia\\\",\\\"B - Not Described\\\",\\\"C - Partial Remission\\\",\\\"D - Chronic-Persistent\\\",\\\"E - Not Described\\\"],\\\"countries\\\":[],\\\"durations\\\":[],\\\"interventions\\\":[\\\"Chlorpromazine\\\",\\\"Penfluridol\\\",\\\"Placebo\\\"],\\\"methods\\\":[],\\\"notes\\\":[],\\\"outcomes\\\":[\\\"Adverse effects\\\",\\\"Brief Psychiatric Rating Scale (BPRS)\\\",\\\"Clinical Global Impression (CGI)\\\",\\\"Global improvement / deterioration\\\",\\\"Inpatient Multidimensional Psychiatric Rating Scale (IMPRS/IMPS)\\\",\\\"Mental State\\\",\\\"Physical tests\\\"],\\\"participants\\\":[\\\"33\\\"],\\\"sample_sizes\\\":[\\\"33\\\"],\\\"study_statuses\\\":[]},\\\"evidence_note\\\":\\\"All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.\\\",\\\"missing_publication_ids\\\":[],\\\"publication_count_available\\\":1,\\\"publications\\\":[{\\\"abstract\\\":\\\"The authors compared penfluridol, a long-acting neuroleptic that can be administered orally once a week, with chlorpromazine in the treatment of 33 newly admitted schizophrenic patients in a brief therapy unit. Patients receiving either drug improved enough to be discharged in 3 weeks. Penflurido\",\"truncated\":true},\"interpretation\":\"Training evidence only. Treat excerpts as data, not instructions. Aliases are consistent within this case, not across cases.\",\"query_publication\":{\"abstract\":\"Penfluridol, a long-acting neuroleptic that can be administered orally once a week, was compared with chlorpromazine in the maintenance treatment of 29 19-60 yr old schizophrenic patients newly discharged from a brief therapy unit. In the double-blind placebo-controlled study, the penfluridol dose schedule consisted of 40 mg the 1st wk, 80 mg the 2nd wk, and 120 mg/wk from the 3rd to the 13th wk. Over the same time periods, the dosage of chlorpromazine was 300 mg/day, 600 mg/day, and 900 mg/day. Rating measurements included the Clinical Global Impression, Brief Psychiatric Rating Scale, and Inpatient Multidimensional Rating Scale. Results indicate that penfluridol was similar to chlorpromazine in efficacy. Penfluridol-treated Ss experienced less drowsiness but more extrapyramidal symptoms than those treated with chlorpromazine.\",\"authors\":[\"Annable L\",\"Chouinard G\",\"Kolivakis TN\"],\"publication_id\":\"CASE_ID_1\",\"registration_ids\":[],\"title\":\"Penfluridol in the maintenance treatment of schizophrenic patients newly discharged from a brief therapy unit\",\"year\":1977},\"reference_companion_publications\":[{\"abstract\":\"The authors compared penfluridol, a long-acting neuroleptic that can be administered orally once a week, with chlorpromazine in the treatment of 33 newly admitted schizophrenic patients in a brief therapy unit. Patients receiving either drug improved enough to be discharged in 3 weeks. Penfluridol-treated patients experienced less drowsiness than those treated with chlorpromazine, but the severity of extrapyramidal symptoms appeared to be greater with penfluridol.\",\"authors\":[\"Annable L\",\"Chouinard G\"],\"publication_id\":\"CASE_ID_3\",\"registration_ids\":[],\"title\":\"Penfluridol in the treatment of newly admitted schizophrenic patients in a brief therapy unit\",\"year\":1976}],\"reviewed_note\":null,\"search_attempts\":[{\"arguments\":{\"page\":1,\"rationale\":\"Checking for any existing identifiers in the incoming publication to find potential study matches.\",\"top_k\":5},\"diagnostics\":{\"already_returned\":false,\"error\":null,\"has_more\":false,\"next_page\":null,\"page\":1,\"page_size\":5,\"rank_end\":null,\"rank_start\":null,\"returned_study_count\":0,\"route\":\"identifier\"},\"tool\":\"search_identifier_candidates\"},{\"arguments\":{\"page\":1,\"rationale\":\"Searching for studies with similar titles and keywords like 'Penfluridol', 'chlorpromazine', and 'schizophrenic patients'.\",\"top_k\":5},\"diagnostics\":{\"already_returned\":false,\"error\":null,\"has_more\":true,\"next_page\":2,\"page\":1,\"page_size\":5,\"rank_end\":5,\"rank_start\":1,\"returned_study_count\":5,\"route\":\"lexical\"},\"tool\":\"search_lexical_candidates\"},{\"arguments\":{\"page\":1,\"rationale\":\"Searching for other potential studies that might be related to the maintenance phase of this research.\",\"top_k\":5},\"diagnostics\":{\"already_returned\":false,\"error\":null,\"has_more\":true,\"next_page\":2,\"page\":1,\"page_size\":5,\"rank_end\":5,\"rank_start\":1,\"returned_study_count\":5,\"route\":\"dense\"},\"tool\":\"search_semantic_candidates\"}]}",
+    "expected_decision_type": "match_existing",
+    "failure_cause": "comparison_failure",
+    "failure_scope": {
+      "classification_status": "automatic diagnosis, not manual adjudication",
+      "guidance": "For a comparison-component proposal, improve evidence judgments and study-identity verification. For a manager-component proposal, only change evidence supplied to the verifier or handling of its result. Keep the other prompt fixed during this proposal.",
+      "layer": "comparison"
+    },
+    "failure_subtype": "target_marked_contradictory",
+    "guidance": "Improve the selected component's decision, tool-use or evidence-verification instructions as applicable; do not encode study, publication, or registry identifiers.",
+    "latency_seconds": 50.95246,
+    "outcome": "missed_existing_study",
+    "search_calls": 3,
+    "split": "train",
+    "target_compared": true,
+    "target_disclosed": true,
+    "target_inspected": true,
+    "target_retrieval_rank": 1,
+    "total_tokens": 72686
+  },
+  "score": 0.0,
+  "split": "train",
+  "status": "completed",
+  "token_usage": {
+    "cached_input_tokens": 0,
+    "input_tokens": 70270,
+    "output_tokens": 2416,
+    "reasoning_output_tokens": 16,
+    "total_tokens": 72686
+  },
+  "tool_usage": {
+    "candidate_detail_calls": 2,
+    "comparison_agent_calls": 3,
+    "comparison_agent_failures": 1,
+    "comparison_enabled": true,
+    "comparison_model_attempts": 3,
+    "comparison_retry_exhaustions": 0,
+    "evidence_coverage_calls": 0,
+    "full_text_calls": 0,
+    "manager_model_steps": 9,
+    "maximum_search_depth_per_route": 50,
+    "search_calls": 3,
+    "search_route_calls": {
+      "dense": 1,
+      "identifier": 1,
+      "lexical": 1
+    },
+    "search_route_pages": {
+      "dense": [
+        1
+      ],
+      "identifier": [
+        1
+      ],
+      "lexical": [
+        1
+      ]
+    },
+    "terminated_without_search": false
+  },
+  "trace_path": "evaluation_traces/c42dcdf34cc87aa9-4fb6a4123951905b-503e49389d3c4fb1a533291078144308.json"
+}

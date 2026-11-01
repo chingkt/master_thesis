@@ -1,0 +1,7 @@
+{
+  "response_producer": "LLM: Gemma analyst",
+  "response_provenance": "Saved raw_response text wrapped in a content field for JSON display.",
+  "call": 3,
+  "programmatic_artifact_read_results": [],
+  "note": "Artifact read results are returned by program code after the analyst response; they are not generated evidence from the LLM."
+}

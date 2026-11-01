@@ -1,0 +1,118 @@
+[paths]
+pdf_store_dir = ".cache/pdf_stores/alessandro_pdfs"
+final_dir = ".cache/reproducible_pipeline/07_final"
+work_dir = ".cache/study_matcher"
+
+[dataset]
+name = "alessandro"
+source = "alessandro_json"
+input_path = ".cache/alessandro_data/studies_dataset.json"
+ambiguous_publication_policy = "exclude_affected_studies"
+
+[sample]
+name = "alessandro-seed-sweep-2k-v1"
+seed = "study-matcher-alessandro-seed-sweep-2k-v1"
+multi_studies = 1000
+singleton_studies = 1000
+exclusion_manifests = [
+  ".cache/study_matcher/samples/alessandro-mvp/manifest.json",
+  ".cache/study_matcher/prompt_optimization/datasets/alessandro-manager-1k-v1/manifest.json",
+]
+
+[embedding]
+provider = "openai"
+model = "text-embedding-3-small"
+dimensions = 1536
+
+[qdrant]
+url = "${QDRANT_URL}"
+collection_prefix = "alessandro_sweep_2k"
+timeout_seconds = 30
+
+[agent]
+comparison_mode = "pairwise"
+comparison_enabled = true
+provider = "${MATCHER_LLM_PROVIDER}"
+model = "${MATCHER_LLM_MODEL}"
+base_url = "${GEMMA_BASE_URL}"
+api_key_env = "GEMMA_API_KEY"
+use_responses_api = false
+reasoning_effort = "none"
+temperature = 0.0
+context_compaction_enabled = false
+context_window_tokens = 262144
+context_trigger_tokens = 18000
+context_keep_tool_results = 2
+max_steps = 24
+comparison_max_attempts = 3
+default_top_k = 10
+max_top_k = 20
+max_search_depth = 50
+timeout_seconds = 120
+max_retries = 2
+evaluation_workers = 8
+
+[retrieval]
+dense_enabled = true
+lexical_enabled = true
+identifier_enabled = true
+participants_enabled = true
+intervention_enabled = true
+condition_enabled = true
+outcome_enabled = true
+lexical_candidate_multiplier = 5
+
+[evidence]
+minimum_create_new_search_depth = 10
+minimum_candidates_to_inspect = 3
+require_comparison_for_create_new = true
+full_text_enabled = true
+full_text_max_snippets = 3
+full_text_excerpt_chars = 1200
+full_text_max_pages = 100
+
+[failure_analysis]
+audit_top_k = 100
+manual_review_all_failures = true
+
+[prompt_optimization]
+reflection_reasoning_effort = "high"
+reflection_max_output_tokens = 16384
+analyst_reasoning_effort = "high"
+analyst_max_output_tokens = 16384
+failure_analysis_max_calls = 20
+failure_analysis_max_read_chars = 300000
+failure_analysis_page_chars = 24000
+regression_replay_size = 32
+regression_max_regressions = 0
+failure_analysis_enabled = true
+name = "alessandro-manager-frozen-pairwise-c3-1k-v1"
+seed = "study-matcher-manager-frozen-pairwise-c3-v1"
+source_sample = "alessandro-seed-sweep-2k-v1"
+source_run = "alessandro-pairwise-v3-c3-sweep2000"
+optimization_studies = 1000
+validation_fraction = 0.20
+validation_existing_fraction = 0.50
+reflection_model = "openai/${MATCHER_LLM_MODEL}"
+max_metric_calls = 10000
+max_candidate_proposals = 50
+max_workers = 8
+reflection_minibatch_size = 32
+require_full_train_coverage = true
+skip_perfect_score = true
+cache_evaluation = true
+max_prompt_chars = 16000
+
+[cost]
+currency = "USD"
+pricing_as_of = "2026-08-14"
+llm_provider = "${MATCHER_LLM_PROVIDER}"
+llm_model = "${MATCHER_LLM_MODEL}"
+llm_input_usd_per_million = 0.0
+llm_cached_input_usd_per_million = 0.0
+llm_output_usd_per_million = 0.0
+embedding_provider = "openai"
+embedding_model = "text-embedding-3-small"
+embedding_input_usd_per_million = 0.02
+llm_pricing_url = ""
+embedding_pricing_url = "https://developers.openai.com/api/docs/models/text-embedding-3-small"

@@ -388,8 +388,9 @@ exact-match performance.
 Prompt optimization must not use the 100-query MVP test set as both training data
 and reported evaluation data. Optimization and validation studies are sampled
 from additional MeSH-corpus studies, with disjoint study-level splits and fixed
-seeds. The existing 100-query benchmark remains an untouched test set. Dataset
-construction also audits whether a withheld publication leaves meaningful
+seeds. The existing 100-query benchmark remains held out from GEPA, although
+earlier matcher development used it, so it is not a pristine research test.
+Dataset construction also audits whether a withheld publication leaves meaningful
 searchable evidence. Impossible or questionable associations are reported
 separately and cannot teach the optimizer to make unsupported matches.
 
@@ -401,7 +402,7 @@ Each optimization run stores:
   configuration;
 - every candidate score and trace-derived feedback record;
 - optimization and task-model token usage and estimated cost;
-- baseline and optimized metrics on the same untouched test set.
+- baseline and optimized metrics on the same held-out MVP set.
 
 Initial runs use a small metric-call budget and low parallelism to validate the
 evaluator. Full optimization begins only after baseline reproducibility,
@@ -561,28 +562,52 @@ docker compose -f docker-compose.matcher.yml up -d
   --query-id query:pmid:31503147
 ```
 
+Index builds use a persistent SQLite embedding cache at
+`.cache/study_matcher/embedding_cache.sqlite3`. A cache key includes provider,
+model, dimensions, vector name, and the hash of the exact embedding input.
+Before requesting any new embeddings, indexing imports matching vectors from
+existing compatible Qdrant matcher collections, including the old MVP index.
+Legacy single-vector collections can supply the general vector when their
+provider, model, dimensions, and exact input hash match; they cannot supply
+the four newer aspect vectors.
+New vectors are committed to SQLite after each embedding batch and before the
+active Qdrant collection is replaced. Rebuilding an index or adding a new
+sample therefore embeds only missing or changed inputs. The index manifest
+records imported, reused, and newly embedded vector counts; its estimated
+embedding tokens now cover only newly requested inputs. Each publication has
+up to five distinct inputs: general, participants, intervention, condition,
+and outcome. The cache is shared by matcher samples and GEPA splits using the
+same `paths.work_dir`; preserve it or a compatible Qdrant collection to avoid
+re-embedding after local data cleanup. Normal matcher and diagnostic runs use
+stored query vectors and do not call the embedding API. A fully cached index
+build does not need `OPENAI_API_KEY`; an uncached input fails with a clear
+credential error before the active collection is replaced.
+
 ### Direct GEPA prompt optimization
 
 The manager system prompt is the only optimized component in the first
 experiment. The comparison-subagent prompt, tools, response schema, embedding
-model, and retrieval configuration remain fixed. The original 100-study MVP
-sample is an untouched test set. Optimization uses an additional deterministic,
-study-disjoint sample with 120 training studies and 30 validation studies. Each
-split is drawn jointly from the full eligible study pool; multi-publication and
-singleton studies are neither sampled nor optimized separately. A single
-proportional stratification includes expected decision type alongside MeSH
-category, query-year range, and WHO availability so that the smaller validation
-split still represents both matching outcomes without imposing fixed quotas.
+model, and retrieval configuration remain fixed. The original 100-study
+Alessandro MVP sample is excluded from GEPA. Optimization uses an additional
+deterministic, study-disjoint Alessandro sample with 800 training studies and
+200 validation studies. Training is sampled proportionally. Validation reserves
+equal numbers of multi-publication (`match_existing`) and singleton
+(`create_new`) studies, with proportional stratification within each class by
+population category and query-year range. After retrieval auditing,
+any excess eligible cases from one class are held in reserve so GEPA's
+validation score remains balanced.
 
 ```bash
 .venv/bin/pip install -r requirements-optimizer.txt
 
-.venv/bin/python matcher.py optimize-prepare --config matcher.toml
-.venv/bin/python matcher.py optimize-index --config matcher.toml
-.venv/bin/python matcher.py optimize-prompt --config matcher.toml \
-  --run-id manager-prompt-v1 --budget 300
-.venv/bin/python matcher.py optimize-evaluate --config matcher.toml \
-  --optimization-run manager-prompt-v1
+.venv/bin/python matcher.py optimize-prepare --config matcher.alessandro.toml
+.venv/bin/python matcher.py optimize-index --config matcher.alessandro.toml
+.venv/bin/python matcher.py optimize-prompt --config matcher.alessandro.toml \
+  --run-id alessandro-manager-1k-v1 --budget 8000
+.venv/bin/python matcher.py optimize-evaluate --config matcher.alessandro.toml \
+  --optimization-run alessandro-manager-1k-v1 --prompt seed
+.venv/bin/python matcher.py optimize-evaluate --config matcher.alessandro.toml \
+  --optimization-run alessandro-manager-1k-v1 --prompt best
 ```
 
 `optimize-prepare` is offline. `optimize-index` calls the configured embedding
@@ -599,16 +624,21 @@ or excessive text are rejected. The reflection feedback discloses failure type,
 retrieval rank, inspection/comparison coverage, and tool counts, but not study,
 publication, or registry identifiers.
 
-The default live run evaluates at most 300 matcher cases and proposes at most
-eight new prompts. Reflection skips cases on which the current prompt is already
+The configured run evaluates at most 8,000 matcher cases and proposes at most
+25 new prompts. Reflection skips cases on which the current prompt is already
 perfect, concentrating proposals on observed failures. Every accepted proposal
-is still evaluated against the complete validation split.
+is still evaluated against the complete validation split. See
+[`prompt_optimization.md`](prompt_optimization.md) for scaling, evaluation, and
+full-corpus limitations.
 
 `evaluate` always writes `cost_estimate.json` beside the run metrics. The
 standalone estimator recalculates the same report without rerunning retrieval
 or the agents. Pricing is configured in `matcher.toml`, including its effective
 date and source URLs, so changing provider or model requires an explicit rate
-update instead of silently applying an incompatible price.
+update instead of silently applying an incompatible price. The run's embedding
+cost is zero because it uses stored query vectors. The separate
+`index_build_embedding` field shows the one-time estimate from the last index
+build; do not sum that field across multiple runs using the same index.
 
 The public `evaluate` command also generates a metrics dashboard and three
 deterministically selected case-study SVGs: a correct existing-study match, an

@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="05_analyst_reflector_interfaces" name="Binary optimization: exactly what crosses each interface">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1654" pageHeight="2339" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="diagram_title" parent="1" vertex="1" value="Binary optimization: exactly what crosses each interface&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Gold labels exist outside task input. Complete prepared evidence can be read by the analyst; reflector feedback is bounded.&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;whiteSpace=wrap;">
+          <mxGeometry x="40" y="10" width="4000" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="node_row" parent="1" vertex="1" value="&lt;b&gt;Dataset row: wrapper + task input&lt;/b&gt;&lt;br&gt;Wrapper: example_id, split, source/query IDs, expected label&lt;br&gt;input: identity_question, query_publication, candidate_study, excerpts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="120" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_task" parent="1" vertex="1" value="&lt;b&gt;Gemma task call&lt;/b&gt;&lt;br&gt;ONLY input + current comparison prompt + StudyVerification schema&lt;br&gt;No expected label, mining outcome, analyst or diagnostics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="500" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_score" parent="1" vertex="1" value="&lt;b&gt;PairwiseEvaluator / judge_pair&lt;/b&gt;&lt;br&gt;Output versus expected_same_study + citation ownership&lt;br&gt;Return numeric utility AND structured feedback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="880" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_observed" parent="1" vertex="1" value="&lt;b&gt;Observed records: exact parent + train only&lt;/b&gt;&lt;br&gt;Latest recorded observation per example&lt;br&gt;May include earlier minibatches and replay; not all prior runs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="1260" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_analysis" parent="1" vertex="1" value="&lt;b&gt;Analyst initial request&lt;/b&gt;&lt;br&gt;Objective, current prompt, schema, exact errors/diagnostics&lt;br&gt;Observed counts + case index; select up to 4 failures + 2 successes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="1700" width="600" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="node_read" parent="1" vertex="1" value="&lt;b&gt;Analyst read request JSON&lt;/b&gt;&lt;br&gt;action=read; 1..4 requests&lt;br&gt;case=E#, section, study_id if candidate, offset / optional find" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="2600" y="1920" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_readserver" parent="1" vertex="1" value="&lt;b&gt;Local evidence reader&lt;/b&gt;&lt;br&gt;query / candidate / input / output / errors&lt;br&gt;diagnostics / execution / reference; paginated with read receipts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="2600" y="1500" width="600" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="node_finish" parent="1" vertex="1" value="&lt;b&gt;Analyst finish JSON&lt;/b&gt;&lt;br&gt;Assessments: observation, alternative_explanation, uncertainty&lt;br&gt;recommendation: cases, reason, change, test; control_comparison&lt;br&gt;Or recommendation=null + no_change_reason" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="2300" width="600" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="node_filter" parent="1" vertex="1" value="&lt;b&gt;Evidence coverage and scope checks&lt;/b&gt;&lt;br&gt;Attach technical facts + receipts; enforce complete relevant reads&lt;br&gt;Only findings with prompt_actionable=true are forwarded" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#c2410c;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="2700" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_feedback" parent="1" vertex="1" value="&lt;b&gt;Minibatch feedback: bounded excerpts&lt;/b&gt;&lt;br&gt;Outcomes + output + exact errors + technical diagnostics&lt;br&gt;Reference boolean; query/candidate snippets; explicit truncation flags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="600" y="2500" width="600" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="node_writer" parent="1" vertex="1" value="&lt;b&gt;Reflector request sections&lt;/b&gt;&lt;br&gt;OBJECTIVE; OUTPUT SCHEMA; ERROR DEFINITIONS&lt;br&gt;CURRENT PROMPT; MINIBATCH COUNTS&lt;br&gt;OPTIONAL TRAINING ANALYSIS; TRAINING FEEDBACK" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#faf5ff;strokeColor=#9333ea;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="3160" width="600" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="node_proposal" parent="1" vertex="1" value="&lt;b&gt;Reflector output JSON&lt;/b&gt;&lt;br&gt;failure_pattern; proposed_change; expected_effect&lt;br&gt;regression_risk; preserve; prompt = full replacement text" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="3600" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_quality" parent="1" vertex="1" value="&lt;b&gt;Parse and validate proposal&lt;/b&gt;&lt;br&gt;Hypothesis saved for audit; only replacement prompt&lt;br&gt;becomes candidate task instructions after checks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#c2410c;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1600" y="3980" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_boundary" parent="1" vertex="1" value="&lt;b&gt;Evidence-access boundary&lt;/b&gt;&lt;br&gt;Labels help scoring and training diagnosis, not deployment evidence&lt;br&gt;E# = analyst case handle; S# / P# = packet-local study/publication IDs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffbeb;strokeColor=#a16207;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="2700" y="120" width="600" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0" parent="1" edge="1" source="node_row" target="node_task" value="row.input only" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_1" parent="1" edge="1" source="node_row" target="node_score" value="expected label outside task" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.25;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1300" y="210" />
+              <mxPoint x="1300" y="925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_2" parent="1" edge="1" source="node_task" target="node_score" value="output + trace + usage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3" parent="1" edge="1" source="node_score" target="node_observed" value="save records" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_4" parent="1" edge="1" source="node_score" target="node_feedback" value="current training minibatch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.75;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="1015" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_5" parent="1" edge="1" source="node_observed" target="node_analysis" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_6" parent="1" edge="1" source="node_analysis" target="node_read" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.7;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2900" y="1840" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_7" parent="1" edge="1" source="node_read" target="node_readserver" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.75;exitY=0;exitPerimeter=0;entryX=0.75;entryY=1;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_8" parent="1" edge="1" source="node_readserver" target="node_analysis" value="reads + errors + next_offset + coverage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.3;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2400" y="1600" />
+              <mxPoint x="2400" y="1760" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_9" parent="1" edge="1" source="node_analysis" target="node_finish" value="finish when ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_10" parent="1" edge="1" source="node_finish" target="node_filter" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_11" parent="1" edge="1" source="node_filter" target="node_analysis" value="one repair opportunity if calls remain" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1450" y="2790" />
+              <mxPoint x="1450" y="1800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_12" parent="1" edge="1" source="node_filter" target="node_writer" value="eligible findings; raw assessments withheld" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_13" parent="1" edge="1" source="node_feedback" target="node_writer" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.25;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="3070" />
+              <mxPoint x="1750" y="3070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_14" parent="1" edge="1" source="node_writer" target="node_proposal" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_15" parent="1" edge="1" source="node_proposal" target="node_quality" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_16" parent="1" edge="1" source="node_quality" target="node_task" value="eligible replacement used for new evaluations" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3700" y="4070" />
+              <mxPoint x="3700" y="590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_17" parent="1" edge="1" source="node_row" target="node_boundary" value="supervised training boundary" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

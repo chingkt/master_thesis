@@ -47,6 +47,29 @@ terminal, then check `git --version`, `make --version`, `python3 --version`, and
 `uv --version`. User-level `python` and `python3` links point to Python 3.12.9,
 so they do not invoke macOS's unavailable developer-tools placeholder.
 
+### Repeated Command Line Tools dialog from VS Code
+
+VS Code was opened before standalone Git was installed. Its built-in Git
+extension now uses the configured Git 2.56.0, but the separate agent host was
+still running with a GUI PATH that omitted user tools. The VS Code `agenthost.log`
+showed repeated `git rev-parse --show-toplevel` failures from `xcode-select`,
+which caused the macOS install dialog.
+
+A user-level LaunchAgent at
+`~/Library/LaunchAgents/com.kei.thesis-git-path.plist` now adds only
+`~/.local/share/thesis-gui-bin` ahead of Apple's system paths for newly
+launched GUI apps. That directory contains a `git` link to the working
+standalone executable. The LaunchAgent has been bootstrapped in the current GUI
+session and will load at login. Check its effective PATH with
+`launchctl print gui/$(id -u) | grep 'PATH =>'` and check Git with
+`~/.local/share/thesis-gui-bin/git --version`.
+
+**Fully quit VS Code with Command-Q and reopen it** so its agent host inherits
+the updated GUI PATH. A window reload alone may retain the old app environment.
+The same applies to any other GUI app opened before the change. The standalone
+Git works without Apple's Command Line Tools; the macOS dialog does not mean the
+repository lacks Git. The Apple installer is still unavailable on this laptop.
+
 ## Data, environment, and matcher
 
 Keep credentials in the ignored `.env`; use `.env.example` as a template on a

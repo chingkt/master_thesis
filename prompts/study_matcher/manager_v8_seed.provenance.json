@@ -1,0 +1,6 @@
+{
+  "change": "Replace contradictory blanket ban on identifiers in manager output with permission to emit tool-visible IDs required by the schema. Search policy unchanged. Whitespace-idempotent runtime contract avoids duplicate instructions.",
+  "seed_sha256": "d564e87d3392c28b8f17e12ba3ebac86954af766b3b68d56d5226721190336b3",
+  "source": ".cache/study_matcher/prompt_optimization/runs/alessandro-manager-direct-c8-analyst-v6/best_prompt.txt",
+  "source_sha256": "e00a553e22ffbda04254d283a73f2de9ed2429dad9b4790a650c53dc02348d92"
+}

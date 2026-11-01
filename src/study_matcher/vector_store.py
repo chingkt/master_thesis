@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import json
 import math
+import os
 import re
 import threading
 import uuid
@@ -20,6 +20,7 @@ from .aspects import (
 )
 from .config import MatcherConfig
 from .dataset import PROFILE_SCHEMA_VERSION
+from .embedding_cache import EmbeddingCache
 from .io import read_jsonl, sha256_text, write_json
 from .retrieval import (
     PublicationEvidenceIndex,
@@ -64,6 +65,8 @@ def create_embedding_client(config: MatcherConfig) -> Embeddings:
         raise ValueError(
             f"MVP supports embedding provider 'openai', got {config.embedding.provider!r}"
         )
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise ValueError("OPENAI_API_KEY is required for uncached embeddings")
     from langchain_openai import OpenAIEmbeddings
 
     return OpenAIEmbeddings(
@@ -112,6 +115,114 @@ def estimate_embedding_tokens(texts: Sequence[str], model: str) -> int:
     return _embedding_token_estimate(texts, model)[0]
 
 
+def _publication_vector_texts(row: dict[str, Any]) -> dict[str, str]:
+    return {
+        GENERAL_VECTOR_NAME: str(row["embedding_text"]),
+        **{aspect: aspect_embedding_text(row, aspect) for aspect in ASPECTS},
+    }
+
+
+def _import_existing_vectors(
+    cache: EmbeddingCache,
+    client: QdrantClient,
+    config: MatcherConfig,
+    publications: list[dict[str, Any]],
+    *,
+    batch_size: int = 256,
+) -> int:
+    """Recover matching vectors from existing matcher collections before rebuilding."""
+    model_name = re.sub(r"[^a-z0-9]+", "_", config.embedding.model.casefold()).strip("_")
+    collection_prefix = f"{config.qdrant.collection_prefix}_{model_name}_"
+    imported = 0
+    collections = sorted(
+        item.name
+        for item in client.get_collections().collections
+        if item.name.startswith(collection_prefix)
+    )
+    compatible_collections: list[tuple[str, set[str]]] = []
+    for name in collections:
+        info = client.get_collection(name)
+        metadata = info.config.metadata or {}
+        if (
+            metadata.get("embedding_provider") != config.embedding.provider
+            or metadata.get("embedding_model") != config.embedding.model
+        ):
+            continue
+        vector_params = info.config.params.vectors
+        if isinstance(vector_params, dict):
+            available = {
+                vector_name
+                for vector_name in ASPECT_VECTOR_NAMES
+                if vector_name in vector_params
+                and vector_params[vector_name].size == config.embedding.dimensions
+            }
+        else:
+            available = (
+                {GENERAL_VECTOR_NAME}
+                if vector_params.size == config.embedding.dimensions
+                else set()
+            )
+        if not available:
+            continue
+        compatible_collections.append((name, available))
+    for start in range(0, len(publications), batch_size):
+        inputs = {
+            str(row["publication_id"]): _publication_vector_texts(row)
+            for row in publications[start : start + batch_size]
+        }
+        for name, available in compatible_collections:
+            missing_ids = [
+                publication_id
+                for publication_id, vector_texts in inputs.items()
+                if any(
+                    cache.get(vector_name, text) is None
+                    for vector_name, text in vector_texts.items()
+                    if vector_name in available
+                )
+            ]
+            if not missing_ids:
+                break
+            points = client.retrieve(
+                collection_name=name,
+                ids=[point_id(publication_id) for publication_id in missing_ids],
+                with_payload=True,
+                with_vectors=True,
+            )
+            for point in points:
+                payload = point.payload or {}
+                publication_id = str(payload.get("publication_id") or "")
+                vector_texts = inputs.get(publication_id)
+                if vector_texts is None:
+                    continue
+                if point_id(publication_id) != str(point.id):
+                    continue
+                aspect_hashes = payload.get("aspect_embedding_text_sha256") or {}
+                point_vectors = (
+                    point.vector
+                    if isinstance(point.vector, dict)
+                    else {GENERAL_VECTOR_NAME: point.vector}
+                )
+                for vector_name, text in vector_texts.items():
+                    if vector_name not in available:
+                        continue
+                    expected_hash = sha256_text(text)
+                    stored_hash = (
+                        payload.get("embedding_text_sha256")
+                        if vector_name == GENERAL_VECTOR_NAME
+                        else aspect_hashes.get(vector_name)
+                    )
+                    vector = point_vectors.get(vector_name)
+                    if (
+                        stored_hash == expected_hash
+                        and isinstance(vector, list)
+                        and cache.get(vector_name, text) is None
+                    ):
+                        cache.put(vector_name, text, vector)
+                        imported += 1
+            cache.commit()
+    return imported
+
+
 def build_index(
     config: MatcherConfig,
     *,
@@ -121,7 +232,6 @@ def build_index(
     sample_dir: Path | None = None,
     collection_namespace: str | None = None,
 ) -> dict[str, Any]:
-    embedder = embedding_client or create_embedding_client(config)
     client = qdrant_client or create_qdrant_client(config)
     source_dir = sample_dir or config.sample_dir
     publications, publication_to_study = _load_sample(config, source_dir)
@@ -129,104 +239,115 @@ def build_index(
     if not eligible:
         raise ValueError("Sample has no embedding-eligible publications")
     name = collection_name(config, collection_namespace)
-    embedding_texts = [str(row["embedding_text"]) for row in eligible]
-    texts_by_vector = {
-        GENERAL_VECTOR_NAME: embedding_texts,
-        **{
-            aspect: [aspect_embedding_text(row, aspect) for row in eligible]
-            for aspect in ASPECTS
-        },
+    new_texts_by_vector: dict[str, list[str]] = {
+        vector_name: [] for vector_name in ASPECT_VECTOR_NAMES
     }
-    token_estimates_by_vector = {
-        vector_name: _embedding_token_estimate(texts, config.embedding.model)[0]
-        for vector_name, texts in texts_by_vector.items()
-    }
-    estimated_embedding_input_tokens, embedding_token_estimation_method = _embedding_token_estimate(
-        [text for texts in texts_by_vector.values() for text in texts],
-        config.embedding.model,
-    )
-    if client.collection_exists(name):
-        client.delete_collection(name)
-    client.create_collection(
-        collection_name=name,
-        vectors_config={
-            vector_name: models.VectorParams(
-                size=config.embedding.dimensions,
-                distance=models.Distance.COSINE,
-            )
-            for vector_name in ASPECT_VECTOR_NAMES
-        },
-        metadata={
-            "index_schema_version": INDEX_SCHEMA_VERSION,
-            "profile_schema_version": PROFILE_SCHEMA_VERSION,
-            "aspect_embedding_schema_version": ASPECT_EMBEDDING_SCHEMA_VERSION,
-            "embedding_provider": config.embedding.provider,
-            "embedding_model": config.embedding.model,
-        },
-    )
-    try:
-        client.create_payload_index(
-            collection_name=name,
-            field_name="study_id",
-            field_schema=models.PayloadSchemaType.KEYWORD,
-        )
-        client.create_payload_index(
-            collection_name=name,
-            field_name="publication_id",
-            field_schema=models.PayloadSchemaType.KEYWORD,
-        )
-    except (NotImplementedError, ValueError):
-        # Qdrant's in-memory test backend does not implement payload indexes.
-        pass
-    indexed = 0
-    for start in range(0, len(eligible), batch_size):
-        rows = eligible[start : start + batch_size]
-        vectors_by_name = {
-            GENERAL_VECTOR_NAME: embedder.embed_documents(
-                [str(row["embedding_text"]) for row in rows]
-            ),
-            **{
-                aspect: embedder.embed_documents(
-                    [aspect_embedding_text(row, aspect) for row in rows]
-                )
-                for aspect in ASPECTS
-            },
+    imported_vector_count = 0
+    embedded_vector_count = 0
+    cache_path = config.paths.work_dir / "embedding_cache.sqlite3"
+    with EmbeddingCache(
+        cache_path,
+        provider=config.embedding.provider,
+        model=config.embedding.model,
+        dimensions=config.embedding.dimensions,
+    ) as cache:
+        imported_vector_count = _import_existing_vectors(cache, client, config, eligible)
+        embedder = embedding_client
+        # Complete and persist all paid work before replacing the active collection.
+        for start in range(0, len(eligible), batch_size):
+            rows = eligible[start : start + batch_size]
+            row_inputs = [_publication_vector_texts(row) for row in rows]
+            for vector_name in ASPECT_VECTOR_NAMES:
+                missing_texts = list(dict.fromkeys(
+                    vector_texts[vector_name]
+                    for vector_texts in row_inputs
+                    if cache.get(vector_name, vector_texts[vector_name]) is None
+                ))
+                if not missing_texts:
+                    continue
+                if embedder is None:
+                    embedder = create_embedding_client(config)
+                vectors = embedder.embed_documents(missing_texts)
+                if len(vectors) != len(missing_texts):
+                    raise ValueError("Embedding provider returned the wrong number of vectors")
+                for text, vector in zip(missing_texts, vectors, strict=True):
+                    cache.put(vector_name, text, vector)
+                cache.commit()
+                new_texts_by_vector[vector_name].extend(missing_texts)
+                embedded_vector_count += len(missing_texts)
+        token_estimates_by_vector = {
+            vector_name: _embedding_token_estimate(texts, config.embedding.model)[0]
+            for vector_name, texts in new_texts_by_vector.items()
         }
-        if any(len(vectors) != len(rows) for vectors in vectors_by_name.values()):
-            raise ValueError("Embedding provider returned the wrong number of vectors")
-        points = []
-        for row_index, row in enumerate(rows):
-            publication_vectors = {
-                vector_name: vectors[row_index]
-                for vector_name, vectors in vectors_by_name.items()
-            }
-            for vector_name, vector in publication_vectors.items():
-                if len(vector) != config.embedding.dimensions:
-                    raise ValueError(
-                        f"Embedding dimension mismatch for {row['publication_id']} "
-                        f"vector {vector_name}: expected {config.embedding.dimensions}, "
-                        f"got {len(vector)}"
-                    )
-            publication_id = str(row["publication_id"])
-            points.append(
-                models.PointStruct(
-                    id=point_id(publication_id),
-                    vector=publication_vectors,
-                    payload={
-                        "publication_id": publication_id,
-                        "publication_type": row["publication_type"],
-                        "study_id": publication_to_study[publication_id],
-                        "year": row.get("year"),
-                        "embedding_text_sha256": row["embedding_text_sha256"],
-                        "aspect_embedding_text_sha256": {
-                            aspect: sha256_text(aspect_embedding_text(row, aspect))
-                            for aspect in ASPECTS
-                        },
-                    },
+        estimated_embedding_input_tokens, embedding_token_estimation_method = _embedding_token_estimate(
+            [text for texts in new_texts_by_vector.values() for text in texts],
+            config.embedding.model,
+        )
+        if client.collection_exists(name):
+            client.delete_collection(name)
+        client.create_collection(
+            collection_name=name,
+            vectors_config={
+                vector_name: models.VectorParams(
+                    size=config.embedding.dimensions,
+                    distance=models.Distance.COSINE,
                 )
+                for vector_name in ASPECT_VECTOR_NAMES
+            },
+            metadata={
+                "index_schema_version": INDEX_SCHEMA_VERSION,
+                "profile_schema_version": PROFILE_SCHEMA_VERSION,
+                "aspect_embedding_schema_version": ASPECT_EMBEDDING_SCHEMA_VERSION,
+                "embedding_provider": config.embedding.provider,
+                "embedding_model": config.embedding.model,
+            },
+        )
+        try:
+            client.create_payload_index(
+                collection_name=name,
+                field_name="study_id",
+                field_schema=models.PayloadSchemaType.KEYWORD,
             )
-        client.upsert(collection_name=name, points=points, wait=True)
-        indexed += len(points)
+            client.create_payload_index(
+                collection_name=name,
+                field_name="publication_id",
+                field_schema=models.PayloadSchemaType.KEYWORD,
+            )
+        except (NotImplementedError, ValueError):
+            # Qdrant's in-memory test backend does not implement payload indexes.
+            pass
+        indexed = 0
+        for start in range(0, len(eligible), batch_size):
+            rows = eligible[start : start + batch_size]
+            points = []
+            for row in rows:
+                publication_id = str(row["publication_id"])
+                vector_texts = _publication_vector_texts(row)
+                publication_vectors = {
+                    vector_name: cache.get(vector_name, text)
+                    for vector_name, text in vector_texts.items()
+                }
+                if any(vector is None for vector in publication_vectors.values()):
+                    raise ValueError(f"Embedding cache incomplete for {publication_id}")
+                points.append(
+                    models.PointStruct(
+                        id=point_id(publication_id),
+                        vector=publication_vectors,
+                        payload={
+                            "publication_id": publication_id,
+                            "publication_type": row["publication_type"],
+                            "study_id": publication_to_study[publication_id],
+                            "year": row.get("year"),
+                            "embedding_text_sha256": row["embedding_text_sha256"],
+                            "aspect_embedding_text_sha256": {
+                                aspect: sha256_text(vector_texts[aspect])
+                                for aspect in ASPECTS
+                            },
+                        },
+                    )
+                )
+            client.upsert(collection_name=name, points=points, wait=True)
+            indexed += len(points)
     info = client.get_collection(name)
     summary = {
         "collection_name": name,
@@ -238,6 +359,10 @@ def build_index(
         "vector_names": list(ASPECT_VECTOR_NAMES),
         "indexed_publication_count": indexed,
         "indexed_vector_count": indexed * len(ASPECT_VECTOR_NAMES),
+        "embedding_cache_path": str(cache_path),
+        "embedding_cache_imported_vector_count": imported_vector_count,
+        "embedding_cache_reused_vector_count": indexed * len(ASPECT_VECTOR_NAMES) - embedded_vector_count,
+        "newly_embedded_vector_count": embedded_vector_count,
         "skipped_textless_publication_count": len(publications) - indexed,
         "qdrant_points_count": int(info.points_count or 0),
         "estimated_embedding_input_tokens": estimated_embedding_input_tokens,

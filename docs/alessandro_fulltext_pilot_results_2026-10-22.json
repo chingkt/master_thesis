@@ -1,0 +1,426 @@
+{
+  "comparison": {
+    "baseline_metrics": {
+      "completed_prediction_count": 100,
+      "completion_rate": 1.0,
+      "exact_outcome_accuracy": 0.84,
+      "existing_study_accuracy": 0.8,
+      "existing_study_query_count": 50,
+      "f1": 0.8080808080808082,
+      "failed_prediction_count": 0,
+      "false_negative": 10,
+      "false_positive": 9,
+      "new_study_accuracy": 0.88,
+      "new_study_f1": 0.8224299065420562,
+      "new_study_precision": 0.8148148148148148,
+      "new_study_query_count": 50,
+      "new_study_recall": 0.8301886792452831,
+      "precision": 0.8163265306122449,
+      "query_count": 100,
+      "recall": 0.8,
+      "true_negative": 44,
+      "true_positive": 40
+    },
+    "baseline_run": "alessandro-fulltext-100-v1-off",
+    "baseline_version": {
+      "config_hash": "108c76b6075e31dfdb59b0f251406715c767f479a44bedb88bb1a9fc8c6018f1",
+      "git": {
+        "revision": "de885b9bf4d86807531d863472a9da1e5464025b",
+        "worktree_dirty": true
+      },
+      "manager_prompt_sha256": "7306177870fdfde29c1e1379888be6da8b3ee1c82e71c34bd08c6d5000273f34",
+      "model": "google/gemma-4-26B-A4B-it"
+    },
+    "bootstrap_resamples": 20000,
+    "bootstrap_seed": "study-matcher-paired-comparison-v1",
+    "challenger_metrics": {
+      "completed_prediction_count": 100,
+      "completion_rate": 1.0,
+      "exact_outcome_accuracy": 0.83,
+      "existing_study_accuracy": 0.76,
+      "existing_study_query_count": 50,
+      "f1": 0.7916666666666667,
+      "failed_prediction_count": 0,
+      "false_negative": 12,
+      "false_positive": 8,
+      "new_study_accuracy": 0.9,
+      "new_study_f1": 0.8181818181818182,
+      "new_study_precision": 0.7894736842105263,
+      "new_study_query_count": 50,
+      "new_study_recall": 0.8490566037735849,
+      "precision": 0.8260869565217391,
+      "query_count": 100,
+      "recall": 0.76,
+      "true_negative": 45,
+      "true_positive": 38
+    },
+    "challenger_minus_baseline": {
+      "completion_rate": 0.0,
+      "exact_outcome_accuracy": -0.010000000000000009,
+      "existing_study_accuracy": -0.040000000000000036,
+      "new_study_accuracy": 0.020000000000000018,
+      "precision": 0.00976042590949422
+    },
+    "challenger_run": "alessandro-fulltext-100-v1-on",
+    "challenger_version": {
+      "config_hash": "b94f905b0ebfa6d6f21a9aa4cfeab4960723447d91a4e28d8fcc03335957efa1",
+      "git": {
+        "revision": "de885b9bf4d86807531d863472a9da1e5464025b",
+        "worktree_dirty": true
+      },
+      "manager_prompt_sha256": "7306177870fdfde29c1e1379888be6da8b3ee1c82e71c34bd08c6d5000273f34",
+      "model": "google/gemma-4-26B-A4B-it"
+    },
+    "comparison_id": "alessandro-fulltext-100-v1",
+    "efficiency": {
+      "latency_seconds": {
+        "baseline": {
+          "count": 100,
+          "mean": 51.418338080000005,
+          "median": 45.5819645,
+          "p95": 86.21680374999998
+        },
+        "challenger": {
+          "count": 100,
+          "mean": 56.16413558,
+          "median": 45.800726,
+          "p95": 103.05525809999999
+        },
+        "paired_count": 100,
+        "paired_mean_difference": 4.7457975,
+        "paired_mean_difference_95_percent_interval": {
+          "lower": -0.37855855224999935,
+          "upper": 11.104480414499996
+        }
+      },
+      "search_calls": {
+        "baseline": {
+          "count": 100,
+          "mean": 2.75,
+          "median": 2.0,
+          "p95": 6.049999999999997
+        },
+        "challenger": {
+          "count": 100,
+          "mean": 2.73,
+          "median": 2.0,
+          "p95": 6.0
+        },
+        "paired_count": 100,
+        "paired_mean_difference": -0.02,
+        "paired_mean_difference_95_percent_interval": {
+          "lower": -0.3,
+          "upper": 0.24
+        }
+      },
+      "total_tokens": {
+        "baseline": {
+          "count": 100,
+          "mean": 104573.48,
+          "median": 77190.5,
+          "p95": 252053.34999999995
+        },
+        "challenger": {
+          "count": 100,
+          "mean": 111306.02,
+          "median": 93044.0,
+          "p95": 280746.34999999986
+        },
+        "paired_count": 100,
+        "paired_mean_difference": 6732.54,
+        "paired_mean_difference_95_percent_interval": {
+          "lower": -3504.705,
+          "upper": 17605.61225
+        }
+      }
+    },
+    "failure_cause_transitions": {
+      "fixed_baseline_causes": {
+        "comparison_failure": 1,
+        "search_orchestration_failure": 1
+      },
+      "new_challenger_causes": {
+        "comparison_failure": 1,
+        "search_orchestration_failure": 2
+      }
+    },
+    "input_sha256": {
+      "benchmark_queries.jsonl": "28d26cea2832e7164702eb89860ebde232d2d756745c345b0d7acafe1de12f1f",
+      "index_manifest.json": "51a84957f6fe8768b6d715b985c6ae0e0692e4d71a6d0106a9e984d4301d5244",
+      "publication_profiles.jsonl": "237ebac40578e071557b3ff5d21e690d8069e655de320028b21cea5ad5c51ffc",
+      "study_profiles.jsonl": "87f3e7ed504c7f70fabffc5ddaa44eca3294233b8922282574ac58802939f6b7"
+    },
+    "interpretation": "Exploratory development comparison; not a causal attribution or final held-out test.",
+    "mcnemar_exact_two_sided_p": 1.0,
+    "paired_bootstrap_95_percent_intervals": {
+      "completion_rate": {
+        "lower": 0.0,
+        "upper": 0.0,
+        "valid_resamples": 20000
+      },
+      "exact_outcome_accuracy": {
+        "lower": -0.050000000000000044,
+        "upper": 0.030000000000000027,
+        "valid_resamples": 20000
+      },
+      "existing_study_accuracy": {
+        "lower": -0.12,
+        "upper": 0.039999999999999925,
+        "valid_resamples": 20000
+      },
+      "new_study_accuracy": {
+        "lower": 0.0,
+        "upper": 0.06000000000000005,
+        "valid_resamples": 20000
+      },
+      "precision": {
+        "lower": -0.01995464852607709,
+        "upper": 0.05156854447505547,
+        "valid_resamples": 20000
+      }
+    },
+    "query_count": 100,
+    "review_cluster_sensitivity": {
+      "reason": "No source-review DOI metadata",
+      "status": "unavailable"
+    },
+    "schema_version": "study-matcher-paired-comparison-v1",
+    "transitions": {
+      "baseline_only_correct": 3,
+      "both_correct": 81,
+      "both_wrong": 14,
+      "challenger_only_correct": 2
+    },
+    "transitions_by_class": {
+      "create_new": {
+        "both_correct": 44,
+        "both_wrong": 5,
+        "challenger_only_correct": 1
+      },
+      "match_existing": {
+        "baseline_only_correct": 3,
+        "both_correct": 37,
+        "both_wrong": 9,
+        "challenger_only_correct": 1
+      }
+    },
+    "version_difference": {
+      "baseline_revision": "de885b9bf4d86807531d863472a9da1e5464025b",
+      "baseline_worktree_dirty": true,
+      "challenger_revision": "de885b9bf4d86807531d863472a9da1e5464025b",
+      "challenger_worktree_dirty": true,
+      "changed_source_files": [
+        "matcher.alessandro-fulltext-off.toml",
+        "matcher.alessandro-fulltext-on.toml"
+      ],
+      "intervening_commits_up_to_five": [],
+      "prompt_changes": {},
+      "setting_changes": {}
+    },
+    "version_summary": {
+      "baseline_config_hash": "108c76b6075e31dfdb59b0f251406715c767f479a44bedb88bb1a9fc8c6018f1",
+      "baseline_run": "alessandro-fulltext-100-v1-off",
+      "challenger_config_hash": "b94f905b0ebfa6d6f21a9aa4cfeab4960723447d91a4e28d8fcc03335957efa1",
+      "challenger_run": "alessandro-fulltext-100-v1-on",
+      "source_file": "/Users/kei/master_thesis/.cache/study_matcher/fulltext_evaluations/alessandro-fulltext-100-v1/version-summary.json",
+      "source_sha256": "7e73557cb8c401a6b371fd4b906e0f97b990ba9f51e2943613bb52581ec1c16b",
+      "summary": "Both arms use the unchanged binary main-agent seed and frozen binary comparison C3, identical PDF-linked publication profiles, queries, study profiles, stored vectors and model settings. The challenger exposes read_full_text_evidence; the baseline does not. Extracted excerpts can reach the verifier through the existing tool interface. PDFs are local; no OCR or prompt changes are introduced. This is a previously inspected development cohort, not an independent generalization test."
+    }
+  },
+  "evidence_sequencing": {
+    "queries_fetching_successful_excerpts_only_after_last_verifier_call": 7,
+    "queries_with_returned_snippets": 9
+  },
+  "experiment_id": "alessandro-fulltext-100-v1",
+  "supplementary_analysis": {
+    "cases_using_fulltext": 13,
+    "cases_with_returned_snippets": 9,
+    "changes": [
+      {
+        "baseline_decision": {
+          "decision": "create_new",
+          "evidence_publication_ids": [
+            "bibliographic_report:18868"
+          ],
+          "reason_codes": [
+            "no_matching_study_found",
+            "different_intervention",
+            "different_location",
+            "different_sample_size"
+          ]
+        },
+        "challenger_decision": {
+          "decision": "match_existing",
+          "evidence_publication_ids": [
+            "bibliographic_report:18868"
+          ],
+          "matched_study_id": "study:91de9a018f5077d97bbed52a",
+          "reason_codes": [
+            "identical_intervention",
+            "identical_population",
+            "identical_design",
+            "matching_sample_size"
+          ]
+        },
+        "expected_decision": "match_existing",
+        "query_id": "query:bibliographic_report:18868",
+        "transition": "challenger_only_correct",
+        "utility_difference": 1
+      },
+      {
+        "baseline_decision": {
+          "decision": "match_existing",
+          "evidence_publication_ids": [
+            "bibliographic_report:1142"
+          ],
+          "matched_study_id": "study:9f4c29d6f25d85d4c6711835",
+          "reason_codes": [
+            "shared_intervention",
+            "shared_condition",
+            "shared_authors",
+            "topic_match"
+          ]
+        },
+        "challenger_decision": {
+          "decision": "create_new",
+          "evidence_publication_ids": [
+            "bibliographic_report:3394"
+          ],
+          "reason_codes": [
+            "different_authors",
+            "different_year",
+            "different_title"
+          ]
+        },
+        "expected_decision": "match_existing",
+        "query_id": "query:bibliographic_report:3394",
+        "transition": "baseline_only_correct",
+        "utility_difference": -1
+      },
+      {
+        "baseline_decision": {
+          "decision": "match_existing",
+          "evidence_publication_ids": [
+            "bibliographic_report:4163",
+            "bibliographic_report:7340"
+          ],
+          "matched_study_id": "study:e859bd2252571f17189c0c4e",
+          "reason_codes": [
+            "SAME_STUDY_CONTENT_MATCH",
+            "SAME_STUDY_YEAR_MATCH"
+          ]
+        },
+        "challenger_decision": {
+          "decision": "create_new",
+          "evidence_publication_ids": [
+            "bibliographic_report:7340"
+          ],
+          "reason_codes": [
+            "no_matching_study_found"
+          ]
+        },
+        "expected_decision": "create_new",
+        "query_id": "query:bibliographic_report:7340",
+        "transition": "challenger_only_correct",
+        "utility_difference": 2
+      },
+      {
+        "baseline_decision": {
+          "decision": "match_existing",
+          "evidence_publication_ids": [
+            "bibliographic_report:41389",
+            "bibliographic_report:37875"
+          ],
+          "matched_study_id": "study:f9137b500fd1161e2418d1a0",
+          "reason_codes": [
+            "MATCHING_INTERVENTION",
+            "MATCHING_CONDITION",
+            "MATCHING_OUTCOME",
+            "MATCHING_DURATION"
+          ]
+        },
+        "challenger_decision": {
+          "decision": "create_new",
+          "evidence_publication_ids": [
+            "bibliographic_report:41389"
+          ],
+          "reason_codes": [
+            "no_matching_study_found",
+            "discrepancy_in_sample_size",
+            "discrepancy_in_intervention_duration"
+          ]
+        },
+        "expected_decision": "match_existing",
+        "query_id": "query:bibliographic_report:41389",
+        "transition": "baseline_only_correct",
+        "utility_difference": -1
+      },
+      {
+        "baseline_decision": {
+          "decision": "match_existing",
+          "evidence_publication_ids": [
+            "bibliographic_report:41075"
+          ],
+          "matched_study_id": "study:fbc8f36f8c8dcf12d2815886",
+          "reason_codes": [
+            "matching_registration_id",
+            "matching_condition",
+            "matching_intervention",
+            "matching_population"
+          ]
+        },
+        "challenger_decision": {
+          "decision": "create_new",
+          "evidence_publication_ids": [
+            "bibliographic_report:41075"
+          ],
+          "reason_codes": [
+            "no_matching_study_found"
+          ]
+        },
+        "expected_decision": "match_existing",
+        "query_id": "query:bibliographic_report:41075",
+        "transition": "baseline_only_correct",
+        "utility_difference": -1
+      }
+    ],
+    "fulltext_case_transitions": {
+      "baseline_only_correct": 1,
+      "both_correct": 8,
+      "both_wrong": 3,
+      "challenger_only_correct": 1
+    },
+    "queries_with_nonempty_snippets_in_verifier": 2,
+    "utility": {
+      "baseline": 0.75,
+      "cases_sha256": "778ed9c9fb0b939d54eb9128435c482fec496836756810eef8d1f0af85919c20",
+      "challenger": 0.75,
+      "difference": 0.0,
+      "method": "Paired study bootstrap stratified by expected decision; 50 existing and 50 new source studies per draw",
+      "paired_bootstrap_95_interval": {
+        "lower": -0.05,
+        "upper": 0.06
+      },
+      "resamples": 20000,
+      "rule": "Correct final decision +1; missed existing study 0; false match, wrong assignment or execution failure -1",
+      "seed": "study-matcher-paired-comparison-v1:utility"
+    },
+    "verifier_calls_with_nonempty_snippets": 4
+  },
+  "token_usage": {
+    "off": {
+      "cached_input_tokens": 0,
+      "input_tokens": 10308178,
+      "output_tokens": 149170,
+      "reasoning_output_tokens": 1450,
+      "total_tokens": 10457348
+    },
+    "on": {
+      "cached_input_tokens": 0,
+      "input_tokens": 10983736,
+      "output_tokens": 146866,
+      "reasoning_output_tokens": 1482,
+      "total_tokens": 11130602
+    }
+  }
+}

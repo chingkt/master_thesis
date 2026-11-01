@@ -1,0 +1,109 @@
+{
+  "config": "matcher.alessandro-manager-only.toml",
+  "config_hash": "2c88408f96f68fa52243c88203bcd0d34c53bddc9cacbc0f4a36629fd0a1c59c",
+  "date": "2026-10-11",
+  "effective_seed_sha256": "d564e87d3392c28b8f17e12ba3ebac86954af766b3b68d56d5226721190336b3",
+  "input_sha256": {
+    "train/index_audit.jsonl": "1efefe311dac98fbb5642487366789b4712eba70e658ccfac2fa2729ce18bfbd",
+    "train/manifest.json": "c6c4ea7738b1ce03a3a707e4181aa837b118440ac8c0e6404b3a42b20ea039d7",
+    "train/optimization_examples.jsonl": "1b3533d81e44b3c0b7ae7b30c8bee1c884eb73537c5b6fca6afda567054ca512",
+    "train/publication_profiles.jsonl": "f7ed8570eebf02bf9c4bcbb096daf14ba922d1ec023584809383cb47f64592c1",
+    "train/retrieval_audit.jsonl": "0c18250c4d268b957130ea94acecae827ef817159e9ec6635b88795fd54b7560",
+    "train/study_profiles.jsonl": "31a6c7cb006fbab7a4587bc192b3b5927b1da00550ed1b4222f12bf8b4779e8d",
+    "validation/index_audit.jsonl": "a598dedefa57cdb060c37fd8ef3ce2e178fce2d708fb8b94bd4d9b6e5b4afe4b",
+    "validation/manifest.json": "48320f3434c8de0716619522d6e1ce1fed525de786ebbd1d7e77d68dac93d297",
+    "validation/optimization_examples.jsonl": "d56b308a940cea5cd4e24b5d3250306f1d46f5a83f2b347d289f2ff8dc259992",
+    "validation/publication_profiles.jsonl": "f7ed8570eebf02bf9c4bcbb096daf14ba922d1ec023584809383cb47f64592c1",
+    "validation/retrieval_audit.jsonl": "07711c45f23ccafae9a3ef7a652b520b37e289742030bdbc8a7ef947b1f4c052",
+    "validation/study_profiles.jsonl": "31a6c7cb006fbab7a4587bc192b3b5927b1da00550ed1b4222f12bf8b4779e8d"
+  },
+  "notes": [
+    "Seed output-ID contract clarified; search policy unchanged.",
+    "Use command-line minibatch and replay overrides to reuse the same prepared data/config hash.",
+    "Not a single-factor comparison with v7.",
+    "Independent confirmation and repeat finalist evaluation still required before promotion."
+  ],
+  "runtime_sha256": {
+    "agent.py": "638bcfe2802f9bfa6054aab161a4b2ba31f6fd73d767e0a5136786a4c871bf48",
+    "cli.py": "2146ce59a741c1341454058580d6af1cf15ae8f60c662373f924737c24ad6989",
+    "config.py": "20fe41788bc7c65f77fe4c93a229ae686cb87b950592d87fd8569dbdae7540a2",
+    "dataset.py": "ab2e954fb68a7c7eaefebf31f551b4c6bea07feb266006d85e2cb26aaab0b8e4",
+    "evidence.py": "5e1aad186cb00225d031d0d082b1842777de07cf5ed286b3867230da9aaf44c3",
+    "failure_analysis.py": "ac008015747a4f2abf1323f1516cf6eef40681c46e5bf1a844a60f939567b2c0",
+    "models.py": "c634eb03a02aa653e0b80cf51aea375ac8c45ae1f95ad8f436a9b9dce17a36c0",
+    "optimization_analysis.py": "1fc16b9524dd24e6bdf4ce2de4c5752c9f574478a4d4298feebc3497fcaa635d",
+    "optimization_candidate.py": "0fc398366985b4bb082d405aa4b7d96d66741dafb3ae1c4bd2589690391e475b",
+    "optimization_feedback.py": "ad355c6f4fdadb832bac98e20bfa9689dd29cd752b7b0ab1107e9e89a678ac63",
+    "optimization_strategy.py": "779b7b70e58df10f440b79dc713e987dfdfe9f96e857829e28ef2b9e8a5d96ea",
+    "prompt_optimization.py": "f319ad512b463010923611aeed306f8c62a5a3984c7cf6f19d49407f13842269",
+    "retrieval.py": "49219f9d1f2ae0cbdffdbaf029d5c3933f34b9db8272c581152b98d00a2acddb",
+    "vector_store.py": "9116a533371f7d962e45cedf124b6341ffc2badecb21f99627c222aa582ef8b2"
+  },
+  "seed_prompt": "prompts/study_matcher/manager_v8_seed.txt",
+  "settings": {
+    "analyst": true,
+    "comparison": false,
+    "full_text": false,
+    "iteration_cap": 100,
+    "max_regressions": 0,
+    "metric_budget": 26000,
+    "minibatch": 32,
+    "optimization_validation": 200,
+    "replay": 32,
+    "train": 800
+  },
+  "status": "prepared_not_launched",
+  "verification": {
+    "live_development_checks": [
+      {
+        "directory": ".cache/study_matcher/development_checks/artifact-analyst-v8-visibility",
+        "findings": 0,
+        "logical_calls": 6,
+        "status": "unavailable",
+        "usage": {
+          "total_cost": 0,
+          "total_tokens_in": 0,
+          "total_tokens_out": 0
+        }
+      },
+      {
+        "directory": ".cache/study_matcher/development_checks/artifact-analyst-v8-visibility-final",
+        "findings": 3,
+        "logical_calls": 5,
+        "status": "complete",
+        "usage": {
+          "total_cost": 0,
+          "total_tokens_in": 143997,
+          "total_tokens_out": 2959
+        }
+      },
+      {
+        "directory": ".cache/study_matcher/development_checks/artifact-analyst-v8-visibility-live",
+        "findings": 0,
+        "logical_calls": 6,
+        "status": "unavailable",
+        "usage": {
+          "total_cost": 0,
+          "total_tokens_in": 171305,
+          "total_tokens_out": 3599
+        }
+      },
+      {
+        "directory": ".cache/study_matcher/development_checks/artifact-analyst-v8-visibility-live2",
+        "findings": 4,
+        "logical_calls": 5,
+        "status": "complete",
+        "usage": {
+          "total_cost": 0,
+          "total_tokens_in": 148342,
+          "total_tokens_out": 3968
+        }
+      }
+    ],
+    "new_embeddings": 0,
+    "new_matcher_calls": 0,
+    "note": "One network-blocked attempt, one connected failed schema/citation iteration, two successful development checks. Packet assembly subsequently covered by regression tests. Not a matcher accuracy evaluation.",
+    "provider_reported_cost": 0,
+    "regression_tests_passed": 152
+  }
+}

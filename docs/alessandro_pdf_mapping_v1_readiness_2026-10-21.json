@@ -1,0 +1,39 @@
+{
+  "caution": "The empty listing after read errors is not a new corpus snapshot. No completed mapping was frozen. Reconnect drive before resuming.",
+  "existing_experiment_inputs_modified": false,
+  "frozen_manifest_exists": false,
+  "initial_missing_pdf_filenames": 888,
+  "initial_pdf_filename_matches": 30166,
+  "journal_records": 22164,
+  "journal_sha256": "5019048bd6770b5bc54d97532e8109189d6b63499c47f2efdbdb5eddb1c2c966",
+  "journal_status_counts": {
+    "available": 21041,
+    "invalid_pdf_header": 4,
+    "io_error": 382,
+    "missing": 737
+  },
+  "latest_retry": {
+    "checked_outside_sandbox": true,
+    "direct_read_checks": {
+      "1007.pdf": "Errno 5 Input/output error",
+      "34400.pdf": "Errno 5 Input/output error",
+      "34644.pdf": "Errno 5 Input/output error"
+    },
+    "directory_entries": 0,
+    "external_files_modified": false,
+    "frozen_mapping_created": false,
+    "outcome": "external_drive_io_errors",
+    "workers": 1
+  },
+  "mapping_directory": "/Users/kei/master_thesis/.cache/study_matcher/pdf_mappings/alessandro-pdfs-v1",
+  "ocr_performed": false,
+  "profile_overlay_created": false,
+  "resume_command": ".venv/bin/python scripts/build_alessandro_pdf_mapping.py --workers 1",
+  "source_report_ids": 31054,
+  "status": "incomplete_external_drive_read_failure",
+  "superseded_by_local_mapping": {
+    "directory": "/Users/kei/master_thesis/.cache/study_matcher/pdf_mappings/alessandro-local-pdfs-v1",
+    "manifest_sha256": "fcf8791baf4bc901455743c0db14919f4cbe8e560f47cf1da7c329681e5a0deb",
+    "status": "complete"
+  }
+}

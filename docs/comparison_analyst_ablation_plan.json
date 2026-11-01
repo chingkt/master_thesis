@@ -1,0 +1,31 @@
+{
+  "arms": [
+    "analyst_off",
+    "analyst_on"
+  ],
+  "dataset_dir": ".cache/study_matcher/comparison_optimization/datasets/alessandro-comparison-1k-withheld76-v2",
+  "dataset_manifest_sha256": "942be3c509bea055012d2838926a7d1e4fb965416f3c6cd6a152bd0b840ef950",
+  "dataset_revision": "withheld76-v2",
+  "date": "2026-10-12",
+  "excluded_studies": 76,
+  "exclusion_manifest": ".cache/study_matcher/comparison_optimization/datasets/alessandro-comparison-1k-withheld76-v2/withheld_cases.json",
+  "full_optimization_started": true,
+  "limitations": [
+    "Equal metric budgets, not equal total model compute.",
+    "Shared optimizer seed does not eliminate inference variability.",
+    "Reused optimization-validation data; no independent generalization claim."
+  ],
+  "order": "sequential_off_then_on",
+  "per_arm": {
+    "gepa_seed": 20261012,
+    "iterations": 50,
+    "metric_budget": 10000,
+    "minibatch": 32,
+    "replay_size": 32
+  },
+  "script": "scripts/run_comparison_ablation.sh",
+  "seed_prompt_sha256": "90c7c90fcc660871489f6a46829865d3a571527e75aa3e7e7db77f8dbc8b6a0e",
+  "status": "completed",
+  "results_document": "comparison_gepa_v2_results_2026-10-13.md",
+  "completion_observed_date": "2026-10-13"
+}

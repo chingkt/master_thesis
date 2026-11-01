@@ -1,0 +1,634 @@
+{
+  "nodes": [
+    {
+      "id": "diagram_title",
+      "x": 40,
+      "y": 10,
+      "width": 2200,
+      "height": 85
+    },
+    {
+      "id": "node_sweep",
+      "x": 1000,
+      "y": 110,
+      "width": 420,
+      "height": 140
+    },
+    {
+      "id": "node_required",
+      "x": 600,
+      "y": 350,
+      "width": 380,
+      "height": 160
+    },
+    {
+      "id": "node_omitted",
+      "x": 80,
+      "y": 350,
+      "width": 340,
+      "height": 160
+    },
+    {
+      "id": "node_controls",
+      "x": 1440,
+      "y": 350,
+      "width": 380,
+      "height": 160
+    },
+    {
+      "id": "node_cohort",
+      "x": 1000,
+      "y": 620,
+      "width": 420,
+      "height": 160
+    },
+    {
+      "id": "node_train",
+      "x": 200,
+      "y": 850,
+      "width": 400,
+      "height": 150
+    },
+    {
+      "id": "node_val",
+      "x": 1800,
+      "y": 850,
+      "width": 400,
+      "height": 150
+    },
+    {
+      "id": "node_pilottrain",
+      "x": 200,
+      "y": 1150,
+      "width": 400,
+      "height": 170
+    },
+    {
+      "id": "node_comparison_gepa",
+      "x": 1000,
+      "y": 850,
+      "width": 420,
+      "height": 150
+    },
+    {
+      "id": "node_fourarms",
+      "x": 1000,
+      "y": 1510,
+      "width": 420,
+      "height": 170
+    },
+    {
+      "id": "node_main",
+      "x": 1000,
+      "y": 1150,
+      "width": 420,
+      "height": 170
+    },
+    {
+      "id": "node_luna_results",
+      "x": 480,
+      "y": 1830,
+      "width": 650,
+      "height": 300
+    },
+    {
+      "id": "node_sol_results",
+      "x": 1400,
+      "y": 1830,
+      "width": 650,
+      "height": 300
+    },
+    {
+      "id": "node_warning",
+      "x": 80,
+      "y": 1700,
+      "width": 360,
+      "height": 200
+    },
+    {
+      "id": "node_upcoming_main",
+      "x": 1000,
+      "y": 2290,
+      "width": 500,
+      "height": 180
+    },
+    {
+      "id": "node_upcoming_evaluation",
+      "x": 1000,
+      "y": 2610,
+      "width": 500,
+      "height": 180
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_0",
+      "source": "node_sweep",
+      "target": "node_required",
+      "points": [
+        {
+          "x": 1105,
+          "y": 250
+        },
+        {
+          "x": 1105,
+          "y": 295
+        },
+        {
+          "x": 790,
+          "y": 295
+        },
+        {
+          "x": 790,
+          "y": 350
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_1",
+      "source": "node_sweep",
+      "target": "node_omitted",
+      "points": [
+        {
+          "x": 1000,
+          "y": 180
+        },
+        {
+          "x": 250,
+          "y": 180
+        },
+        {
+          "x": 250,
+          "y": 350
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_2",
+      "source": "node_sweep",
+      "target": "node_controls",
+      "points": [
+        {
+          "x": 1315,
+          "y": 250
+        },
+        {
+          "x": 1315,
+          "y": 295
+        },
+        {
+          "x": 1630,
+          "y": 295
+        },
+        {
+          "x": 1630,
+          "y": 350
+        }
+      ],
+      "label_bounds": {
+        "x": 1408.5,
+        "y": 288.5,
+        "width": 139,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_3",
+      "source": "node_required",
+      "target": "node_cohort",
+      "points": [
+        {
+          "x": 790,
+          "y": 510
+        },
+        {
+          "x": 790,
+          "y": 560
+        },
+        {
+          "x": 1105,
+          "y": 560
+        },
+        {
+          "x": 1105,
+          "y": 620
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_4",
+      "source": "node_controls",
+      "target": "node_cohort",
+      "points": [
+        {
+          "x": 1630,
+          "y": 510
+        },
+        {
+          "x": 1630,
+          "y": 560
+        },
+        {
+          "x": 1315,
+          "y": 560
+        },
+        {
+          "x": 1315,
+          "y": 620
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_5",
+      "source": "node_cohort",
+      "target": "node_train",
+      "points": [
+        {
+          "x": 1105,
+          "y": 780
+        },
+        {
+          "x": 1105,
+          "y": 805
+        },
+        {
+          "x": 400,
+          "y": 805
+        },
+        {
+          "x": 400,
+          "y": 850
+        }
+      ],
+      "label_bounds": {
+        "x": 682.5,
+        "y": 798.5,
+        "width": 119,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_6",
+      "source": "node_cohort",
+      "target": "node_val",
+      "points": [
+        {
+          "x": 1315,
+          "y": 780
+        },
+        {
+          "x": 1315,
+          "y": 805
+        },
+        {
+          "x": 2000,
+          "y": 805
+        },
+        {
+          "x": 2000,
+          "y": 850
+        }
+      ],
+      "label_bounds": {
+        "x": 1608.5,
+        "y": 798.5,
+        "width": 119,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_7",
+      "source": "node_train",
+      "target": "node_pilottrain",
+      "points": [
+        {
+          "x": 400,
+          "y": 1000
+        },
+        {
+          "x": 400,
+          "y": 1150
+        }
+      ],
+      "label_bounds": {
+        "x": 326.5,
+        "y": 1068.5,
+        "width": 147,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_8",
+      "source": "node_pilottrain",
+      "target": "node_fourarms",
+      "points": [
+        {
+          "x": 400,
+          "y": 1320
+        },
+        {
+          "x": 400,
+          "y": 1595
+        },
+        {
+          "x": 1000,
+          "y": 1595
+        }
+      ],
+      "label_bounds": {
+        "x": 492,
+        "y": 1588.5,
+        "width": 142,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_9",
+      "source": "node_val",
+      "target": "node_fourarms",
+      "points": [
+        {
+          "x": 2000,
+          "y": 1000
+        },
+        {
+          "x": 2000,
+          "y": 1595
+        },
+        {
+          "x": 1420,
+          "y": 1595
+        }
+      ],
+      "label_bounds": {
+        "x": 1934.5,
+        "y": 1581.5,
+        "width": 131,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_10",
+      "source": "node_train",
+      "target": "node_comparison_gepa",
+      "points": [
+        {
+          "x": 600,
+          "y": 925
+        },
+        {
+          "x": 1000,
+          "y": 925
+        }
+      ],
+      "label_bounds": {
+        "x": 758,
+        "y": 918.5,
+        "width": 84,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_11",
+      "source": "node_val",
+      "target": "node_comparison_gepa",
+      "points": [
+        {
+          "x": 1800,
+          "y": 925
+        },
+        {
+          "x": 1420,
+          "y": 925
+        }
+      ],
+      "label_bounds": {
+        "x": 1561.5,
+        "y": 918.5,
+        "width": 97,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_12",
+      "source": "node_comparison_gepa",
+      "target": "node_main",
+      "points": [
+        {
+          "x": 1210,
+          "y": 1000
+        },
+        {
+          "x": 1210,
+          "y": 1150
+        }
+      ],
+      "label_bounds": {
+        "x": 1154.5,
+        "y": 1068.5,
+        "width": 111,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_13",
+      "source": "node_omitted",
+      "target": "node_warning",
+      "points": [
+        {
+          "x": 80,
+          "y": 430
+        },
+        {
+          "x": 30,
+          "y": 430
+        },
+        {
+          "x": 30,
+          "y": 1760
+        },
+        {
+          "x": 80,
+          "y": 1760
+        }
+      ],
+      "label_bounds": {
+        "x": -15,
+        "y": 1088.5,
+        "width": 90,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_14",
+      "source": "node_fourarms",
+      "target": "node_warning",
+      "points": [
+        {
+          "x": 1000,
+          "y": 1663
+        },
+        {
+          "x": 470,
+          "y": 1663
+        },
+        {
+          "x": 470,
+          "y": 1800
+        },
+        {
+          "x": 440,
+          "y": 1800
+        }
+      ],
+      "label_bounds": {
+        "x": 602,
+        "y": 1656.5,
+        "width": 98,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_15",
+      "source": "node_fourarms",
+      "target": "node_luna_results",
+      "points": [
+        {
+          "x": 1105,
+          "y": 1680
+        },
+        {
+          "x": 1105,
+          "y": 1750
+        },
+        {
+          "x": 805,
+          "y": 1750
+        },
+        {
+          "x": 805,
+          "y": 1830
+        }
+      ],
+      "label_bounds": {
+        "x": 926,
+        "y": 1743.5,
+        "width": 48,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_16",
+      "source": "node_fourarms",
+      "target": "node_sol_results",
+      "points": [
+        {
+          "x": 1315,
+          "y": 1680
+        },
+        {
+          "x": 1315,
+          "y": 1750
+        },
+        {
+          "x": 1725,
+          "y": 1750
+        },
+        {
+          "x": 1725,
+          "y": 1830
+        }
+      ],
+      "label_bounds": {
+        "x": 1505.5,
+        "y": 1743.5,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_17",
+      "source": "node_luna_results",
+      "target": "node_upcoming_main",
+      "points": [
+        {
+          "x": 805,
+          "y": 2130
+        },
+        {
+          "x": 805,
+          "y": 2200
+        },
+        {
+          "x": 1125,
+          "y": 2200
+        },
+        {
+          "x": 1125,
+          "y": 2290
+        }
+      ],
+      "label_bounds": {
+        "x": 928.5,
+        "y": 2193.5,
+        "width": 93,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_18",
+      "source": "node_sol_results",
+      "target": "node_upcoming_main",
+      "points": [
+        {
+          "x": 1725,
+          "y": 2130
+        },
+        {
+          "x": 1725,
+          "y": 2200
+        },
+        {
+          "x": 1375,
+          "y": 2200
+        },
+        {
+          "x": 1375,
+          "y": 2290
+        }
+      ],
+      "label_bounds": {
+        "x": 1493.5,
+        "y": 2193.5,
+        "width": 93,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_19",
+      "source": "node_upcoming_main",
+      "target": "node_upcoming_evaluation",
+      "points": [
+        {
+          "x": 1250,
+          "y": 2470
+        },
+        {
+          "x": 1250,
+          "y": 2610
+        }
+      ],
+      "label_bounds": {
+        "x": 1163.5,
+        "y": 2533.5,
+        "width": 173,
+        "height": 13
+      }
+    }
+  ],
+  "source_xml_sha256": "b96a46116d35b8500eaea9747c5a6e411373c7835f67aea299cd5c13324c1551"
+}

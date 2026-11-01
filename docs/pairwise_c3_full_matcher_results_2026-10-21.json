@@ -1,0 +1,1631 @@
+{
+  "date": "2026-10-21",
+  "baseline": "alessandro-pairwise-v3-seed-recheck",
+  "challenger": "alessandro-pairwise-v3-c3-sweep2000",
+  "provenance_check": "All provenance fields identical except run ID and comparison prompt; manager identical.",
+  "statistics": {
+    "all": {
+      "n": 2000,
+      "seed_correct": 1702,
+      "c3_correct": 1712,
+      "fixed": 70,
+      "regressed": 60,
+      "difference": 0.005,
+      "bootstrap_95": [
+        -0.006,
+        0.016
+      ],
+      "mcnemar_exact_p": 0.43002088397534205
+    },
+    "optimization_source_queries": {
+      "n": 1000,
+      "seed_correct": 856,
+      "c3_correct": 874,
+      "fixed": 46,
+      "regressed": 28,
+      "difference": 0.018,
+      "bootstrap_95": [
+        0.002,
+        0.035
+      ],
+      "mcnemar_exact_p": 0.04739297550405179
+    },
+    "other_sweep_queries": {
+      "n": 1000,
+      "seed_correct": 846,
+      "c3_correct": 838,
+      "fixed": 24,
+      "regressed": 32,
+      "difference": -0.008,
+      "bootstrap_95": [
+        -0.022,
+        0.007
+      ],
+      "mcnemar_exact_p": 0.3496819529836849
+    },
+    "mined_166_failures": {
+      "n": 166,
+      "seed_correct": 31,
+      "c3_correct": 66,
+      "fixed": 41,
+      "regressed": 6,
+      "difference": 0.21084337349397592,
+      "bootstrap_95": [
+        0.13855421686746988,
+        0.2891566265060241
+      ],
+      "mcnemar_exact_p": 1.7716986633331544e-07
+    },
+    "training_source_queries": {
+      "n": 800,
+      "seed_correct": 688,
+      "c3_correct": 700,
+      "fixed": 32,
+      "regressed": 20,
+      "difference": 0.015,
+      "bootstrap_95": [
+        -0.0025,
+        0.0325
+      ],
+      "mcnemar_exact_p": 0.12634707581392135
+    },
+    "validation_source_queries": {
+      "n": 200,
+      "seed_correct": 168,
+      "c3_correct": 174,
+      "fixed": 14,
+      "regressed": 8,
+      "difference": 0.03,
+      "bootstrap_95": [
+        -0.015,
+        0.075
+      ],
+      "mcnemar_exact_p": 0.28627872467041016
+    }
+  },
+  "metrics": {
+    "seed": {
+      "estimated_cost": {
+        "currency": "USD",
+        "embedding": {
+          "estimated_cost_usd": 0.0,
+          "estimated_input_tokens": 0,
+          "model": "text-embedding-3-small",
+          "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "provider": "openai",
+          "rate_usd_per_million_tokens": 0.02,
+          "token_estimation_method": "stored_query_vectors"
+        },
+        "estimate_not_invoice": true,
+        "estimated_total_cost_usd": 0.0,
+        "index_build_embedding": {
+          "estimated_cost_usd": 0.0,
+          "estimated_input_tokens": 0,
+          "model": "text-embedding-3-small",
+          "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "provider": "openai",
+          "rate_usd_per_million_tokens": 0.02,
+          "scope": "one_time_index_build_not_this_matcher_run",
+          "token_estimation_method": "tiktoken"
+        },
+        "llm": {
+          "cached_input_tokens": 0,
+          "cost_breakdown_usd": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "estimated_cost_usd": 0.0,
+          "input_tokens": 214246540,
+          "model": "google/gemma-4-26B-A4B-it",
+          "output_tokens": 3190089,
+          "pricing_url": "",
+          "provider": "openai_compatible",
+          "rates_usd_per_million_tokens": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "reasoning_output_tokens": 30728,
+          "uncached_input_tokens": 214246540
+        },
+        "notes": [
+          "LLM usage is aggregated from provider token metadata on manager and comparison-subagent messages.",
+          "Embedding input tokens are estimated locally because the embedding client does not expose response usage.",
+          "Provider billing, rounding, cache-write charges, taxes, credits, and future pricing changes can make the invoice differ."
+        ],
+        "pricing_as_of": "2026-08-14",
+        "run_id": "alessandro-pairwise-v3-seed-recheck"
+      },
+      "failure_analysis": {
+        "audit_top_k": 100,
+        "correct_count": 1702,
+        "failure_count": 298,
+        "manual_review_required_count": 298,
+        "outcomes": {
+          "correct": 1702,
+          "execution_failure": 6,
+          "false_match": 32,
+          "missed_existing_study": 230,
+          "wrong_study_assignment": 30
+        },
+        "primary_causes": {
+          "candidate_inspection_failure": {
+            "count": 31,
+            "subtypes": {
+              "target_inspected_not_compared": 3,
+              "target_not_inspected": 28
+            }
+          },
+          "comparison_failure": {
+            "count": 161,
+            "subtypes": {
+              "comparison_false_support": 25,
+              "comparison_undisclosed_evidence": 1,
+              "target_marked_contradictory": 128,
+              "target_not_selected_as_best": 7
+            }
+          },
+          "execution_failure": {
+            "count": 6,
+            "subtypes": {
+              "invalid_structured_response": 2,
+              "manager_step_limit": 1,
+              "timeout": 3
+            }
+          },
+          "final_decision_failure": {
+            "count": 7,
+            "subtypes": {
+              "manager_forced_unsupported_match": 3,
+              "manager_overrode_contradiction": 4
+            }
+          },
+          "retrieval_failure": {
+            "count": 24,
+            "subtypes": {
+              "target_not_retrieved": 10,
+              "target_outside_tool_limit": 14
+            }
+          },
+          "search_orchestration_failure": {
+            "count": 69,
+            "subtypes": {
+              "insufficient_search_depth": 18,
+              "relevant_search_route_not_called": 51
+            }
+          }
+        },
+        "query_count": 2000,
+        "run_id": "alessandro-pairwise-v3-seed-recheck",
+        "schema_version": "1.4",
+        "secondary_tags": {
+          "single_indexed_companion": 169,
+          "target_rank_1": 131,
+          "target_rank_10": 3,
+          "target_rank_11": 1,
+          "target_rank_12": 6,
+          "target_rank_13": 3,
+          "target_rank_14": 2,
+          "target_rank_15": 1,
+          "target_rank_16": 1,
+          "target_rank_17": 2,
+          "target_rank_19": 1,
+          "target_rank_2": 31,
+          "target_rank_20": 2,
+          "target_rank_21": 1,
+          "target_rank_22": 1,
+          "target_rank_23": 2,
+          "target_rank_24": 1,
+          "target_rank_26": 1,
+          "target_rank_27": 3,
+          "target_rank_3": 9,
+          "target_rank_30": 1,
+          "target_rank_31": 2,
+          "target_rank_33": 1,
+          "target_rank_39": 1,
+          "target_rank_4": 12,
+          "target_rank_40": 1,
+          "target_rank_43": 1,
+          "target_rank_48": 1,
+          "target_rank_49": 1,
+          "target_rank_5": 3,
+          "target_rank_50": 1,
+          "target_rank_51": 1,
+          "target_rank_56": 2,
+          "target_rank_57": 1,
+          "target_rank_6": 6,
+          "target_rank_61": 3,
+          "target_rank_66": 1,
+          "target_rank_7": 2,
+          "target_rank_73": 1,
+          "target_rank_79": 1,
+          "target_rank_8": 1,
+          "target_rank_83": 1,
+          "target_rank_9": 4,
+          "target_rank_93": 1,
+          "target_rank_98": 1,
+          "target_rank_99": 1
+        }
+      },
+      "latency": {
+        "count": 2000,
+        "max_seconds": 409.711714,
+        "mean_seconds": 37.368993,
+        "median_seconds": 33.277986,
+        "min_seconds": 10.266284,
+        "p95_seconds": 65.09848,
+        "total_seconds": 74737.986994
+      },
+      "matching_metrics": {
+        "completed_prediction_count": 1994,
+        "exact_outcome_accuracy": 0.851,
+        "existing_study_accuracy": 0.736,
+        "existing_study_query_count": 1000,
+        "f1": 0.8177777777777778,
+        "failed_prediction_count": 6,
+        "false_negative": 264,
+        "false_positive": 64,
+        "new_study_accuracy": 0.966,
+        "new_study_f1": 0.8548672566371681,
+        "new_study_precision": 0.7853658536585366,
+        "new_study_query_count": 1000,
+        "new_study_recall": 0.9378640776699029,
+        "precision": 0.92,
+        "query_count": 2000,
+        "recall": 0.736,
+        "true_negative": 966,
+        "true_positive": 736
+      },
+      "rationale_reports": {
+        "count": 2000,
+        "directory": "rationales"
+      },
+      "retrieval_metrics": {
+        "candidate_recall": {
+          "1": 0.803,
+          "10": 0.938,
+          "5": 0.922
+        },
+        "correct_study_retrieved_at_10": 938,
+        "existing_study_query_count": 1000,
+        "mean_reciprocal_rank": 0.8531384920634921
+      },
+      "run_id": "alessandro-pairwise-v3-seed-recheck",
+      "token_usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 214246540,
+        "output_tokens": 3190089,
+        "reasoning_output_tokens": 30728,
+        "total_tokens": 217436629
+      },
+      "tool_usage": {
+        "aspect_condition_search_calls": 121,
+        "aspect_intervention_search_calls": 666,
+        "aspect_outcome_search_calls": 256,
+        "aspect_participants_search_calls": 264,
+        "candidate_detail_calls": 2602,
+        "comparison_agent_calls": 4096,
+        "comparison_agent_failures": 74,
+        "comparison_model_attempts": 4101,
+        "comparison_retry_exhaustions": 0,
+        "dense_search_calls": 1153,
+        "evidence_coverage_calls": 1032,
+        "full_text_calls": 0,
+        "identifier_search_calls": 1237,
+        "lexical_search_calls": 2253,
+        "manager_step_limit_failures": 1,
+        "search_calls": 5950,
+        "terminated_without_search": 0
+      }
+    },
+    "c3": {
+      "estimated_cost": {
+        "currency": "USD",
+        "embedding": {
+          "estimated_cost_usd": 0.0,
+          "estimated_input_tokens": 0,
+          "model": "text-embedding-3-small",
+          "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "provider": "openai",
+          "rate_usd_per_million_tokens": 0.02,
+          "token_estimation_method": "stored_query_vectors"
+        },
+        "estimate_not_invoice": true,
+        "estimated_total_cost_usd": 0.0,
+        "index_build_embedding": {
+          "estimated_cost_usd": 0.0,
+          "estimated_input_tokens": 0,
+          "model": "text-embedding-3-small",
+          "pricing_url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+          "provider": "openai",
+          "rate_usd_per_million_tokens": 0.02,
+          "scope": "one_time_index_build_not_this_matcher_run",
+          "token_estimation_method": "tiktoken"
+        },
+        "llm": {
+          "cached_input_tokens": 0,
+          "cost_breakdown_usd": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "estimated_cost_usd": 0.0,
+          "input_tokens": 198854771,
+          "model": "google/gemma-4-26B-A4B-it",
+          "output_tokens": 2986361,
+          "pricing_url": "",
+          "provider": "openai_compatible",
+          "rates_usd_per_million_tokens": {
+            "cached_input": 0.0,
+            "output": 0.0,
+            "uncached_input": 0.0
+          },
+          "reasoning_output_tokens": 29009,
+          "uncached_input_tokens": 198854771
+        },
+        "notes": [
+          "LLM usage is aggregated from provider token metadata on manager and comparison-subagent messages.",
+          "Embedding input tokens are estimated locally because the embedding client does not expose response usage.",
+          "Provider billing, rounding, cache-write charges, taxes, credits, and future pricing changes can make the invoice differ."
+        ],
+        "pricing_as_of": "2026-08-14",
+        "run_id": "alessandro-pairwise-v3-c3-sweep2000"
+      },
+      "failure_analysis": {
+        "audit_top_k": 100,
+        "correct_count": 1712,
+        "failure_count": 288,
+        "manual_review_required_count": 288,
+        "outcomes": {
+          "correct": 1712,
+          "execution_failure": 14,
+          "false_match": 61,
+          "missed_existing_study": 170,
+          "wrong_study_assignment": 43
+        },
+        "primary_causes": {
+          "candidate_inspection_failure": {
+            "count": 45,
+            "subtypes": {
+              "target_inspected_not_compared": 2,
+              "target_not_inspected": 43
+            }
+          },
+          "comparison_failure": {
+            "count": 131,
+            "subtypes": {
+              "comparison_false_support": 58,
+              "target_marked_contradictory": 64,
+              "target_not_selected_as_best": 9
+            }
+          },
+          "execution_failure": {
+            "count": 13,
+            "subtypes": {
+              "invalid_structured_response": 2,
+              "manager_step_limit": 5,
+              "timeout": 6
+            }
+          },
+          "final_decision_failure": {
+            "count": 3,
+            "subtypes": {
+              "manager_forced_unsupported_match": 2,
+              "manager_overrode_contradiction": 1
+            }
+          },
+          "retrieval_failure": {
+            "count": 24,
+            "subtypes": {
+              "target_not_retrieved": 10,
+              "target_outside_tool_limit": 14
+            }
+          },
+          "search_orchestration_failure": {
+            "count": 72,
+            "subtypes": {
+              "insufficient_search_depth": 20,
+              "relevant_search_route_not_called": 52
+            }
+          }
+        },
+        "query_count": 2000,
+        "run_id": "alessandro-pairwise-v3-c3-sweep2000",
+        "schema_version": "1.4",
+        "secondary_tags": {
+          "single_indexed_companion": 150,
+          "target_rank_1": 82,
+          "target_rank_10": 3,
+          "target_rank_11": 1,
+          "target_rank_12": 6,
+          "target_rank_13": 3,
+          "target_rank_14": 2,
+          "target_rank_15": 1,
+          "target_rank_16": 1,
+          "target_rank_17": 2,
+          "target_rank_19": 1,
+          "target_rank_2": 26,
+          "target_rank_20": 2,
+          "target_rank_21": 1,
+          "target_rank_22": 1,
+          "target_rank_23": 2,
+          "target_rank_24": 1,
+          "target_rank_26": 1,
+          "target_rank_27": 3,
+          "target_rank_3": 11,
+          "target_rank_30": 1,
+          "target_rank_31": 2,
+          "target_rank_33": 1,
+          "target_rank_39": 1,
+          "target_rank_4": 15,
+          "target_rank_40": 1,
+          "target_rank_43": 1,
+          "target_rank_48": 1,
+          "target_rank_49": 1,
+          "target_rank_5": 5,
+          "target_rank_50": 1,
+          "target_rank_51": 1,
+          "target_rank_56": 2,
+          "target_rank_57": 1,
+          "target_rank_6": 6,
+          "target_rank_61": 3,
+          "target_rank_66": 1,
+          "target_rank_7": 2,
+          "target_rank_73": 1,
+          "target_rank_79": 1,
+          "target_rank_8": 1,
+          "target_rank_83": 1,
+          "target_rank_9": 4,
+          "target_rank_93": 1,
+          "target_rank_98": 1,
+          "target_rank_99": 1,
+          "undiscovered_study_reference": 1
+        }
+      },
+      "latency": {
+        "count": 2000,
+        "max_seconds": 423.805532,
+        "mean_seconds": 35.601328,
+        "median_seconds": 30.652226,
+        "min_seconds": 10.490347,
+        "p95_seconds": 62.01747,
+        "total_seconds": 71202.656796
+      },
+      "matching_metrics": {
+        "completed_prediction_count": 1986,
+        "exact_outcome_accuracy": 0.856,
+        "existing_study_accuracy": 0.783,
+        "existing_study_query_count": 1000,
+        "f1": 0.8255139694254086,
+        "failed_prediction_count": 14,
+        "false_negative": 217,
+        "false_positive": 114,
+        "new_study_accuracy": 0.929,
+        "new_study_f1": 0.8487894015532207,
+        "new_study_precision": 0.8106457242582897,
+        "new_study_query_count": 1000,
+        "new_study_recall": 0.8906999041227229,
+        "precision": 0.8729096989966555,
+        "query_count": 2000,
+        "recall": 0.783,
+        "true_negative": 929,
+        "true_positive": 783
+      },
+      "rationale_reports": {
+        "count": 2000,
+        "directory": "rationales"
+      },
+      "retrieval_metrics": {
+        "candidate_recall": {
+          "1": 0.803,
+          "10": 0.938,
+          "5": 0.922
+        },
+        "correct_study_retrieved_at_10": 938,
+        "existing_study_query_count": 1000,
+        "mean_reciprocal_rank": 0.8531384920634921
+      },
+      "run_id": "alessandro-pairwise-v3-c3-sweep2000",
+      "token_usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 198854771,
+        "output_tokens": 2986361,
+        "reasoning_output_tokens": 29009,
+        "total_tokens": 201841132
+      },
+      "tool_usage": {
+        "aspect_condition_search_calls": 123,
+        "aspect_intervention_search_calls": 617,
+        "aspect_outcome_search_calls": 234,
+        "aspect_participants_search_calls": 220,
+        "candidate_detail_calls": 2511,
+        "comparison_agent_calls": 3862,
+        "comparison_agent_failures": 0,
+        "comparison_model_attempts": 3881,
+        "comparison_retry_exhaustions": 0,
+        "dense_search_calls": 1065,
+        "evidence_coverage_calls": 927,
+        "full_text_calls": 0,
+        "identifier_search_calls": 1143,
+        "lexical_search_calls": 2275,
+        "manager_step_limit_failures": 5,
+        "search_calls": 5677,
+        "terminated_without_search": 0
+      }
+    }
+  },
+  "paired_changes": [
+    {
+      "query_id": "query:bibliographic_report:10055",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:10764",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:1084",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:10881",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:10985",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "retrieval_failure",
+      "c3_cause": "retrieval_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:11369",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:1152",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:11626",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:12431",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:1260",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:12963",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:13249",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:13856",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:14224",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:14348",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:15321",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:15344",
+      "seed_outcome": "execution_failure",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": "execution_failure",
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:15768",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:16425",
+      "seed_outcome": "correct",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:16812",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:16818",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:1685",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:16853",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:17008",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:17316",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:17363",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:17409",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:1756",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:17601",
+      "seed_outcome": "false_match",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:17704",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:1817",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:18467",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:18510",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:18741",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:18822",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:19067",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:1916",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:19366",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:19619",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:20786",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:21348",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:22364",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:22386",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:22940",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:23417",
+      "seed_outcome": "wrong_study_assignment",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:23421",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:23729",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:23736",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "retrieval_failure",
+      "c3_cause": "retrieval_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:23738",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:23816",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "final_decision_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:24005",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:24102",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:24486",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:24487",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:27834",
+      "seed_outcome": "wrong_study_assignment",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:27844",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:28580",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:28610",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "final_decision_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:28757",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:29058",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:2916",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "final_decision_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:29162",
+      "seed_outcome": "execution_failure",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "execution_failure",
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:29565",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:29704",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:29860",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "execution_failure",
+      "seed_cause": "candidate_inspection_failure",
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:2994",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:32194",
+      "seed_outcome": "correct",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:3281",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:33024",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "candidate_inspection_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:33287",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:33449",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:33527",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:33635",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "comparison_failure",
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:33733",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:33743",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:33747",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:33861",
+      "seed_outcome": "execution_failure",
+      "c3_outcome": "correct",
+      "seed_cause": "execution_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:3411",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:34141",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:35166",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:3530",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:35379",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:35706",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:35853",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:35929",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:36106",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:3640",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:36498",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:37915",
+      "seed_outcome": "execution_failure",
+      "c3_outcome": "correct",
+      "seed_cause": "execution_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:37965",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:38063",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:38178",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:38433",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:38655",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:38661",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:3877",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:38874",
+      "seed_outcome": "false_match",
+      "c3_outcome": "correct",
+      "seed_cause": "final_decision_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:38983",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:39282",
+      "seed_outcome": "wrong_study_assignment",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:3934",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:39361",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:39393",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:39560",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:39857",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "comparison_failure",
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:40174",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:40181",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:40368",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:40375",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:40594",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "comparison_failure",
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:4066",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:40742",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:40877",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:40900",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:41029",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:41056",
+      "seed_outcome": "execution_failure",
+      "c3_outcome": "correct",
+      "seed_cause": "execution_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:41186",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:41409",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "comparison_failure",
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:42110",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:42218",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "candidate_inspection_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:42254",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "comparison_failure",
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:42277",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:42399",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:42414",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "execution_failure",
+      "seed_cause": "candidate_inspection_failure",
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:42829",
+      "seed_outcome": "wrong_study_assignment",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:42874",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:42937",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:43295",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:44164",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "execution_failure",
+      "seed_cause": "comparison_failure",
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:44227",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:44334",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:44740",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:44795",
+      "seed_outcome": "correct",
+      "c3_outcome": "missed_existing_study",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:44842",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:44913",
+      "seed_outcome": "correct",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": null,
+      "c3_cause": "search_orchestration_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:44963",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:45126",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "wrong_study_assignment",
+      "seed_cause": "candidate_inspection_failure",
+      "c3_cause": "candidate_inspection_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:4865",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "search_orchestration_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:5110",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:5771",
+      "seed_outcome": "correct",
+      "c3_outcome": "execution_failure",
+      "seed_cause": null,
+      "c3_cause": "execution_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:5792",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:6238",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:804",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:8182",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:8251",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:8435",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:8840",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    },
+    {
+      "query_id": "query:bibliographic_report:8963",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:9907",
+      "seed_outcome": "missed_existing_study",
+      "c3_outcome": "correct",
+      "seed_cause": "comparison_failure",
+      "c3_cause": null
+    },
+    {
+      "query_id": "query:bibliographic_report:9989",
+      "seed_outcome": "correct",
+      "c3_outcome": "false_match",
+      "seed_cause": null,
+      "c3_cause": "comparison_failure"
+    }
+  ],
+  "transitions": {
+    "correct -> correct": 1642,
+    "missed_existing_study -> correct": 62,
+    "missed_existing_study -> missed_existing_study": 152,
+    "false_match -> false_match": 30,
+    "correct -> false_match": 31,
+    "missed_existing_study -> wrong_study_assignment": 13,
+    "wrong_study_assignment -> wrong_study_assignment": 26,
+    "correct -> missed_existing_study": 16,
+    "execution_failure -> missed_existing_study": 1,
+    "correct -> execution_failure": 10,
+    "correct -> wrong_study_assignment": 3,
+    "false_match -> correct": 2,
+    "wrong_study_assignment -> correct": 3,
+    "wrong_study_assignment -> missed_existing_study": 1,
+    "execution_failure -> wrong_study_assignment": 1,
+    "missed_existing_study -> execution_failure": 3,
+    "execution_failure -> execution_failure": 1,
+    "execution_failure -> correct": 3
+  },
+  "bootstrap_resamples": 20000,
+  "bootstrap_seed": 20261021,
+  "full_matcher_utility": {
+    "seed": 0.817,
+    "c3": 0.797,
+    "difference": -0.02,
+    "rule": "(correct - false_match - wrong_study_assignment - execution_failure) / total; missed existing = 0"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "proposal": 19,
+  "analyst_calls": 3,
+  "reflection_cases": 32,
+  "reflection_evidence_excerpts": 192,
+  "truncated_evidence_excerpts": 180,
+  "truncated_outputs": 0,
+  "truncated_errors": 0,
+  "analyst_reads": [
+    {
+      "case": "E17",
+      "complete_section": false,
+      "next_offset": null,
+      "offset": 237,
+      "read_id": "READ_1",
+      "section": "input",
+      "sha256": "89cd703fe441231abc2ff1e2c2751a2af3b954e7e806e27a692539a3f041d030",
+      "study_id": null,
+      "total_chars": 8415
+    },
+    {
+      "case": "E17",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "READ_2",
+      "section": "output",
+      "sha256": "8a3f8306cea2ab20fa227c55f0c62614707885cd55134e170ba97e09b94d360d",
+      "study_id": null,
+      "total_chars": 2134
+    },
+    {
+      "case": "E115",
+      "complete_section": false,
+      "next_offset": 16022,
+      "offset": 22,
+      "read_id": "READ_3",
+      "section": "input",
+      "sha256": "03418807f43a633df24d67d7528e615a5c88a094f5b3f03e75d491407c0b43c6",
+      "study_id": null,
+      "total_chars": 66306
+    },
+    {
+      "case": "E115",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "READ_4",
+      "section": "output",
+      "sha256": "ba2267010f1e014c48c21aa3edc6a0c279f5fd9e3b82146ace7b8e30c4d9c9da",
+      "study_id": null,
+      "total_chars": 1172
+    }
+  ],
+  "exact_exports": [
+    {
+      "file": "analyst_call_01_request.txt",
+      "characters": 50039,
+      "sha256": "ab28ed783148fa29da0424b6ba623672214bb52b5bdb47e4af5b2d1f5060dfee"
+    },
+    {
+      "file": "analyst_call_01_response.txt",
+      "characters": 333,
+      "sha256": "c2b8928e5ce0a17036266e363e64e006213527ac36858e8f70e82c4295870a46"
+    },
+    {
+      "file": "analyst_call_02_request.txt",
+      "characters": 82533,
+      "sha256": "063a87fb8fb4ca76e44bfe11f8cf24a39a154eb73a5b027f18e7ddf80c0b3163"
+    },
+    {
+      "file": "analyst_call_02_response.txt",
+      "characters": 792,
+      "sha256": "40bb7d0e50f2415ffe210fbab559519c39b41ed4667aa2bef001c8636da37253"
+    },
+    {
+      "file": "analyst_call_03_request.txt",
+      "characters": 83534,
+      "sha256": "ab496508adfa9fcdb659678bb55ebd07ecbd96ea40ef6760c95d7a2123e9c1b2"
+    },
+    {
+      "file": "analyst_call_03_response.txt",
+      "characters": 1093,
+      "sha256": "a4d57b30fc26de6871259e56812000ac3a8ad38df2553da46ccb7e058b6f678f"
+    },
+    {
+      "file": "reflection_request.txt",
+      "characters": 292419,
+      "sha256": "c07d5be8dd796cdd56580fc2d83de82fc668a468eb875be1873357daf315c01b"
+    },
+    {
+      "file": "reflection_response.txt",
+      "characters": 4680,
+      "sha256": "d055ae1a9398b60b8821fc0653a1087e36c0acc7aba865d8e252326b83a1a98a"
+    }
+  ]
+}

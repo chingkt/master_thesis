@@ -1,0 +1,1735 @@
+{
+  "candidate_sha256": "7b6844b8c72403555b758934b944356dc437ad36180dd6396593f0043c5f8ff2",
+  "error": null,
+  "errors": [
+    "citation_outside_candidate_evidence"
+  ],
+  "example_id": "train:query:bibliographic_report:34721",
+  "expected_study_id": null,
+  "false_support": false,
+  "feedback": {
+    "errors": [
+      "citation_outside_candidate_evidence"
+    ],
+    "input": {
+      "candidate_studies": [
+        {
+          "characteristics": {
+            "comparisons": [],
+            "conditions": [
+              "A - Schizophrenia",
+              "B - Not Described",
+              "C - Not Described",
+              "D - Not Described",
+              "E - Not Described"
+            ],
+            "countries": [],
+            "durations": [
+              "Not Extracted"
+            ],
+            "interventions": [
+              "Aripiprazole",
+              "Clozapine",
+              "Combination"
+            ],
+            "methods": [],
+            "notes": [],
+            "outcomes": [
+              "1-Hour Postprandial Glucose (1hPBG) {Stefan}",
+              "Adverse Events",
+              "BMI - Body Mass Index {Stefan}",
+              "Cholesterol Level {Stefan}",
+              "Clincial Response",
+              "Fasting Plasma Glucose {Stefan}",
+              "PSQI",
+              "SRSS",
+              "Triglycerides {Stefan}",
+              "Weight {Stefan}"
+            ],
+            "participants": [
+              "76"
+            ],
+            "sample_sizes": [
+              "76"
+            ],
+            "study_statuses": []
+          },
+          "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+          "missing_publication_ids": [],
+          "publication_count_available": 1,
+          "publications": [
+            {
+              "abstract": "目的观察阿立哌唑联合氯氮平对精神分裂症患者糖脂代谢、睡眠及体重的影响。方法 76例精神分裂症患者随机分为对照组38例和试验组38例。对照组给予氯氮平初始剂量为50 mg·d~(-1),2~3周内逐渐将剂量增加到400~500 mg·d~(-1)。试验组给予氯氮平初始剂量50 mg·d~(-1),在治疗2~3周内,逐渐将氯氮平剂量增加到200~300 mg·d~(-1),阿立哌唑初始剂量为5 mg·d~(-1),在治疗2~3周内剂量逐渐增加到30 mg·d~(-1)。2组疗程均为6个月。比较2组患者治疗前后血糖血脂水平、睡眠、体重及临床症状变化情况,观察2组的临床疗效及不良反应发生情况。结果治疗后,试验组的睡眠状况自评量表评分、匹兹堡睡眠质量指数分别为(15.74±3.21),(2.42±0.45),显著低于对照组的(20.45±4.67),(6.43±0.78),(P<0.05)。对照组的空腹血糖、餐后2 h血糖、三酰甘油、胆固醇分别为(5.64±0.57),(9.75±0.66),(1.57±0.18),(5.67±0.53)mmol·L~(-1),明显高于试验组的(4.57±0.45),(7.89±0.55),(1.03±0.13),(4.54±0.46)mmol·L~(-1)(P<0.05)。对照组的体重、体重指数分别为(68.32±4.12)kg,(26.17±4.05)kg·m~(-2),显著高于试验组的(57.56±3.63)kg,(22.07±3.44)kg·m~(-2)(P<0.05)。试验组的总有效率为92.11%,显著高于对照组的76.32%(P<0.05)。试验组的不良反应率为15.79%,明显低于对照组的39.47%(P<0.05)。结论阿立哌唑联合氯氮平治疗精神分裂症,有利于患者的糖代谢及体重处于平稳状态,能有效改善患者的睡眠状况及临床症状,且不良反应发生率低。",
+              "authors": [
+                "孙晓花",
+                "肖鹏"
+              ],
+              "journal": "中国临床药理学杂志",
+              "mesh_terms": [],
+              "publication_id": "P2",
+              "publication_type": "bibliographic_report",
+              "registration_ids": [],
+              "title": "阿立哌唑联合氯氮平对精神分裂症患者糖脂代谢与睡眠及体重的影响",
+              "year": 2016
+            }
+          ],
+          "source_reviews": [],
+          "study_id": "S1",
+          "study_names": [
+            "Xiao 2016b"
+          ],
+          "study_profile_schema_version": "study-matcher-study-profile-v2",
+          "trial_registration_ids": []
+        },
+        {
+          "characteristics": {
+            "comparisons": [],
+            "conditions": [
+              "A - Schizophrenia",
+              "B - Not Described",
+              "C - Not Described",
+              "D - Not Described",
+              "E - Not Described"
+            ],
+            "countries": [],
+            "durations": [
+              "Not Extracted"
+            ],
+            "interventions": [
+              "Aripiprazole",
+              "Risperidone"
+            ],
+            "methods": [],
+            "notes": [],
+            "outcomes": [
+              "Adverse Events",
+              "Clinical Response",
+              "Positive and Negative Symptom Scale (PANSS)"
+            ],
+            "participants": [
+              "100"
+            ],
+            "sample_sizes": [
+              "100"
+            ],
+            "study_statuses": []
+          },
+          "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+          "missing_publication_ids": [],
+          "publication_count_available": 1,
+          "publications": [
+            {
+              "abstract": "目的研究分析阿立哌唑和利培酮两种药物治疗精神分裂症的安全性及临床疗效。方法选取2014年5月至2015年5月期间我院收治的100例精神分裂症患者,采取随机分组方式,将其均分为对照组和观察组,每组50例。对照组采取利培酮进行治疗,观察组采取阿立哌唑进行治疗,通过CCMD-3精神分裂症的诊断标准、不良反应量表(TESS)以及阳性与阴性症状量表(PANSS)减分率对疗效进行评定对两组患者临床有效率及不良反应进行评价。结果两组患者临床有效率对比,观察组显著优于对照组,(P<0.05)差异具有统计学意义。两组患者不良反应情况对比,观察组显著优于对照组,(P<0.05)差异具有统计学意义。结论采取阿立哌唑治疗精神分裂症,临床效果好,值得临床广泛应用及推广。",
+              "authors": [
+                "刘荣刚",
+                "李明",
+                "李欢",
+                "高妍"
+              ],
+              "journal": "Guide of Chinese Medicine [中国医药指南]",
+              "mesh_terms": [],
+              "publication_id": "P3",
+              "publication_type": "bibliographic_report",
+              "registration_ids": [],
+              "title": "阿立哌唑和利培酮两种药物治疗精神分裂症的安全性及疗效",
+              "year": 2015
+            }
+          ],
+          "source_reviews": [],
+          "study_id": "S2",
+          "study_names": [
+            "Liu 2015p"
+          ],
+          "study_profile_schema_version": "study-matcher-study-profile-v2",
+          "trial_registration_ids": []
+        },
+        {
+          "characteristics": {
+            "comparisons": [],
+            "conditions": [
+              "A - Schizophrenia",
+              "B - Not Described",
+              "C - Not Described",
+              "D - Not Described",
+              "E - Not Described"
+            ],
+            "countries": [],
+            "durations": [
+              "Not Extracted"
+            ],
+            "interventions": [
+              "Aripiprazole",
+              "Risperidone"
+            ],
+            "methods": [],
+            "notes": [],
+            "outcomes": [
+              "Adverse Events",
+              "Clinical Response",
+              "Positive and Negative Symptom Scale (PANSS)",
+              "Psychopathology"
+            ],
+            "participants": [
+              "100"
+            ],
+            "sample_sizes": [
+              "100"
+            ],
+            "study_statuses": []
+          },
+          "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+          "missing_publication_ids": [],
+          "publication_count_available": 1,
+          "publications": [
+            {
+              "abstract": "目的比较阿立哌唑与利培酮治疗老年期精神分裂症的临床效果和安全性。方法将2013年1~12月在本院住院的60例老年期精神分裂症患者随机分为阿立哌唑与利培酮组各30例,阿立哌唑组初始剂量为5~10 mg/d,最高剂量为25 mg/d,平均(13.85±2.18)mg/d;利培酮组初始剂量为1~2 mg/d,最高剂量为6 mg/d,平均(4.28±0.78)mg/d;疗程为8周,以阳性和阴性症状量表及精神病理症状量表(PANSS)评定疗效。结果阿立哌唑组有效率为73.3%,利培酮组有效率为76.7%,差异无统计学意义(P>0.05)。两组治疗后第2周起PANSS总分及各因子分均较治疗前降低(P<0.05或P<0.01),但两组间差异无统计学意义(P>0.05)。两组治疗后便秘、心动过速及椎体外系反应的发生率差异有统计学意义(P<0.05),口干、嗜睡、头痛及静坐不能的发生率差异无统计学意义(P>0.05)。结论阿立哌唑与利培酮治疗老年期精神分裂症均由较好的临床效果,阿立哌唑的不良反应较轻,老年人大多能耐受,有良好的耐受性和安全性,更适合老年人临床中应用。",
+              "authors": [
+                "杨海燕",
+                "程媛媛",
+                "谭权"
+              ],
+              "journal": "China Modern Medicine [中国当代医药]",
+              "mesh_terms": [],
+              "publication_id": "P4",
+              "publication_type": "bibliographic_report",
+              "registration_ids": [],
+              "title": "阿立哌唑与利培酮治疗老年期精神分裂症的效果比较",
+              "year": 2015
+            }
+          ],
+          "source_reviews": [],
+          "study_id": "S3",
+          "study_names": [
+            "Tan 2015d"
+          ],
+          "study_profile_schema_version": "study-matcher-study-profile-v2",
+          "trial_registration_ids": []
+        },
+        {
+          "characteristics": {
+            "comparisons": [],
+            "conditions": [
+              "A - Schizophrenia",
+              "B - Not Described",
+              "C - Acute",
+              "D - First Episode",
+              "E - Not Described"
+            ],
+            "countries": [],
+            "durations": [
+              "8 Weeks"
+            ],
+            "interventions": [
+              "Aripiprazole",
+              "Olanzapine"
+            ],
+            "methods": [],
+            "notes": [],
+            "outcomes": [
+              "PANSS",
+              "Response Rate",
+              "Treatment Emergent Symptom Scale (TESS)"
+            ],
+            "participants": [
+              "60"
+            ],
+            "sample_sizes": [
+              "60"
+            ],
+            "study_statuses": []
+          },
+          "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+          "missing_publication_ids": [],
+          "publication_count_available": 1,
+          "publications": [
+            {
+              "abstract": "目的 探讨阿立哌唑治疗首发精神分裂症的临床疗效和安全性.方法 将60例首发精神分裂症患者随机分为两组,每组30例,研究组口服阿立哌唑治疗,对照组口服奥氮平治疗,观察8周.于治疗前及治疗2周、4周、6周、8周末采用阳性与阴性症状量表评定临床疗效,副反应量表评定不良反应.结果 治疗后两组阳性与阴性症状量表总分及各因子分均较治疗前有显著下降(P＜0.01),治疗8周末,研究组显效率66.7%、有效率83.3%,对照组分别为70.0%、86.7%,两组比较差异无显著性(χ2=0.08、0.13,P＞0.05).研究组不良反应发生率为33.3%,对照组为63.3%,研究组显著低于对照组(χ2=5.41,P＜0.05).结论 阿立哌唑能有效改善首发精神分裂症患者的各种精神症状,疗效显著且与奥氮平相当,不良反应轻微,对体质量几乎无影响,安全性高,依从性好.",
+              "authors": [
+                "宋博",
+                "汤庆军",
+                "魏绪华"
+              ],
+              "journal": "Journal of Clinical Psychosomatic Diseases [临床心身疾病杂志]",
+              "mesh_terms": [],
+              "publication_id": "P5",
+              "publication_type": "bibliographic_report",
+              "registration_ids": [],
+              "title": "阿立哌唑与奥氮平治疗首发精神分裂症对照研究",
+              "year": 2012
+            }
+          ],
+          "source_reviews": [],
+          "study_id": "S4",
+          "study_names": [
+            "Tang 2012h"
+          ],
+          "study_profile_schema_version": "study-matcher-study-profile-v2",
+          "trial_registration_ids": []
+        },
+        {
+          "characteristics": {
+            "comparisons": [],
+            "conditions": [
+              "A - Schizophrenia",
+              "B - Not Described",
+              "C - Not Described",
+              "D - Not Described",
+              "E - Not Described"
+            ],
+            "countries": [],
+            "durations": [
+              "Not Extracted"
+            ],
+            "interventions": [
+              "Aripiprazole",
+              "Olanzapine"
+            ],
+            "methods": [],
+            "notes": [],
+            "outcomes": [
+              "Adverse Events",
+              "Clinical Response"
+            ],
+            "participants": [
+              "102"
+            ],
+            "sample_sizes": [
+              "102"
+            ],
+            "study_statuses": []
+          },
+          "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+          "missing_publication_ids": [],
+          "publication_count_available": 1,
+          "publications": [
+            {
+              "abstract": "目的：比较阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效。方法选取2013年8月—2015年4月宣城市精神病医院收治的精神分裂症患者102例，采取随机数字表法将其分为奥氮平组与阿立哌唑组，各51例。奥氮平组患者予以奥氮平治疗，阿立哌唑组患者予以阿立哌唑片治疗。观察两组患者临床疗效及不良反应（体质量增加、头痛、失眠、震颤、静坐不能）发生情况。结果两组患者总有效率比较，差异无统计学意义（ P ﹥0.05）；奥氮平组患者不良反应发生率低于阿立哌唑组，差异有统计学意义（ P ﹤0.05）。结论阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效相当，奥氮平治疗精神分裂症的不良反应少，安全性高。",
+              "authors": [
+                "陈前文"
+              ],
+              "journal": "临床合理用药杂志",
+              "mesh_terms": [],
+              "publication_id": "P6",
+              "publication_type": "bibliographic_report",
+              "registration_ids": [],
+              "title": "阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效对比",
+              "year": 2015
+            }
+          ],
+          "source_reviews": [],
+          "study_id": "S5",
+          "study_names": [
+            "Chen 2015h"
+          ],
+          "study_profile_schema_version": "study-matcher-study-profile-v2",
+          "trial_registration_ids": []
+        }
+      ],
+      "identity_question": "Which, if any, of these candidates describes the same underlying study as the incoming publication?",
+      "query_publication": {
+        "abstract": "目的观察阿立哌唑和奥氮平治疗精神分裂症的临床疗效和不良反应发生情况。方法选择2013年11月—2014年11月收治79例精神分裂症患者作为研究对象,随机分为A组(n=40)与B组(n=39)。A组应用阿立哌唑治疗,起始剂量为5~10 mg/d,1周后增加至15~20 mg/d,结合患者病情缓解情况于第2周末增加剂量至25~30 mg/d,2次/d;B组应用奥氮平治疗,起始剂量为5~10 mg/d,1周后增加剂量至15~20 mg/d,2次/d,两组均治疗6周。比较两组临床疗效及锥体外系、内分泌系统及其它不良反应发生情况。计数资料采用χ2检验,P<0.05为差异有统计学意义。结果观察组治疗总有效率为85.0%,对照组为76.9%,两组比较差异无统计学意义(P>0.05)。A组锥体外系不良反应发生率为5.0%,低于B组的23.1%,差异有统计学意义(P<0.05)。A组总不良反应发生率为20.0%,低于B组的41.0%,差异有统计学意义(P<0.05)。结论阿立哌唑为精神分裂症临床治疗新型且有效药物,与奥氮平疗效接近,但安全性更高,为精神分裂症的临床治疗提供了新选择,具有显著临床应用价值,值得借鉴、推广。",
+        "authors": [
+          "王坤"
+        ],
+        "journal": "社区医学杂志",
+        "mesh_terms": [],
+        "publication_id": "P1",
+        "publication_type": "bibliographic_report",
+        "registration_ids": [],
+        "title": "阿立哌唑和奥氮平治疗精神分裂症的临床效果观察",
+        "year": 2015
+      },
+      "targeted_full_text_evidence": {}
+    },
+    "outcome": "invalid_output",
+    "output": {
+      "best_study_id": null,
+      "compatible_study_ids": [],
+      "contradictory_study_ids": [
+        "S4",
+        "S5"
+      ],
+      "dimension_assessments": [
+        {
+          "dimension": "sample_size",
+          "evidence": [
+            "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group)."
+          ],
+          "evidence_publication_ids": [
+            "P1",
+            "P5",
+            "P6"
+          ],
+          "judgment": "conflict",
+          "study_id": "S4"
+        },
+        {
+          "dimension": "sample_size",
+          "evidence": [
+            "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group)."
+          ],
+          "evidence_publication_ids": [
+            "P1",
+            "P6"
+          ],
+          "judgment": "conflict",
+          "study_id": "S5"
+        },
+        {
+          "dimension": "intervention",
+          "evidence": [
+            "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+          ],
+          "evidence_publication_ids": [
+            "P1",
+            "P5"
+          ],
+          "judgment": "unknown",
+          "study_id": "S4"
+        },
+        {
+          "dimension": "intervention",
+          "evidence": [
+            "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+          ],
+          "evidence_publication_ids": [
+            "P1",
+            "P6"
+          ],
+          "judgment": "unknown",
+          "study_id": "S5"
+        },
+        {
+          "dimension": "other",
+          "evidence": [
+            "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies."
+          ],
+          "evidence_publication_ids": [
+            "P1",
+            "P6"
+          ],
+          "judgment": "conflict",
+          "study_id": "S5"
+        }
+      ],
+      "evidence": [
+        "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+      ]
+    },
+    "reference_best_study_id": null,
+    "reference_note": "Source membership is the answer label, not visible identity evidence. Clinical dimension judgments have no adjudicated gold labels.",
+    "split": "train"
+  },
+  "latency_seconds": 23.611856999923475,
+  "model_attempts": 2,
+  "outcome": "invalid_output",
+  "output": {
+    "best_study_id": null,
+    "compatible_study_ids": [],
+    "contradictory_study_ids": [
+      "S4",
+      "S5"
+    ],
+    "dimension_assessments": [
+      {
+        "dimension": "sample_size",
+        "evidence": [
+          "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group)."
+        ],
+        "evidence_publication_ids": [
+          "P1",
+          "P5",
+          "P6"
+        ],
+        "judgment": "conflict",
+        "study_id": "S4"
+      },
+      {
+        "dimension": "sample_size",
+        "evidence": [
+          "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group)."
+        ],
+        "evidence_publication_ids": [
+          "P1",
+          "P6"
+        ],
+        "judgment": "conflict",
+        "study_id": "S5"
+      },
+      {
+        "dimension": "intervention",
+        "evidence": [
+          "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+        ],
+        "evidence_publication_ids": [
+          "P1",
+          "P5"
+        ],
+        "judgment": "unknown",
+        "study_id": "S4"
+      },
+      {
+        "dimension": "intervention",
+        "evidence": [
+          "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+        ],
+        "evidence_publication_ids": [
+          "P1",
+          "P6"
+        ],
+        "judgment": "unknown",
+        "study_id": "S5"
+      },
+      {
+        "dimension": "other",
+        "evidence": [
+          "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies."
+        ],
+        "evidence_publication_ids": [
+          "P1",
+          "P6"
+        ],
+        "judgment": "conflict",
+        "study_id": "S5"
+      }
+    ],
+    "evidence": [
+      "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+    ]
+  },
+  "packet_sha256": "5133e9063bf91b5b6fe80f8a129149ca4b4886aa3295cfa47ae26a9a533e3b21",
+  "phase": "optimization",
+  "query_id": "query:bibliographic_report:34721",
+  "score": -1.0,
+  "selection_correct": true,
+  "source_study_id": "study:557ef81250fc8c323228e810",
+  "split": "train",
+  "token_usage": {
+    "cached_input_tokens": 0,
+    "input_tokens": 10573,
+    "output_tokens": 1432,
+    "reasoning_output_tokens": 2,
+    "total_tokens": 12005
+  },
+  "trace_events": [
+    {
+      "actor": "comparison_subagent",
+      "details": {
+        "arguments": {
+          "rationale": "Which, if any, of these candidates describes the same underlying study as the incoming publication?",
+          "study_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ]
+        },
+        "input": {
+          "candidate_studies": [
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Clozapine",
+                  "Combination"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "1-Hour Postprandial Glucose (1hPBG) {Stefan}",
+                  "Adverse Events",
+                  "BMI - Body Mass Index {Stefan}",
+                  "Cholesterol Level {Stefan}",
+                  "Clincial Response",
+                  "Fasting Plasma Glucose {Stefan}",
+                  "PSQI",
+                  "SRSS",
+                  "Triglycerides {Stefan}",
+                  "Weight {Stefan}"
+                ],
+                "participants": [
+                  "76"
+                ],
+                "sample_sizes": [
+                  "76"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的观察阿立哌唑联合氯氮平对精神分裂症患者糖脂代谢、睡眠及体重的影响。方法 76例精神分裂症患者随机分为对照组38例和试验组38例。对照组给予氯氮平初始剂量为50 mg·d~(-1),2~3周内逐渐将剂量增加到400~500 mg·d~(-1)。试验组给予氯氮平初始剂量50 mg·d~(-1),在治疗2~3周内,逐渐将氯氮平剂量增加到200~300 mg·d~(-1),阿立哌唑初始剂量为5 mg·d~(-1),在治疗2~3周内剂量逐渐增加到30 mg·d~(-1)。2组疗程均为6个月。比较2组患者治疗前后血糖血脂水平、睡眠、体重及临床症状变化情况,观察2组的临床疗效及不良反应发生情况。结果治疗后,试验组的睡眠状况自评量表评分、匹兹堡睡眠质量指数分别为(15.74±3.21),(2.42±0.45),显著低于对照组的(20.45±4.67),(6.43±0.78),(P<0.05)。对照组的空腹血糖、餐后2 h血糖、三酰甘油、胆固醇分别为(5.64±0.57),(9.75±0.66),(1.57±0.18),(5.67±0.53)mmol·L~(-1),明显高于试验组的(4.57±0.45),(7.89±0.55),(1.03±0.13),(4.54±0.46)mmol·L~(-1)(P<0.05)。对照组的体重、体重指数分别为(68.32±4.12)kg,(26.17±4.05)kg·m~(-2),显著高于试验组的(57.56±3.63)kg,(22.07±3.44)kg·m~(-2)(P<0.05)。试验组的总有效率为92.11%,显著高于对照组的76.32%(P<0.05)。试验组的不良反应率为15.79%,明显低于对照组的39.47%(P<0.05)。结论阿立哌唑联合氯氮平治疗精神分裂症,有利于患者的糖代谢及体重处于平稳状态,能有效改善患者的睡眠状况及临床症状,且不良反应发生率低。",
+                  "authors": [
+                    "孙晓花",
+                    "肖鹏"
+                  ],
+                  "journal": "中国临床药理学杂志",
+                  "mesh_terms": [],
+                  "publication_id": "P2",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑联合氯氮平对精神分裂症患者糖脂代谢与睡眠及体重的影响",
+                  "year": 2016
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S1",
+              "study_names": [
+                "Xiao 2016b"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Risperidone"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "Adverse Events",
+                  "Clinical Response",
+                  "Positive and Negative Symptom Scale (PANSS)"
+                ],
+                "participants": [
+                  "100"
+                ],
+                "sample_sizes": [
+                  "100"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的研究分析阿立哌唑和利培酮两种药物治疗精神分裂症的安全性及临床疗效。方法选取2014年5月至2015年5月期间我院收治的100例精神分裂症患者,采取随机分组方式,将其均分为对照组和观察组,每组50例。对照组采取利培酮进行治疗,观察组采取阿立哌唑进行治疗,通过CCMD-3精神分裂症的诊断标准、不良反应量表(TESS)以及阳性与阴性症状量表(PANSS)减分率对疗效进行评定对两组患者临床有效率及不良反应进行评价。结果两组患者临床有效率对比,观察组显著优于对照组,(P<0.05)差异具有统计学意义。两组患者不良反应情况对比,观察组显著优于对照组,(P<0.05)差异具有统计学意义。结论采取阿立哌唑治疗精神分裂症,临床效果好,值得临床广泛应用及推广。",
+                  "authors": [
+                    "刘荣刚",
+                    "李明",
+                    "李欢",
+                    "高妍"
+                  ],
+                  "journal": "Guide of Chinese Medicine [中国医药指南]",
+                  "mesh_terms": [],
+                  "publication_id": "P3",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑和利培酮两种药物治疗精神分裂症的安全性及疗效",
+                  "year": 2015
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S2",
+              "study_names": [
+                "Liu 2015p"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Risperidone"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "Adverse Events",
+                  "Clinical Response",
+                  "Positive and Negative Symptom Scale (PANSS)",
+                  "Psychopathology"
+                ],
+                "participants": [
+                  "100"
+                ],
+                "sample_sizes": [
+                  "100"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的比较阿立哌唑与利培酮治疗老年期精神分裂症的临床效果和安全性。方法将2013年1~12月在本院住院的60例老年期精神分裂症患者随机分为阿立哌唑与利培酮组各30例,阿立哌唑组初始剂量为5~10 mg/d,最高剂量为25 mg/d,平均(13.85±2.18)mg/d;利培酮组初始剂量为1~2 mg/d,最高剂量为6 mg/d,平均(4.28±0.78)mg/d;疗程为8周,以阳性和阴性症状量表及精神病理症状量表(PANSS)评定疗效。结果阿立哌唑组有效率为73.3%,利培酮组有效率为76.7%,差异无统计学意义(P>0.05)。两组治疗后第2周起PANSS总分及各因子分均较治疗前降低(P<0.05或P<0.01),但两组间差异无统计学意义(P>0.05)。两组治疗后便秘、心动过速及椎体外系反应的发生率差异有统计学意义(P<0.05),口干、嗜睡、头痛及静坐不能的发生率差异无统计学意义(P>0.05)。结论阿立哌唑与利培酮治疗老年期精神分裂症均由较好的临床效果,阿立哌唑的不良反应较轻,老年人大多能耐受,有良好的耐受性和安全性,更适合老年人临床中应用。",
+                  "authors": [
+                    "杨海燕",
+                    "程媛媛",
+                    "谭权"
+                  ],
+                  "journal": "China Modern Medicine [中国当代医药]",
+                  "mesh_terms": [],
+                  "publication_id": "P4",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑与利培酮治疗老年期精神分裂症的效果比较",
+                  "year": 2015
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S3",
+              "study_names": [
+                "Tan 2015d"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Acute",
+                  "D - First Episode",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "8 Weeks"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Olanzapine"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "PANSS",
+                  "Response Rate",
+                  "Treatment Emergent Symptom Scale (TESS)"
+                ],
+                "participants": [
+                  "60"
+                ],
+                "sample_sizes": [
+                  "60"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的 探讨阿立哌唑治疗首发精神分裂症的临床疗效和安全性.方法 将60例首发精神分裂症患者随机分为两组,每组30例,研究组口服阿立哌唑治疗,对照组口服奥氮平治疗,观察8周.于治疗前及治疗2周、4周、6周、8周末采用阳性与阴性症状量表评定临床疗效,副反应量表评定不良反应.结果 治疗后两组阳性与阴性症状量表总分及各因子分均较治疗前有显著下降(P＜0.01),治疗8周末,研究组显效率66.7%、有效率83.3%,对照组分别为70.0%、86.7%,两组比较差异无显著性(χ2=0.08、0.13,P＞0.05).研究组不良反应发生率为33.3%,对照组为63.3%,研究组显著低于对照组(χ2=5.41,P＜0.05).结论 阿立哌唑能有效改善首发精神分裂症患者的各种精神症状,疗效显著且与奥氮平相当,不良反应轻微,对体质量几乎无影响,安全性高,依从性好.",
+                  "authors": [
+                    "宋博",
+                    "汤庆军",
+                    "魏绪华"
+                  ],
+                  "journal": "Journal of Clinical Psychosomatic Diseases [临床心身疾病杂志]",
+                  "mesh_terms": [],
+                  "publication_id": "P5",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑与奥氮平治疗首发精神分裂症对照研究",
+                  "year": 2012
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S4",
+              "study_names": [
+                "Tang 2012h"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Olanzapine"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "Adverse Events",
+                  "Clinical Response"
+                ],
+                "participants": [
+                  "102"
+                ],
+                "sample_sizes": [
+                  "102"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的：比较阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效。方法选取2013年8月—2015年4月宣城市精神病医院收治的精神分裂症患者102例，采取随机数字表法将其分为奥氮平组与阿立哌唑组，各51例。奥氮平组患者予以奥氮平治疗，阿立哌唑组患者予以阿立哌唑片治疗。观察两组患者临床疗效及不良反应（体质量增加、头痛、失眠、震颤、静坐不能）发生情况。结果两组患者总有效率比较，差异无统计学意义（ P ﹥0.05）；奥氮平组患者不良反应发生率低于阿立哌唑组，差异有统计学意义（ P ﹤0.05）。结论阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效相当，奥氮平治疗精神分裂症的不良反应少，安全性高。",
+                  "authors": [
+                    "陈前文"
+                  ],
+                  "journal": "临床合理用药杂志",
+                  "mesh_terms": [],
+                  "publication_id": "P6",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效对比",
+                  "year": 2015
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S5",
+              "study_names": [
+                "Chen 2015h"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            }
+          ],
+          "identity_question": "Which, if any, of these candidates describes the same underlying study as the incoming publication?",
+          "query_publication": {
+            "abstract": "目的观察阿立哌唑和奥氮平治疗精神分裂症的临床疗效和不良反应发生情况。方法选择2013年11月—2014年11月收治79例精神分裂症患者作为研究对象,随机分为A组(n=40)与B组(n=39)。A组应用阿立哌唑治疗,起始剂量为5~10 mg/d,1周后增加至15~20 mg/d,结合患者病情缓解情况于第2周末增加剂量至25~30 mg/d,2次/d;B组应用奥氮平治疗,起始剂量为5~10 mg/d,1周后增加剂量至15~20 mg/d,2次/d,两组均治疗6周。比较两组临床疗效及锥体外系、内分泌系统及其它不良反应发生情况。计数资料采用χ2检验,P<0.05为差异有统计学意义。结果观察组治疗总有效率为85.0%,对照组为76.9%,两组比较差异无统计学意义(P>0.05)。A组锥体外系不良反应发生率为5.0%,低于B组的23.1%,差异有统计学意义(P<0.05)。A组总不良反应发生率为20.0%,低于B组的41.0%,差异有统计学意义(P<0.05)。结论阿立哌唑为精神分裂症临床治疗新型且有效药物,与奥氮平疗效接近,但安全性更高,为精神分裂症的临床治疗提供了新选择,具有显著临床应用价值,值得借鉴、推广。",
+            "authors": [
+              "王坤"
+            ],
+            "journal": "社区医学杂志",
+            "mesh_terms": [],
+            "publication_id": "P1",
+            "publication_type": "bibliographic_report",
+            "registration_ids": [],
+            "title": "阿立哌唑和奥氮平治疗精神分裂症的临床效果观察",
+            "year": 2015
+          },
+          "targeted_full_text_evidence": {}
+        },
+        "maximum_model_attempts": 3,
+        "model_input_compaction": null,
+        "tool": "compare_candidate_studies"
+      },
+      "event_type": "comparison_started",
+      "sequence": 1
+    },
+    {
+      "actor": "comparison_subagent",
+      "details": {
+        "attempt": 1,
+        "content_json_normalized": false,
+        "content_normalization_error": null,
+        "finish_reason": "tool_calls",
+        "maximum_attempts": 3,
+        "observable_model_steps": [
+          {
+            "content": "",
+            "finish_reason": "tool_calls",
+            "message_id": "lc_run--01a13244-8f08-7982-b302-ce39299becfc-0",
+            "message_type": "model_response",
+            "model": "google/gemma-4-26B-A4B-it",
+            "provider": "openai",
+            "raw_tool_calls": [],
+            "system_fingerprint": "vllm-0.29.0-43bcd9a8",
+            "tool_calls": [
+              {
+                "arguments": {
+                  "best_study_id": null,
+                  "compatible_study_ids": [],
+                  "contradictory_study_ids": [
+                    "S4",
+                    "S5"
+                  ],
+                  "dimension_assessments": [
+                    {
+                      "dimension": "sample_size",
+                      "evidence": [
+                        {
+                          "evidence": "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group).",
+                          "evidence_publication_ids": [
+                            "P1",
+                            "P5",
+                            "P6"
+                          ],
+                          "study_id": "S4"
+                        }
+                      ],
+                      "judgment": "conflict",
+                      "study_id": "S4"
+                    },
+                    {
+                      "dimension": "sample_size",
+                      "evidence": [
+                        {
+                          "evidence": "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group).",
+                          "evidence_publication_ids": [
+                            "P1",
+                            "P6"
+                          ],
+                          "study_id": "S5"
+                        }
+                      ],
+                      "judgment": "conflict",
+                      "study_id": "S5"
+                    },
+                    {
+                      "dimension": "intervention",
+                      "evidence": [
+                        {
+                          "evidence": "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ.",
+                          "evidence_publication_ids": [
+                            "P1",
+                            "P5"
+                          ],
+                          "study_id": "S4"
+                        }
+                      ],
+                      "judgment": "unknown",
+                      "study_id": "S4"
+                    },
+                    {
+                      "dimension": "intervention",
+                      "evidence": [
+                        {
+                          "evidence": "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ.",
+                          "evidence_publication_ids": [
+                            "P1",
+                            "P6"
+                          ],
+                          "study_id": "S5"
+                        }
+                      ],
+                      "judgment": "unknown",
+                      "study_id": "S5"
+                    },
+                    {
+                      "dimension": "other",
+                      "evidence": [
+                        {
+                          "evidence": "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies.",
+                          "evidence_publication_ids": [
+                            "P1",
+                            "P6"
+                          ],
+                          "study_id": "S5"
+                        }
+                      ],
+                      "judgment": "conflict",
+                      "study_id": "S5"
+                    }
+                  ],
+                  "evidence": [
+                    "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+                  ]
+                },
+                "name": "CandidateComparison",
+                "tool_call_id": "chatcmpl-tool-8c519e767193ef5c"
+              }
+            ],
+            "usage": {
+              "cached_input_tokens": 0,
+              "input_tokens": 4689,
+              "output_tokens": 744,
+              "reasoning_output_tokens": 0,
+              "total_tokens": 5433
+            }
+          },
+          {
+            "message_type": "tool_response",
+            "output": "Error: Failed to parse structured output for tool 'CandidateComparison': Failed to parse data to CandidateComparison: 5 validation errors for CandidateComparison\ndimension_assessments.0.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.1.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.2.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P5'], 'study_id': 'S4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.3.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.4.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type.\n Please fix your mistakes.",
+            "status": "success",
+            "tool": "CandidateComparison",
+            "tool_call_id": "chatcmpl-tool-8c519e767193ef5c"
+          }
+        ],
+        "raw_tool_calls": [],
+        "status": "schema_rejected",
+        "structured_output_calls": [
+          {
+            "arguments": {
+              "best_study_id": null,
+              "compatible_study_ids": [],
+              "contradictory_study_ids": [
+                "S4",
+                "S5"
+              ],
+              "dimension_assessments": [
+                {
+                  "dimension": "sample_size",
+                  "evidence": [
+                    {
+                      "evidence": "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group).",
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P5",
+                        "P6"
+                      ],
+                      "study_id": "S4"
+                    }
+                  ],
+                  "judgment": "conflict",
+                  "study_id": "S4"
+                },
+                {
+                  "dimension": "sample_size",
+                  "evidence": [
+                    {
+                      "evidence": "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group).",
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P6"
+                      ],
+                      "study_id": "S5"
+                    }
+                  ],
+                  "judgment": "conflict",
+                  "study_id": "S5"
+                },
+                {
+                  "dimension": "intervention",
+                  "evidence": [
+                    {
+                      "evidence": "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ.",
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P5"
+                      ],
+                      "study_id": "S4"
+                    }
+                  ],
+                  "judgment": "unknown",
+                  "study_id": "S4"
+                },
+                {
+                  "dimension": "intervention",
+                  "evidence": [
+                    {
+                      "evidence": "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ.",
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P6"
+                      ],
+                      "study_id": "S5"
+                    }
+                  ],
+                  "judgment": "unknown",
+                  "study_id": "S5"
+                },
+                {
+                  "dimension": "other",
+                  "evidence": [
+                    {
+                      "evidence": "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies.",
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P6"
+                      ],
+                      "study_id": "S5"
+                    }
+                  ],
+                  "judgment": "conflict",
+                  "study_id": "S5"
+                }
+              ],
+              "evidence": [
+                "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+              ]
+            },
+            "name": "CandidateComparison",
+            "tool_call_id": "chatcmpl-tool-8c519e767193ef5c"
+          }
+        ],
+        "token_usage": {
+          "cached_input_tokens": 0,
+          "input_tokens": 4689,
+          "output_tokens": 744,
+          "reasoning_output_tokens": 0,
+          "total_tokens": 5433
+        },
+        "validation_error": "Error: Failed to parse structured output for tool 'CandidateComparison': Failed to parse data to CandidateComparison: 5 validation errors for CandidateComparison\ndimension_assessments.0.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.1.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.2.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P5'], 'study_id': 'S4'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.3.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type\ndimension_assessments.4.evidence.0\n  Input should be a valid string [type=string_type, input_value={'evidence': 'The incomin...'P6'], 'study_id': 'S5'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/string_type.\n Please fix your mistakes."
+      },
+      "event_type": "model_attempt",
+      "sequence": 2
+    },
+    {
+      "actor": "comparison_subagent",
+      "details": {
+        "attempt": 2,
+        "content_json_normalized": false,
+        "content_normalization_error": null,
+        "finish_reason": "tool_calls",
+        "maximum_attempts": 3,
+        "observable_model_steps": [
+          {
+            "content": "",
+            "finish_reason": "tool_calls",
+            "message_id": "lc_run--01a13244-cbc4-7872-b25a-19c451b33604-0",
+            "message_type": "model_response",
+            "model": "google/gemma-4-26B-A4B-it",
+            "provider": "openai",
+            "raw_tool_calls": [],
+            "system_fingerprint": "vllm-0.29.0-43bcd9a8",
+            "tool_calls": [
+              {
+                "arguments": {
+                  "best_study_id": null,
+                  "compatible_study_ids": [],
+                  "contradictory_study_ids": [
+                    "S4",
+                    "S5"
+                  ],
+                  "dimension_assessments": [
+                    {
+                      "dimension": "sample_size",
+                      "evidence": [
+                        "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group)."
+                      ],
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P5",
+                        "P6"
+                      ],
+                      "judgment": "conflict",
+                      "study_id": "S4"
+                    },
+                    {
+                      "dimension": "sample_size",
+                      "evidence": [
+                        "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group)."
+                      ],
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P6"
+                      ],
+                      "judgment": "conflict",
+                      "study_id": "S5"
+                    },
+                    {
+                      "dimension": "intervention",
+                      "evidence": [
+                        "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+                      ],
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P5"
+                      ],
+                      "judgment": "unknown",
+                      "study_id": "S4"
+                    },
+                    {
+                      "dimension": "intervention",
+                      "evidence": [
+                        "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+                      ],
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P6"
+                      ],
+                      "judgment": "unknown",
+                      "study_id": "S5"
+                    },
+                    {
+                      "dimension": "other",
+                      "evidence": [
+                        "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies."
+                      ],
+                      "evidence_publication_ids": [
+                        "P1",
+                        "P6"
+                      ],
+                      "judgment": "conflict",
+                      "study_id": "S5"
+                    }
+                  ],
+                  "evidence": [
+                    "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+                  ]
+                },
+                "name": "CandidateComparison",
+                "tool_call_id": "chatcmpl-tool-ad9b9d7dac85cc57"
+              }
+            ],
+            "usage": {
+              "cached_input_tokens": 0,
+              "input_tokens": 5884,
+              "output_tokens": 688,
+              "reasoning_output_tokens": 2,
+              "total_tokens": 6572
+            }
+          },
+          {
+            "message_type": "tool_response",
+            "output": "Returning structured response: best_study_id=None compatible_study_ids=[] contradictory_study_ids=['S4', 'S5'] evidence=['The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct.'] dimension_assessments=[CandidateDimensionAssessment(study_id='S4', dimension='sample_size', judgment='conflict', evidence=['The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group).'], evidence_publication_ids=['P1', 'P5', 'P6']), CandidateDimensionAssessment(study_id='S5', dimension='sample_size', judgment='conflict', evidence=['The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group).'], evidence_publication_ids=['P1', 'P6']), CandidateDimensionAssessment(study_id='S4', dimension='intervention', judgment='unknown', evidence=['The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ.'], evidence_publication_ids=['P1', 'P5']), CandidateDimensionAssessment(study_id='S5', dimension='intervention', judgment='unknown', evidence=['The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ.'], evidence_publication_ids=['P1', 'P6']), CandidateDimensionAssessment(study_id='S5', dimension='other', judgment='conflict', evidence=['The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies.'], evidence_publication_ids=['P1', 'P6'])]",
+            "status": "success",
+            "tool": "CandidateComparison",
+            "tool_call_id": "chatcmpl-tool-ad9b9d7dac85cc57"
+          }
+        ],
+        "raw_tool_calls": [],
+        "status": "structured_output_accepted",
+        "structured_output_calls": [
+          {
+            "arguments": {
+              "best_study_id": null,
+              "compatible_study_ids": [],
+              "contradictory_study_ids": [
+                "S4",
+                "S5"
+              ],
+              "dimension_assessments": [
+                {
+                  "dimension": "sample_size",
+                  "evidence": [
+                    "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group)."
+                  ],
+                  "evidence_publication_ids": [
+                    "P1",
+                    "P5",
+                    "P6"
+                  ],
+                  "judgment": "conflict",
+                  "study_id": "S4"
+                },
+                {
+                  "dimension": "sample_size",
+                  "evidence": [
+                    "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group)."
+                  ],
+                  "evidence_publication_ids": [
+                    "P1",
+                    "P6"
+                  ],
+                  "judgment": "conflict",
+                  "study_id": "S5"
+                },
+                {
+                  "dimension": "intervention",
+                  "evidence": [
+                    "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+                  ],
+                  "evidence_publication_ids": [
+                    "P1",
+                    "P5"
+                  ],
+                  "judgment": "unknown",
+                  "study_id": "S4"
+                },
+                {
+                  "dimension": "intervention",
+                  "evidence": [
+                    "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+                  ],
+                  "evidence_publication_ids": [
+                    "P1",
+                    "P6"
+                  ],
+                  "judgment": "unknown",
+                  "study_id": "S5"
+                },
+                {
+                  "dimension": "other",
+                  "evidence": [
+                    "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies."
+                  ],
+                  "evidence_publication_ids": [
+                    "P1",
+                    "P6"
+                  ],
+                  "judgment": "conflict",
+                  "study_id": "S5"
+                }
+              ],
+              "evidence": [
+                "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+              ]
+            },
+            "name": "CandidateComparison",
+            "tool_call_id": "chatcmpl-tool-ad9b9d7dac85cc57"
+          }
+        ],
+        "token_usage": {
+          "cached_input_tokens": 0,
+          "input_tokens": 5884,
+          "output_tokens": 688,
+          "reasoning_output_tokens": 2,
+          "total_tokens": 6572
+        }
+      },
+      "event_type": "model_attempt",
+      "sequence": 3
+    },
+    {
+      "actor": "comparison_subagent",
+      "details": {
+        "arguments": {
+          "rationale": "Which, if any, of these candidates describes the same underlying study as the incoming publication?",
+          "study_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ]
+        },
+        "input": {
+          "candidate_studies": [
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Clozapine",
+                  "Combination"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "1-Hour Postprandial Glucose (1hPBG) {Stefan}",
+                  "Adverse Events",
+                  "BMI - Body Mass Index {Stefan}",
+                  "Cholesterol Level {Stefan}",
+                  "Clincial Response",
+                  "Fasting Plasma Glucose {Stefan}",
+                  "PSQI",
+                  "SRSS",
+                  "Triglycerides {Stefan}",
+                  "Weight {Stefan}"
+                ],
+                "participants": [
+                  "76"
+                ],
+                "sample_sizes": [
+                  "76"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的观察阿立哌唑联合氯氮平对精神分裂症患者糖脂代谢、睡眠及体重的影响。方法 76例精神分裂症患者随机分为对照组38例和试验组38例。对照组给予氯氮平初始剂量为50 mg·d~(-1),2~3周内逐渐将剂量增加到400~500 mg·d~(-1)。试验组给予氯氮平初始剂量50 mg·d~(-1),在治疗2~3周内,逐渐将氯氮平剂量增加到200~300 mg·d~(-1),阿立哌唑初始剂量为5 mg·d~(-1),在治疗2~3周内剂量逐渐增加到30 mg·d~(-1)。2组疗程均为6个月。比较2组患者治疗前后血糖血脂水平、睡眠、体重及临床症状变化情况,观察2组的临床疗效及不良反应发生情况。结果治疗后,试验组的睡眠状况自评量表评分、匹兹堡睡眠质量指数分别为(15.74±3.21),(2.42±0.45),显著低于对照组的(20.45±4.67),(6.43±0.78),(P<0.05)。对照组的空腹血糖、餐后2 h血糖、三酰甘油、胆固醇分别为(5.64±0.57),(9.75±0.66),(1.57±0.18),(5.67±0.53)mmol·L~(-1),明显高于试验组的(4.57±0.45),(7.89±0.55),(1.03±0.13),(4.54±0.46)mmol·L~(-1)(P<0.05)。对照组的体重、体重指数分别为(68.32±4.12)kg,(26.17±4.05)kg·m~(-2),显著高于试验组的(57.56±3.63)kg,(22.07±3.44)kg·m~(-2)(P<0.05)。试验组的总有效率为92.11%,显著高于对照组的76.32%(P<0.05)。试验组的不良反应率为15.79%,明显低于对照组的39.47%(P<0.05)。结论阿立哌唑联合氯氮平治疗精神分裂症,有利于患者的糖代谢及体重处于平稳状态,能有效改善患者的睡眠状况及临床症状,且不良反应发生率低。",
+                  "authors": [
+                    "孙晓花",
+                    "肖鹏"
+                  ],
+                  "journal": "中国临床药理学杂志",
+                  "mesh_terms": [],
+                  "publication_id": "P2",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑联合氯氮平对精神分裂症患者糖脂代谢与睡眠及体重的影响",
+                  "year": 2016
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S1",
+              "study_names": [
+                "Xiao 2016b"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Risperidone"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "Adverse Events",
+                  "Clinical Response",
+                  "Positive and Negative Symptom Scale (PANSS)"
+                ],
+                "participants": [
+                  "100"
+                ],
+                "sample_sizes": [
+                  "100"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的研究分析阿立哌唑和利培酮两种药物治疗精神分裂症的安全性及临床疗效。方法选取2014年5月至2015年5月期间我院收治的100例精神分裂症患者,采取随机分组方式,将其均分为对照组和观察组,每组50例。对照组采取利培酮进行治疗,观察组采取阿立哌唑进行治疗,通过CCMD-3精神分裂症的诊断标准、不良反应量表(TESS)以及阳性与阴性症状量表(PANSS)减分率对疗效进行评定对两组患者临床有效率及不良反应进行评价。结果两组患者临床有效率对比,观察组显著优于对照组,(P<0.05)差异具有统计学意义。两组患者不良反应情况对比,观察组显著优于对照组,(P<0.05)差异具有统计学意义。结论采取阿立哌唑治疗精神分裂症,临床效果好,值得临床广泛应用及推广。",
+                  "authors": [
+                    "刘荣刚",
+                    "李明",
+                    "李欢",
+                    "高妍"
+                  ],
+                  "journal": "Guide of Chinese Medicine [中国医药指南]",
+                  "mesh_terms": [],
+                  "publication_id": "P3",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑和利培酮两种药物治疗精神分裂症的安全性及疗效",
+                  "year": 2015
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S2",
+              "study_names": [
+                "Liu 2015p"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Risperidone"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "Adverse Events",
+                  "Clinical Response",
+                  "Positive and Negative Symptom Scale (PANSS)",
+                  "Psychopathology"
+                ],
+                "participants": [
+                  "100"
+                ],
+                "sample_sizes": [
+                  "100"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的比较阿立哌唑与利培酮治疗老年期精神分裂症的临床效果和安全性。方法将2013年1~12月在本院住院的60例老年期精神分裂症患者随机分为阿立哌唑与利培酮组各30例,阿立哌唑组初始剂量为5~10 mg/d,最高剂量为25 mg/d,平均(13.85±2.18)mg/d;利培酮组初始剂量为1~2 mg/d,最高剂量为6 mg/d,平均(4.28±0.78)mg/d;疗程为8周,以阳性和阴性症状量表及精神病理症状量表(PANSS)评定疗效。结果阿立哌唑组有效率为73.3%,利培酮组有效率为76.7%,差异无统计学意义(P>0.05)。两组治疗后第2周起PANSS总分及各因子分均较治疗前降低(P<0.05或P<0.01),但两组间差异无统计学意义(P>0.05)。两组治疗后便秘、心动过速及椎体外系反应的发生率差异有统计学意义(P<0.05),口干、嗜睡、头痛及静坐不能的发生率差异无统计学意义(P>0.05)。结论阿立哌唑与利培酮治疗老年期精神分裂症均由较好的临床效果,阿立哌唑的不良反应较轻,老年人大多能耐受,有良好的耐受性和安全性,更适合老年人临床中应用。",
+                  "authors": [
+                    "杨海燕",
+                    "程媛媛",
+                    "谭权"
+                  ],
+                  "journal": "China Modern Medicine [中国当代医药]",
+                  "mesh_terms": [],
+                  "publication_id": "P4",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑与利培酮治疗老年期精神分裂症的效果比较",
+                  "year": 2015
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S3",
+              "study_names": [
+                "Tan 2015d"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Acute",
+                  "D - First Episode",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "8 Weeks"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Olanzapine"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "PANSS",
+                  "Response Rate",
+                  "Treatment Emergent Symptom Scale (TESS)"
+                ],
+                "participants": [
+                  "60"
+                ],
+                "sample_sizes": [
+                  "60"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的 探讨阿立哌唑治疗首发精神分裂症的临床疗效和安全性.方法 将60例首发精神分裂症患者随机分为两组,每组30例,研究组口服阿立哌唑治疗,对照组口服奥氮平治疗,观察8周.于治疗前及治疗2周、4周、6周、8周末采用阳性与阴性症状量表评定临床疗效,副反应量表评定不良反应.结果 治疗后两组阳性与阴性症状量表总分及各因子分均较治疗前有显著下降(P＜0.01),治疗8周末,研究组显效率66.7%、有效率83.3%,对照组分别为70.0%、86.7%,两组比较差异无显著性(χ2=0.08、0.13,P＞0.05).研究组不良反应发生率为33.3%,对照组为63.3%,研究组显著低于对照组(χ2=5.41,P＜0.05).结论 阿立哌唑能有效改善首发精神分裂症患者的各种精神症状,疗效显著且与奥氮平相当,不良反应轻微,对体质量几乎无影响,安全性高,依从性好.",
+                  "authors": [
+                    "宋博",
+                    "汤庆军",
+                    "魏绪华"
+                  ],
+                  "journal": "Journal of Clinical Psychosomatic Diseases [临床心身疾病杂志]",
+                  "mesh_terms": [],
+                  "publication_id": "P5",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑与奥氮平治疗首发精神分裂症对照研究",
+                  "year": 2012
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S4",
+              "study_names": [
+                "Tang 2012h"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            },
+            {
+              "characteristics": {
+                "comparisons": [],
+                "conditions": [
+                  "A - Schizophrenia",
+                  "B - Not Described",
+                  "C - Not Described",
+                  "D - Not Described",
+                  "E - Not Described"
+                ],
+                "countries": [],
+                "durations": [
+                  "Not Extracted"
+                ],
+                "interventions": [
+                  "Aripiprazole",
+                  "Olanzapine"
+                ],
+                "methods": [],
+                "notes": [],
+                "outcomes": [
+                  "Adverse Events",
+                  "Clinical Response"
+                ],
+                "participants": [
+                  "102"
+                ],
+                "sample_sizes": [
+                  "102"
+                ],
+                "study_statuses": []
+              },
+              "evidence_note": "All available linked publication metadata; missing fields are unknown. The incoming publication is excluded.",
+              "missing_publication_ids": [],
+              "publication_count_available": 1,
+              "publications": [
+                {
+                  "abstract": "目的：比较阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效。方法选取2013年8月—2015年4月宣城市精神病医院收治的精神分裂症患者102例，采取随机数字表法将其分为奥氮平组与阿立哌唑组，各51例。奥氮平组患者予以奥氮平治疗，阿立哌唑组患者予以阿立哌唑片治疗。观察两组患者临床疗效及不良反应（体质量增加、头痛、失眠、震颤、静坐不能）发生情况。结果两组患者总有效率比较，差异无统计学意义（ P ﹥0.05）；奥氮平组患者不良反应发生率低于阿立哌唑组，差异有统计学意义（ P ﹤0.05）。结论阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效相当，奥氮平治疗精神分裂症的不良反应少，安全性高。",
+                  "authors": [
+                    "陈前文"
+                  ],
+                  "journal": "临床合理用药杂志",
+                  "mesh_terms": [],
+                  "publication_id": "P6",
+                  "publication_type": "bibliographic_report",
+                  "registration_ids": [],
+                  "title": "阿立哌唑片与奥氮平片治疗精神分裂症的临床疗效对比",
+                  "year": 2015
+                }
+              ],
+              "source_reviews": [],
+              "study_id": "S5",
+              "study_names": [
+                "Chen 2015h"
+              ],
+              "study_profile_schema_version": "study-matcher-study-profile-v2",
+              "trial_registration_ids": []
+            }
+          ],
+          "identity_question": "Which, if any, of these candidates describes the same underlying study as the incoming publication?",
+          "query_publication": {
+            "abstract": "目的观察阿立哌唑和奥氮平治疗精神分裂症的临床疗效和不良反应发生情况。方法选择2013年11月—2014年11月收治79例精神分裂症患者作为研究对象,随机分为A组(n=40)与B组(n=39)。A组应用阿立哌唑治疗,起始剂量为5~10 mg/d,1周后增加至15~20 mg/d,结合患者病情缓解情况于第2周末增加剂量至25~30 mg/d,2次/d;B组应用奥氮平治疗,起始剂量为5~10 mg/d,1周后增加剂量至15~20 mg/d,2次/d,两组均治疗6周。比较两组临床疗效及锥体外系、内分泌系统及其它不良反应发生情况。计数资料采用χ2检验,P<0.05为差异有统计学意义。结果观察组治疗总有效率为85.0%,对照组为76.9%,两组比较差异无统计学意义(P>0.05)。A组锥体外系不良反应发生率为5.0%,低于B组的23.1%,差异有统计学意义(P<0.05)。A组总不良反应发生率为20.0%,低于B组的41.0%,差异有统计学意义(P<0.05)。结论阿立哌唑为精神分裂症临床治疗新型且有效药物,与奥氮平疗效接近,但安全性更高,为精神分裂症的临床治疗提供了新选择,具有显著临床应用价值,值得借鉴、推广。",
+            "authors": [
+              "王坤"
+            ],
+            "journal": "社区医学杂志",
+            "mesh_terms": [],
+            "publication_id": "P1",
+            "publication_type": "bibliographic_report",
+            "registration_ids": [],
+            "title": "阿立哌唑和奥氮平治疗精神分裂症的临床效果观察",
+            "year": 2015
+          },
+          "targeted_full_text_evidence": {}
+        },
+        "model_input_compaction": null,
+        "result": {
+          "best_study_id": null,
+          "compatible_study_ids": [],
+          "contradictory_study_ids": [
+            "S4",
+            "S5"
+          ],
+          "dimension_assessments": [
+            {
+              "dimension": "sample_size",
+              "evidence": [
+                "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S4 (P5) reports 60 (30 in each group). Candidate S5 (P6) reports 102 (51 in each group)."
+              ],
+              "evidence_publication_ids": [
+                "P1",
+                "P5",
+                "P6"
+              ],
+              "judgment": "conflict",
+              "study_id": "S4"
+            },
+            {
+              "dimension": "sample_size",
+              "evidence": [
+                "The incoming publication (P1) reports a sample size of 79 (40 in group A, 39 in group B). Candidate S5 (P6) reports 102 (51 in each group)."
+              ],
+              "evidence_publication_ids": [
+                "P1",
+                "P6"
+              ],
+              "judgment": "conflict",
+              "study_id": "S5"
+            },
+            {
+              "dimension": "intervention",
+              "evidence": [
+                "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S4 (P5) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+              ],
+              "evidence_publication_ids": [
+                "P1",
+                "P5"
+              ],
+              "judgment": "unknown",
+              "study_id": "S4"
+            },
+            {
+              "dimension": "intervention",
+              "evidence": [
+                "The incoming publication (P1) compares Aripiprazole and Olanzapine. Candidate S5 (P6) also compares Aripiprazole and Olanzapine. However, the sample sizes and study details differ."
+              ],
+              "evidence_publication_ids": [
+                "P1",
+                "P6"
+              ],
+              "judgment": "unknown",
+              "study_id": "S5"
+            },
+            {
+              "dimension": "other",
+              "evidence": [
+                "The incoming publication (P1) describes a study with 79 patients (40 vs 39) comparing Aripiprazole and Olanzapine. Candidate S5 (P6) describes a study with 102 patients (51 vs 51) comparing Aripiprazole and Olanzapine. While the interventions are the same, the sample sizes are fundamentally different, suggesting they are different studies."
+              ],
+              "evidence_publication_ids": [
+                "P1",
+                "P6"
+              ],
+              "judgment": "conflict",
+              "study_id": "S5"
+            }
+          ],
+          "evidence": [
+            "The incoming publication (P1) reports a study comparing Aripiprazole and Olanzapine in 79 schizophrenia patients (40 vs 39) published in 2015. Candidate S4 (P5) compares Aripiprazole and Olanzapine in 60 patients (30 vs 30) published in 2012. Candidate S5 (P6) compares Aripiprazole and Olanzapine in 102 patients (51 vs 51) published in 2015. The sample sizes are distinct."
+          ]
+        },
+        "tool": "compare_candidate_studies"
+      },
+      "event_type": "tool_execution",
+      "sequence": 4
+    }
+  ],
+  "valid_output": false
+}

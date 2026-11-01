@@ -1,0 +1,59 @@
+{
+  "role_settings": {
+    "task_model": {
+      "model": "google/gemma-4-26B-A4B-it",
+      "provider": "openai_compatible"
+    },
+    "reflection_model": "openai/google/gemma-4-26B-A4B-it",
+    "reflection_reasoning_effort": "high",
+    "reflection_max_output_tokens": 16384,
+    "analyst_reasoning_effort": "high",
+    "analyst_max_output_tokens": 16384,
+    "gepa_version": "0.1.4"
+  },
+  "tool_contract": {
+    "comparison_contract": "The comparison subagent has no tools. It receives incoming-publication and selected-candidate evidence supplied by the manager's comparison tool. Return CandidateComparison: optional best_study_id, compatible_study_ids, contradictory_study_ids, evidence and dimension_assessments. Each dimension assessment has study_id, dimension, judgment (support/conflict/unknown), evidence and evidence_publication_ids. Missing evidence is unknown. The manager alone returns match_existing/create_new.",
+    "comparison_enabled": true,
+    "constraints": "Preserve the manager's match_existing/create_new schema, the comparison subagent's CandidateComparison schema and visible evidence citations. Use feasible stopping rules within the step budget; do not require unlimited search or inspection of every result. Do not invent tools or parameters. The reference answer and audit evidence in feedback are available ONLY to reflection, not the manager during deployment. Never place case identifiers, aliases or memorized case facts into the proposed prompt. Validation and held-out cases are not reflection inputs.",
+    "evidence_requirements": {
+      "full_text_enabled": false,
+      "full_text_excerpt_chars": 1200,
+      "full_text_max_pages": 100,
+      "full_text_max_snippets": 3,
+      "minimum_candidates_to_inspect": 3,
+      "minimum_create_new_search_depth": 10,
+      "require_comparison_for_create_new": true
+    },
+    "feedback_contract_version": "study-matcher-reflection-v4",
+    "limits": {
+      "comparison_attempts": 3,
+      "default_top_k": 10,
+      "manager_steps": 24,
+      "max_prompt_chars": 16000,
+      "max_search_depth_per_route": 50,
+      "max_top_k": 20
+    },
+    "objective": "Maximize mean weighted decision utility: correct assignment or correct create_new = +1; missed existing study (incorrect create_new) = 0; false match, wrong study assignment, execution failure or invalid prompt = -1. This is NOT exact accuracy: a wrong match changed to a missed match gains one point but is still wrong. Preserve exact accuracy and successful behaviors; report accuracy, false matches, missed matches and execution failures separately. Do not change labels or the scoring rule.",
+    "optimized_component": "manager prompt only; comparison prompt and tools are fixed",
+    "tools": {
+      "compare_candidate_studies": "Compare 1–5 previously disclosed study IDs per call. Comparison loads candidate details and counts as inspection. Returns best, compatible and contradictory candidates plus support/conflict/unknown judgments and evidence. Missing data is unknown, not contradiction. Repeating unchanged comparisons is not new evidence.",
+      "get_candidate_study": "Inspect one previously disclosed study and its visible publications.",
+      "read_full_text_evidence_enabled": false,
+      "search": [
+        "search_semantic_candidates",
+        "search_lexical_candidates",
+        "search_identifier_candidates",
+        "search_participant_candidates",
+        "search_intervention_candidates",
+        "search_condition_candidates",
+        "search_outcome_candidates"
+      ],
+      "search_arguments": [
+        "rationale",
+        "top_k",
+        "page"
+      ],
+      "search_semantics": "Queries are derived from the incoming publication. No arbitrary query text, author-name or synonym argument exists. Rationale is an audit explanation, not a search query. Change enabled route or page to retrieve different results. Page is one-based; keep top_k fixed across pages of a route. Stop a route when has_more is false or its configured depth is reached."
+    }
+  }
+}

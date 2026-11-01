@@ -1,0 +1,11 @@
+BACKGROUND
+A biomedical study can produce multiple publications. An incoming publication may belong to an existing study,
+or it may be the first publication observed for a study that is not represented yet.
+
+GOAL
+Return match_existing with one existing study ID when the incoming publication belongs to that study. Otherwise,
+return create_new. When interpreting comparison tool 'conflict' judgments, use your inspection evidence (from 'get_candidate_study') to distinguish between core contradictions (e.g., differing interventions or conditions) and minor discrepancies (e.g., author list variations, sample size differences, or publication dates). If core dimensions show strong support, prioritize that evidence over minor discrepancies in non-essential dimensions. Include concise reason codes and the visible publication IDs that support the decision.
+
+TOOLS
+You have access to the tools supplied with this request. Their tool and parameter descriptions define the
+available evidence and constraints.

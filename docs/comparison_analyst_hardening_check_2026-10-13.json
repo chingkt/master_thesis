@@ -1,0 +1,101 @@
+{
+  "protocol": "comparison-evidence-audit-v2",
+  "date": "2026-10-13",
+  "mode": "offline historical-artifact audit; no new model inference",
+  "E17_diagnostics": {
+    "errors": [
+      "citation_outside_candidate_evidence"
+    ],
+    "error_definitions": {
+      "citation_outside_candidate_evidence": "An assessment cites a publication outside the query plus THAT assessment's candidate. A publication from another candidate is not allowed."
+    },
+    "query_publication_id": "P1",
+    "candidate_publication_ids": {
+      "S1": [
+        "P2"
+      ],
+      "S2": [
+        "P3"
+      ],
+      "S3": [
+        "P4"
+      ],
+      "S4": [
+        "P5"
+      ],
+      "S5": [
+        "P6"
+      ]
+    },
+    "citation_violations": [
+      {
+        "assessment_index": 0,
+        "study_id": "S4",
+        "cited_ids": [
+          "P1",
+          "P5",
+          "P6"
+        ],
+        "allowed_ids": [
+          "P1",
+          "P5"
+        ],
+        "outside_ids": [
+          "P6"
+        ]
+      }
+    ],
+    "scope": "Structural/citation facts only. No clinical correctness or sufficiency judgment."
+  },
+  "old_finding_blocked_reasons": [
+    "E17: require one case_checks entry"
+  ],
+  "historical_read_coverage": [
+    {
+      "case": "E17",
+      "section": "input",
+      "study_id": null,
+      "total_chars": 8415,
+      "complete": false,
+      "unread_ranges": [
+        [
+          0,
+          237
+        ]
+      ]
+    },
+    {
+      "case": "E17",
+      "section": "output",
+      "study_id": null,
+      "total_chars": 2134,
+      "complete": true,
+      "unread_ranges": []
+    },
+    {
+      "case": "E115",
+      "section": "input",
+      "study_id": null,
+      "total_chars": 66306,
+      "complete": false,
+      "unread_ranges": [
+        [
+          0,
+          22
+        ],
+        [
+          16022,
+          66306
+        ]
+      ]
+    },
+    {
+      "case": "E115",
+      "section": "output",
+      "study_id": null,
+      "total_chars": 1172,
+      "complete": true,
+      "unread_ranges": []
+    }
+  ]
+}

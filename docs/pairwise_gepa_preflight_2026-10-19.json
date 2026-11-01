@@ -1,0 +1,892 @@
+{
+  "counts": {
+    "train": {
+      "high_title_similarity_on_negative": 8,
+      "missing_query_abstract": 66,
+      "no_candidate_abstract": 70,
+      "shared_explicit_registration_on_negative": 1
+    },
+    "validation": {
+      "high_title_similarity_on_negative": 2,
+      "missing_query_abstract": 12,
+      "no_candidate_abstract": 13
+    }
+  },
+  "dataset": ".cache/study_matcher/comparison_optimization/datasets/alessandro-pairwise-hard-1k-withheld-v2",
+  "fixes": [
+    "Binary citation rejections are invalid_output, not infrastructure failures; utility remains -1.",
+    "Rejected structured answer retained in trace for auditing, but not returned as an accepted task answer.",
+    "Binary feedback/reference reads use boolean labels rather than legacy best-study selection terminology.",
+    "Task input names and bounded full-text evidence excerpts align with the single-candidate packet.",
+    "Prompt checks reject dependence on the evaluator-only reference_same_study field."
+  ],
+  "label_review_case_count": 21,
+  "label_review_queue": [
+    {
+      "candidate_names": [
+        "EUCTR2020-000437-41"
+      ],
+      "candidate_source_study_id": "study:7cff9bf50c9114b923e577ea",
+      "closest_candidate_title": "A clinical study to determine safety, tolerability and efficacy of drug called Evenamide which is taken orally, in patients with treatment resistant schizophrenia with inadequate benefit from their current antipsychotic medication",
+      "example_id": "train:query:bibliographic_report:40181",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:40181",
+      "query_title": "A clinical study to determine safety, tolerability and efficacy of drug called Evenamide which is taken orally, in patients with long standing schizophrenia getting inadequate benefit from their current antipsychotic medication",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9059
+    },
+    {
+      "candidate_names": [
+        "Chai 2013"
+      ],
+      "candidate_source_study_id": "study:ab69ecc50f9e9a4a7675b9ea",
+      "closest_candidate_title": "Control study of women with schizophrenia aripiprazole and risperidone treatment [Google Translate]",
+      "example_id": "train:query:bibliographic_report:26790",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:26790",
+      "query_title": "Control study of female patients with schizophrenia aripiprazole and risperidone treatment [Google Translate]",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9327
+    },
+    {
+      "candidate_names": [
+        "Kong 2015"
+      ],
+      "candidate_source_study_id": "study:46bfbbf3bb0049d828bea171",
+      "closest_candidate_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响",
+      "example_id": "train:query:bibliographic_report:36707",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:36707",
+      "query_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响观察",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9643
+    },
+    {
+      "candidate_names": [
+        "Gallant 1971b"
+      ],
+      "candidate_source_study_id": "study:778a1f7f885a74220634bc90",
+      "closest_candidate_title": "Oxilapine versus trifluoperazine",
+      "example_id": "train:query:bibliographic_report:8840",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:8840",
+      "query_title": "Oxilapine versus trifluoperazine",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "Chen 2016k"
+      ],
+      "candidate_source_study_id": "study:19dbece63ec04a63d6da89a9",
+      "closest_candidate_title": "氨磺必利与利培酮治疗首发精神分裂症的疗效对照",
+      "example_id": "train:query:bibliographic_report:31134",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:31134",
+      "query_title": "国产氨磺必利与利培酮治疗首发精神分裂症的对照研究",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.8696
+    },
+    {
+      "candidate_names": [
+        "Yan 2013c"
+      ],
+      "candidate_source_study_id": "study:760a17183bad9e83863d0c62",
+      "closest_candidate_title": "Control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment [Google Translate]",
+      "example_id": "train:query:bibliographic_report:26740",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:26740",
+      "query_title": "Control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment [Google Translate]",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "Sun 2008"
+      ],
+      "candidate_source_study_id": "study:3169ec4f2c7cdd880774d8f5",
+      "closest_candidate_title": "A comparative study of quetiapine and risperidone in the treatment of old - men schizophrenia",
+      "example_id": "train:query:bibliographic_report:10731",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:10731",
+      "query_title": "A comparative study between quetiapine and risperidone in the treatment of schizophrenia",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.895
+    },
+    {
+      "candidate_names": [
+        "Zhao 2016d"
+      ],
+      "candidate_source_study_id": "study:f2f8bf38a53b421e1096c818",
+      "closest_candidate_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响观察",
+      "example_id": "train:query:bibliographic_report:34208",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:34208",
+      "query_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9643
+    },
+    {
+      "candidate_names": [
+        "NCT03055338"
+      ],
+      "candidate_source_study_id": "study:6ba5de68bbb51db3e8c40afb",
+      "closest_candidate_title": "Effects of PDE10A inhibitor MK-8189 in people with an acute episode of schizophrenia: A randomized proof-of-concept clinical trial",
+      "example_id": "train:query:bibliographic_report:42526",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:42526",
+      "query_title": "Initial Assessment of the Clinical Profile of the PDE10A Inhibitor MK-8189 in Patients With an Acute Episode of Schizophrenia",
+      "review_reasons": [
+        "shared_explicit_registration_on_negative",
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [
+        "shared_explicit_registration_on_negative"
+      ],
+      "shared_registration_ids": [
+        "NCT03055338"
+      ],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5882
+    },
+    {
+      "candidate_names": [
+        "NCT00768326"
+      ],
+      "candidate_source_study_id": "study:90a1ca9686909bbd0deb70f4",
+      "closest_candidate_title": "Efficacy of Lu 31-130 in patients with schizophrenia",
+      "example_id": "validation:query:bibliographic_report:16953",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:16953",
+      "query_title": "Efficacy of lu 31-130 in patients with schizophrenia",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "validation",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "Denber 1970"
+      ],
+      "candidate_source_study_id": "study:7a6741fc584d37eac853bcdb",
+      "closest_candidate_title": "Oxilapine versus trifluoperazine",
+      "example_id": "validation:query:bibliographic_report:8845",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:8845",
+      "query_title": "Oxilapine versus trifluoperazine",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "validation",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "NCT01136772"
+      ],
+      "candidate_source_study_id": "study:97f88e12fdf07df3d1f7bdb1",
+      "closest_candidate_title": "Cost-Effectiveness of Long-Acting Injectable Paliperidone Palmitate Versus Haloperidol Decanoate in Maintenance Treatment of Schizophrenia",
+      "example_id": "train:query:bibliographic_report:33043",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:33043",
+      "query_title": "Comparing Injection Site Pain with Paliperidone Palmitate Versus First-Generation Depot Antipsychotics in Subjects with Schizophrenia",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5683
+    },
+    {
+      "candidate_names": [
+        "Daniel 1999"
+      ],
+      "candidate_source_study_id": "study:5165daa9f187200ed3212296",
+      "closest_candidate_title": "Switching from olanzapine to ziprasidone: an interim analysis of a 6-week study",
+      "example_id": "train:query:bibliographic_report:16425",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:16425",
+      "query_title": "Long-term changes in weight and plasma lipids during maintenance treatment with ziprasidone",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.3059
+    },
+    {
+      "candidate_names": [
+        "NCT03161249"
+      ],
+      "candidate_source_study_id": "study:262c41314bd14ea038f4ac3e",
+      "closest_candidate_title": "Mobile App-Based Intervention for Adolescents With First-Episode Psychosis: Study Protocol for a Pilot Randomized Controlled Trial",
+      "example_id": "train:query:bibliographic_report:41929",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:41929",
+      "query_title": "Effectiveness study of a mobile app-based intervention for adolescents with first-episode psychosis: a randomized control trial",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.7938
+    },
+    {
+      "candidate_names": [
+        "Calvo 2020"
+      ],
+      "candidate_source_study_id": "study:97a708ae1d9daa3e7efd3bf6",
+      "closest_candidate_title": "Randomized Control Trial of a Mobile App-Based Intervention for Adolescents with First-Episode Psychosis: The Think App",
+      "example_id": "train:query:bibliographic_report:39565",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:39565",
+      "query_title": "Think app: A mobile app-based intervention for adolescents with first-episode psychosis",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.7767
+    },
+    {
+      "candidate_names": [
+        "NCT01585493"
+      ],
+      "candidate_source_study_id": "study:5146e768fe9a8e12648439c0",
+      "closest_candidate_title": "CHANGE a randomized clinical trial investigating the effect of a lifestyle coaching intervention on cardiovascular risk in people with schizophrenia and overweight",
+      "example_id": "train:query:bibliographic_report:29605",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:29605",
+      "query_title": "Project change: It is about life. A randomised clinical trial investigating the effect of a systematic intervention for improving the physical health of patients with schizophrenia",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.6531
+    },
+    {
+      "candidate_names": [
+        "NCT00177905"
+      ],
+      "candidate_source_study_id": "study:891c50dc6f96369b85b08c6a",
+      "closest_candidate_title": "Physical activity in overweight and obese adults with schizophrenia and schizoaffective disorders",
+      "example_id": "train:query:bibliographic_report:33232",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:33232",
+      "query_title": "Physical activity and sedentary behavior measured objectively and subjectively in overweight and obese adults with schizophrenia or schizoaffective disorders",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.7402
+    },
+    {
+      "candidate_names": [
+        "Lavedan 2008"
+      ],
+      "candidate_source_study_id": "study:1e8d663d3f472f4824f4292f",
+      "closest_candidate_title": "Specificity of genetic markers associated with iloperidone enhanced efficacy response in patients with schizophrenia",
+      "example_id": "train:query:bibliographic_report:18657",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:18657",
+      "query_title": "Applicability of a genetic signature for enhanced iloperidone efficacy in the treatment of schizophrenia",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.6273
+    },
+    {
+      "candidate_names": [
+        "Mullen 1998"
+      ],
+      "candidate_source_study_id": "study:e143c1c87066a4255df1cfeb",
+      "closest_candidate_title": "Health economic evaluation of quetiapine and risperidone in the QUEST trial",
+      "example_id": "train:query:bibliographic_report:27912",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:27912",
+      "query_title": "Supplemental analysis of the quetiapine experience with safety and tolerability (quest) study",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.4881
+    },
+    {
+      "candidate_names": [
+        "ISRCTN88275061"
+      ],
+      "candidate_source_study_id": "study:9a1453a9e820bc893b8560df",
+      "closest_candidate_title": "Therapeutic alliance in psychological therapy for people with recent onset psychosis who use cannabis",
+      "example_id": "train:query:bibliographic_report:29829",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:29829",
+      "query_title": "Therapist-client relationships in a psychological therapy trial for psychosis and substance misuse",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5528
+    },
+    {
+      "candidate_names": [
+        "Fenton 1999"
+      ],
+      "candidate_source_study_id": "study:cffcf9587b8221f0e125fe71",
+      "closest_candidate_title": "Cost-effectiveness of hospital and crisis residential care",
+      "example_id": "train:query:bibliographic_report:8761",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:8761",
+      "query_title": "Cost and cost-effectiveness of hospital vs residential crisis care for patients who have serious mental illness",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5799
+    }
+  ],
+  "label_review_report": "docs/pairwise_label_review_2026-10-19.json",
+  "limitations": [
+    "Screens are evidence conflicts or review triggers, not clinical relabelling.",
+    "A shared trial registration is strong review evidence, but registry identifiers do not alone establish every source grouping.",
+    "No models were called and no source labels changed."
+  ],
+  "live_model_calls_during_audit": 0,
+  "mined_hard_negatives": [
+    {
+      "candidate_names": [
+        "NCT01136772"
+      ],
+      "candidate_source_study_id": "study:97f88e12fdf07df3d1f7bdb1",
+      "closest_candidate_title": "Cost-Effectiveness of Long-Acting Injectable Paliperidone Palmitate Versus Haloperidol Decanoate in Maintenance Treatment of Schizophrenia",
+      "example_id": "train:query:bibliographic_report:33043",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:33043",
+      "query_title": "Comparing Injection Site Pain with Paliperidone Palmitate Versus First-Generation Depot Antipsychotics in Subjects with Schizophrenia",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5683
+    },
+    {
+      "candidate_names": [
+        "Daniel 1999"
+      ],
+      "candidate_source_study_id": "study:5165daa9f187200ed3212296",
+      "closest_candidate_title": "Switching from olanzapine to ziprasidone: an interim analysis of a 6-week study",
+      "example_id": "train:query:bibliographic_report:16425",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:16425",
+      "query_title": "Long-term changes in weight and plasma lipids during maintenance treatment with ziprasidone",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.3059
+    },
+    {
+      "candidate_names": [
+        "NCT03161249"
+      ],
+      "candidate_source_study_id": "study:262c41314bd14ea038f4ac3e",
+      "closest_candidate_title": "Mobile App-Based Intervention for Adolescents With First-Episode Psychosis: Study Protocol for a Pilot Randomized Controlled Trial",
+      "example_id": "train:query:bibliographic_report:41929",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:41929",
+      "query_title": "Effectiveness study of a mobile app-based intervention for adolescents with first-episode psychosis: a randomized control trial",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.7938
+    },
+    {
+      "candidate_names": [
+        "Calvo 2020"
+      ],
+      "candidate_source_study_id": "study:97a708ae1d9daa3e7efd3bf6",
+      "closest_candidate_title": "Randomized Control Trial of a Mobile App-Based Intervention for Adolescents with First-Episode Psychosis: The Think App",
+      "example_id": "train:query:bibliographic_report:39565",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:39565",
+      "query_title": "Think app: A mobile app-based intervention for adolescents with first-episode psychosis",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.7767
+    },
+    {
+      "candidate_names": [
+        "NCT01585493"
+      ],
+      "candidate_source_study_id": "study:5146e768fe9a8e12648439c0",
+      "closest_candidate_title": "CHANGE a randomized clinical trial investigating the effect of a lifestyle coaching intervention on cardiovascular risk in people with schizophrenia and overweight",
+      "example_id": "train:query:bibliographic_report:29605",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:29605",
+      "query_title": "Project change: It is about life. A randomised clinical trial investigating the effect of a systematic intervention for improving the physical health of patients with schizophrenia",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.6531
+    },
+    {
+      "candidate_names": [
+        "NCT00177905"
+      ],
+      "candidate_source_study_id": "study:891c50dc6f96369b85b08c6a",
+      "closest_candidate_title": "Physical activity in overweight and obese adults with schizophrenia and schizoaffective disorders",
+      "example_id": "train:query:bibliographic_report:33232",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:33232",
+      "query_title": "Physical activity and sedentary behavior measured objectively and subjectively in overweight and obese adults with schizophrenia or schizoaffective disorders",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.7402
+    },
+    {
+      "candidate_names": [
+        "Lavedan 2008"
+      ],
+      "candidate_source_study_id": "study:1e8d663d3f472f4824f4292f",
+      "closest_candidate_title": "Specificity of genetic markers associated with iloperidone enhanced efficacy response in patients with schizophrenia",
+      "example_id": "train:query:bibliographic_report:18657",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:18657",
+      "query_title": "Applicability of a genetic signature for enhanced iloperidone efficacy in the treatment of schizophrenia",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.6273
+    },
+    {
+      "candidate_names": [
+        "Mullen 1998"
+      ],
+      "candidate_source_study_id": "study:e143c1c87066a4255df1cfeb",
+      "closest_candidate_title": "Health economic evaluation of quetiapine and risperidone in the QUEST trial",
+      "example_id": "train:query:bibliographic_report:27912",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:27912",
+      "query_title": "Supplemental analysis of the quetiapine experience with safety and tolerability (quest) study",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.4881
+    },
+    {
+      "candidate_names": [
+        "NCT03055338"
+      ],
+      "candidate_source_study_id": "study:6ba5de68bbb51db3e8c40afb",
+      "closest_candidate_title": "Effects of PDE10A inhibitor MK-8189 in people with an acute episode of schizophrenia: A randomized proof-of-concept clinical trial",
+      "example_id": "train:query:bibliographic_report:42526",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:42526",
+      "query_title": "Initial Assessment of the Clinical Profile of the PDE10A Inhibitor MK-8189 in Patients With an Acute Episode of Schizophrenia",
+      "screening_flags": [
+        "shared_explicit_registration_on_negative"
+      ],
+      "shared_registration_ids": [
+        "NCT03055338"
+      ],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5882
+    },
+    {
+      "candidate_names": [
+        "ISRCTN88275061"
+      ],
+      "candidate_source_study_id": "study:9a1453a9e820bc893b8560df",
+      "closest_candidate_title": "Therapeutic alliance in psychological therapy for people with recent onset psychosis who use cannabis",
+      "example_id": "train:query:bibliographic_report:29829",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:29829",
+      "query_title": "Therapist-client relationships in a psychological therapy trial for psychosis and substance misuse",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5528
+    },
+    {
+      "candidate_names": [
+        "Fenton 1999"
+      ],
+      "candidate_source_study_id": "study:cffcf9587b8221f0e125fe71",
+      "closest_candidate_title": "Cost-effectiveness of hospital and crisis residential care",
+      "example_id": "train:query:bibliographic_report:8761",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:8761",
+      "query_title": "Cost and cost-effectiveness of hospital vs residential crisis care for patients who have serious mental illness",
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5799
+    }
+  ],
+  "review_results": {
+    "confirmed_label_conflict": 3,
+    "likely_label_conflict": 5,
+    "supported_negative": 10,
+    "unresolved": 3
+  },
+  "screening_issues": [
+    {
+      "candidate_names": [
+        "EUCTR2020-000437-41"
+      ],
+      "candidate_source_study_id": "study:7cff9bf50c9114b923e577ea",
+      "closest_candidate_title": "A clinical study to determine safety, tolerability and efficacy of drug called Evenamide which is taken orally, in patients with treatment resistant schizophrenia with inadequate benefit from their current antipsychotic medication",
+      "example_id": "train:query:bibliographic_report:40181",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:40181",
+      "query_title": "A clinical study to determine safety, tolerability and efficacy of drug called Evenamide which is taken orally, in patients with long standing schizophrenia getting inadequate benefit from their current antipsychotic medication",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9059
+    },
+    {
+      "candidate_names": [
+        "Chai 2013"
+      ],
+      "candidate_source_study_id": "study:ab69ecc50f9e9a4a7675b9ea",
+      "closest_candidate_title": "Control study of women with schizophrenia aripiprazole and risperidone treatment [Google Translate]",
+      "example_id": "train:query:bibliographic_report:26790",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:26790",
+      "query_title": "Control study of female patients with schizophrenia aripiprazole and risperidone treatment [Google Translate]",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9327
+    },
+    {
+      "candidate_names": [
+        "Kong 2015"
+      ],
+      "candidate_source_study_id": "study:46bfbbf3bb0049d828bea171",
+      "closest_candidate_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响",
+      "example_id": "train:query:bibliographic_report:36707",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:36707",
+      "query_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响观察",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9643
+    },
+    {
+      "candidate_names": [
+        "Gallant 1971b"
+      ],
+      "candidate_source_study_id": "study:778a1f7f885a74220634bc90",
+      "closest_candidate_title": "Oxilapine versus trifluoperazine",
+      "example_id": "train:query:bibliographic_report:8840",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:8840",
+      "query_title": "Oxilapine versus trifluoperazine",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "Chen 2016k"
+      ],
+      "candidate_source_study_id": "study:19dbece63ec04a63d6da89a9",
+      "closest_candidate_title": "氨磺必利与利培酮治疗首发精神分裂症的疗效对照",
+      "example_id": "train:query:bibliographic_report:31134",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:31134",
+      "query_title": "国产氨磺必利与利培酮治疗首发精神分裂症的对照研究",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.8696
+    },
+    {
+      "candidate_names": [
+        "Yan 2013c"
+      ],
+      "candidate_source_study_id": "study:760a17183bad9e83863d0c62",
+      "closest_candidate_title": "Control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment [Google Translate]",
+      "example_id": "train:query:bibliographic_report:26740",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:26740",
+      "query_title": "Control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment [Google Translate]",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "Sun 2008"
+      ],
+      "candidate_source_study_id": "study:3169ec4f2c7cdd880774d8f5",
+      "closest_candidate_title": "A comparative study of quetiapine and risperidone in the treatment of old - men schizophrenia",
+      "example_id": "train:query:bibliographic_report:10731",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:10731",
+      "query_title": "A comparative study between quetiapine and risperidone in the treatment of schizophrenia",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.895
+    },
+    {
+      "candidate_names": [
+        "Zhao 2016d"
+      ],
+      "candidate_source_study_id": "study:f2f8bf38a53b421e1096c818",
+      "closest_candidate_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响观察",
+      "example_id": "train:query:bibliographic_report:34208",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:34208",
+      "query_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "train",
+      "title_similarity": 0.9643
+    },
+    {
+      "candidate_names": [
+        "NCT03055338"
+      ],
+      "candidate_source_study_id": "study:6ba5de68bbb51db3e8c40afb",
+      "closest_candidate_title": "Effects of PDE10A inhibitor MK-8189 in people with an acute episode of schizophrenia: A randomized proof-of-concept clinical trial",
+      "example_id": "train:query:bibliographic_report:42526",
+      "expected_same_study": false,
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:42526",
+      "query_title": "Initial Assessment of the Clinical Profile of the PDE10A Inhibitor MK-8189 in Patients With an Acute Episode of Schizophrenia",
+      "screening_flags": [
+        "shared_explicit_registration_on_negative"
+      ],
+      "shared_registration_ids": [
+        "NCT03055338"
+      ],
+      "source_outcome": "wrong_study_assignment",
+      "split": "train",
+      "title_similarity": 0.5882
+    },
+    {
+      "candidate_names": [
+        "NCT00768326"
+      ],
+      "candidate_source_study_id": "study:90a1ca9686909bbd0deb70f4",
+      "closest_candidate_title": "Efficacy of Lu 31-130 in patients with schizophrenia",
+      "example_id": "validation:query:bibliographic_report:16953",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:16953",
+      "query_title": "Efficacy of lu 31-130 in patients with schizophrenia",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "validation",
+      "title_similarity": 1.0
+    },
+    {
+      "candidate_names": [
+        "Denber 1970"
+      ],
+      "candidate_source_study_id": "study:7a6741fc584d37eac853bcdb",
+      "closest_candidate_title": "Oxilapine versus trifluoperazine",
+      "example_id": "validation:query:bibliographic_report:8845",
+      "expected_same_study": false,
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:8845",
+      "query_title": "Oxilapine versus trifluoperazine",
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "split": "validation",
+      "title_similarity": 1.0
+    }
+  ],
+  "status": "Technical checks passed; 21-pair review completed with documented label conflicts; user elected exploratory GEPA on unchanged source labels.",
+  "technical_tests_passed": 50
+}

@@ -1,0 +1,356 @@
+{
+  "accepted": true,
+  "candidate_component_sha256": {
+    "comparison": "cd2148fe45b98b9e7d4a71ccc8f3e082b1d9d1af972337bff4f400174b5d5a7a",
+    "manager": "aa101a42cabee8ac1eef0b8ef1cb266e280bf014986bb547e4c63539dca8a976"
+  },
+  "candidate_correct": 29,
+  "candidate_score": 29.0,
+  "candidate_sha256": "c42dcdf34cc87aa921824538e3c4487da41fd1f2462135cca8fa211dd0fbe83e",
+  "changed_components": [
+    "manager"
+  ],
+  "fixed_ids": [
+    "train:query:bibliographic_report:33024"
+  ],
+  "iteration": 49,
+  "minibatch_ids": [
+    "train:query:bibliographic_report:5738",
+    "train:query:bibliographic_report:1125",
+    "train:query:bibliographic_report:2866",
+    "train:query:bibliographic_report:18894",
+    "train:query:bibliographic_report:19035",
+    "train:query:bibliographic_report:38800",
+    "train:query:bibliographic_report:9875",
+    "train:query:bibliographic_report:13097",
+    "train:query:bibliographic_report:32195",
+    "train:query:bibliographic_report:38475",
+    "train:query:bibliographic_report:41102",
+    "train:query:bibliographic_report:34959",
+    "train:query:bibliographic_report:42994",
+    "train:query:bibliographic_report:44795",
+    "train:query:bibliographic_report:22440",
+    "train:query:bibliographic_report:22499",
+    "train:query:bibliographic_report:3781",
+    "train:query:bibliographic_report:33439",
+    "train:query:bibliographic_report:42217",
+    "train:query:bibliographic_report:38038",
+    "train:query:bibliographic_report:33024",
+    "train:query:bibliographic_report:18313",
+    "train:query:bibliographic_report:3281",
+    "train:query:bibliographic_report:14395",
+    "train:query:bibliographic_report:27648",
+    "train:query:bibliographic_report:43054",
+    "train:query:bibliographic_report:35438",
+    "train:query:bibliographic_report:33661",
+    "train:query:bibliographic_report:39399",
+    "train:query:bibliographic_report:27687",
+    "train:query:bibliographic_report:23568",
+    "train:query:bibliographic_report:16547"
+  ],
+  "paired_scores": [
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:5738",
+      "parent": 1.0
+    },
+    {
+      "candidate": 0.0,
+      "example_id": "train:query:bibliographic_report:1125",
+      "parent": 0.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:2866",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:18894",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:19035",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:38800",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:9875",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:13097",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:32195",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:38475",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:41102",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:34959",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:42994",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:44795",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:22440",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:22499",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:3781",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:33439",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:42217",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:38038",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:33024",
+      "parent": 0.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:18313",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:3281",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:14395",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:27648",
+      "parent": 1.0
+    },
+    {
+      "candidate": 0.0,
+      "example_id": "train:query:bibliographic_report:43054",
+      "parent": 0.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:35438",
+      "parent": 1.0
+    },
+    {
+      "candidate": 0.0,
+      "example_id": "train:query:bibliographic_report:33661",
+      "parent": 0.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:39399",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:27687",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:23568",
+      "parent": 1.0
+    },
+    {
+      "candidate": 1.0,
+      "example_id": "train:query:bibliographic_report:16547",
+      "parent": 1.0
+    }
+  ],
+  "parent_component_sha256": {
+    "comparison": "cd2148fe45b98b9e7d4a71ccc8f3e082b1d9d1af972337bff4f400174b5d5a7a",
+    "manager": "ff16c7cb35bbbb3af83eb141371421b04621b4d9e7cf1c07df6742b90df2bb5e"
+  },
+  "parent_correct": 28,
+  "parent_ids": [
+    1
+  ],
+  "parent_score": 28.0,
+  "parent_sha256": "cd16b61df1b0066af8e01d5e01704aa2cb470b9983543481d730767470ee6b22",
+  "reason": "replay_passed",
+  "regressed_ids": [],
+  "replay": {
+    "candidate_scores": [
+      0.0,
+      1.0,
+      1.0,
+      -1.0,
+      -1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "example_ids": [
+      "train:query:bibliographic_report:4066",
+      "train:query:bibliographic_report:40174",
+      "train:query:bibliographic_report:1756",
+      "train:query:bibliographic_report:29860",
+      "train:query:bibliographic_report:35211",
+      "train:query:bibliographic_report:29058",
+      "train:query:bibliographic_report:10800",
+      "train:query:bibliographic_report:2558",
+      "train:query:bibliographic_report:18759",
+      "train:query:bibliographic_report:24490",
+      "train:query:bibliographic_report:14114",
+      "train:query:bibliographic_report:17601",
+      "train:query:bibliographic_report:19024",
+      "train:query:bibliographic_report:33700",
+      "train:query:bibliographic_report:39366",
+      "train:query:bibliographic_report:14418",
+      "train:query:bibliographic_report:10045",
+      "train:query:bibliographic_report:2885",
+      "train:query:bibliographic_report:14348",
+      "train:query:bibliographic_report:38531",
+      "train:query:bibliographic_report:33785",
+      "train:query:bibliographic_report:16630",
+      "train:query:bibliographic_report:29199",
+      "train:query:bibliographic_report:11255",
+      "train:query:bibliographic_report:41250",
+      "train:query:bibliographic_report:38056",
+      "train:query:bibliographic_report:804",
+      "train:query:bibliographic_report:15731",
+      "train:query:bibliographic_report:23504",
+      "train:query:bibliographic_report:31482",
+      "train:query:bibliographic_report:42500",
+      "train:query:bibliographic_report:37375"
+    ],
+    "expected_decision_counts": {
+      "create_new": 16,
+      "match_existing": 16
+    },
+    "fixed_ids": [
+      "train:query:bibliographic_report:40174",
+      "train:query:bibliographic_report:29058",
+      "train:query:bibliographic_report:804"
+    ],
+    "fresh_control_ids": [],
+    "interpretation": "fresh paired training evaluations; not independent validation",
+    "metric_calls": 64,
+    "parent_scores": [
+      0.0,
+      -1.0,
+      1.0,
+      0.0,
+      -1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "previously_fixed_ids": [
+      "train:query:bibliographic_report:4066",
+      "train:query:bibliographic_report:40174",
+      "train:query:bibliographic_report:1756",
+      "train:query:bibliographic_report:29860",
+      "train:query:bibliographic_report:35211",
+      "train:query:bibliographic_report:29058",
+      "train:query:bibliographic_report:10800"
+    ],
+    "previously_fixed_still_wrong": [
+      "train:query:bibliographic_report:4066",
+      "train:query:bibliographic_report:29860",
+      "train:query:bibliographic_report:35211"
+    ],
+    "regressed_ids": []
+  }
+}

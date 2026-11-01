@@ -1,0 +1,94 @@
+{
+  "characteristics": {
+    "comparisons": [],
+    "conditions": [
+      "A - Schizophrenia",
+      "B - Not Described",
+      "C - Partial Remission",
+      "D - Chronic-Persistent",
+      "E - Not Described"
+    ],
+    "countries": [],
+    "durations": [],
+    "interventions": [
+      "Penfluridol",
+      "Tiotixene"
+    ],
+    "methods": [],
+    "notes": [],
+    "outcomes": [
+      "Adverse effects",
+      "Behaviour",
+      "Death",
+      "Global improvement / deterioration",
+      "Martens & Jonsson S Scale",
+      "Mental State",
+      "Physical tests",
+      "Social Function",
+      "Wing Behaviour Scale / Wing Ward Behaviour Scale"
+    ],
+    "participants": [
+      "56"
+    ],
+    "sample_sizes": [
+      "56"
+    ],
+    "study_statuses": []
+  },
+  "evidence_note": "All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.",
+  "missing_publication_ids": [],
+  "publication_count_available": 2,
+  "publications": [
+    {
+      "abstract": "Plasma levels of penfluridol and thiothixene were studied after 4 weeks treatment in a double-blind controlled trial of 47 patients suffering from chronic SCHIZophrenic syndromes. There was found a tenfold variation in plasma levels for penfluridol, and about a twentyfold variation for thiothixene. For penfluridol, a significant correlation between dosage and plasma level and also between dosage and changes in psychopathology as regards factor 5 in the Martens & Jonsson S scale which comprises the items most characteristic of a SCHIZophrenic syndrome, was found. For thiothixene, a significant correlation between plasma levels and changes in factor 5 was found. A gas- chromatographic method for penfluridol is also described.",
+      "authors": [
+        "Edenius B",
+        "Jacobsson L",
+        "Kettner B",
+        "Magnusson KE",
+        "Mattsson B",
+        "Mjorndal T",
+        "Oreland L",
+        "Perris C",
+        "Rapp W",
+        "Villemoes P",
+        "Von Knorring L"
+      ],
+      "journal": "International PharmacoPsychiatry",
+      "mesh_terms": [],
+      "publication_id": "bibliographic_report:1144",
+      "publication_type": "bibliographic_report",
+      "registration_ids": [],
+      "title": "Penfluridol and thiothixene. Dosage, plasma levels and changes in psychopathology",
+      "year": 1976
+    },
+    {
+      "abstract": "In a controlled trial of penfluridol and thiothixene as maintenance drugs in patients with chronic schizophrenic syndromes, some improvement over previous neuroleptics was seen with both drugs. This improvement was mainly evident in variables concerned with participation in social activities as assessed with the S-scale and by ward behaviour. The drug dosages necessary were very low and gave few and easily manageable side-effects. There was no significant difference between penfluridol and thiothixene. Penfluridol has the clear practical advantage of being the only long-acting drug for oral administration so far available.",
+      "authors": [
+        "Edenius B",
+        "Jacobsson L",
+        "Kettner B",
+        "Magnusson KE",
+        "Mattsson B",
+        "Perris C",
+        "Rapp W",
+        "Villemoes P",
+        "Von Knorring L"
+      ],
+      "journal": "Acta Psychiatrica Scandinavica",
+      "mesh_terms": [],
+      "publication_id": "bibliographic_report:1145",
+      "publication_type": "bibliographic_report",
+      "registration_ids": [],
+      "title": "Controlled trial of penfluridol and thiothixene in the maintenance treatment of chronic schizophrenic syndromes",
+      "year": 1976
+    }
+  ],
+  "source_reviews": [],
+  "study_id": "study:63f483dbfaf0d46252d047a8",
+  "study_names": [
+    "Jacobsson 1976"
+  ],
+  "study_profile_schema_version": "study-matcher-study-profile-v2",
+  "trial_registration_ids": []
+}

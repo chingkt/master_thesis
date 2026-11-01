@@ -1,0 +1,47 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam rectangleBorderColor #64748B
+top to bottom direction
+title Complete matcher: original and binary comparison interfaces
+rectangle "Task-visible incoming publication\nTitle, abstract, authors, dates, identifiers\nReference membership hidden; incoming record masked" as input #eff6ff
+rectangle "MAIN AGENT\nPrompt + query + tool descriptions + observed tool results\nChooses routes, depth, candidates and final decision" as main #faf5ff
+rectangle "Independent search tools\nSemantic, lexical, identifier and four aspect routes\nArgs: rationale, top_k, page; rationale is audit-only" as search #f0fdf4
+rectangle "Stored profiles and retrieval indexes\nStored vectors reused via embedding cache\nRoutes derive queries from the incoming publication" as index #eff6ff
+rectangle "get_candidate_study(study_id, rationale)\nDiscovered IDs only; all available linked publications\nNo incoming query publication in candidate list" as inspect #f0fdf4
+rectangle "ORIGINAL: compare_candidate_studies\nArgs: study_ids[1..5], rationale\nPayload: identity_question + query_publication\n+ candidate_studies[] + collected excerpts" as original #f0fdf4
+rectangle "BINARY: verify_candidate_study\nArgs: one study_id, rationale (audit-only)\nPayload: neutral identity_question + query_publication\n+ candidate_study + collected excerpts" as binary #f0fdf4
+rectangle "COMPARISON SUBAGENT\nFixed model call: prompt + payload + output schema\nCannot search, open PDFs or see reference labels" as subagent #faf5ff
+rectangle "Original output: CandidateComparison\nbest_study_id / compatible / contradictory IDs\nEvidence + dimension support/conflict/unknown" as originalout #eff6ff
+rectangle "Binary output: StudyVerification\nsame_study, insufficient_evidence, rationale\nsupporting/conflicting evidence + publication citations" as binaryout #eff6ff
+rectangle "Main-agent final decision\nmatch_existing + matched_study_id OR create_new\nreason_codes + evidence_publication_ids" as final #eff6ff
+rectangle "Optional PDF tool; OFF in four-arm runs\nread_full_text_evidence(publication_id, question, ...)\nMain agent reads excerpts; reverify after new evidence" as pdf #f8fafc
+rectangle "Evaluator outside the agents\nCompare final decision with hidden source membership\nSave correctness, failure diagnosis and resource use" as judge #fffbeb
+input --> main
+main --> search : tool arguments
+search --> index : stored-query retrieval
+index --> search : ranked publication hits grouped by study
+search --> main : IDs, scores, titles, abstracts
+main --> inspect : inspect plausible candidates
+inspect --> main : full available candidate metadata
+main --> original : original mode
+main --> binary : binary mode; one study each call
+original --> subagent
+binary --> subagent
+subagent --> originalout : original schema
+subagent --> binaryout : binary schema
+originalout --> main : may trigger further search
+binaryout --> main : no + insufficient = uncertainty
+main ..> pdf : optional evidence request
+pdf ..> original : only excerpts already collected
+pdf ..> binary : only relevant collected excerpts
+main --> final : when ready
+final --> judge : reference never enters task payload
+@enduml

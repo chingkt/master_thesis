@@ -1,0 +1,1412 @@
+[
+  {
+    "id": "01_original_dataset_lineage",
+    "title": "Original setup: how the datasets were built",
+    "subtitle": "Historical datasets; the initial and later 1,000-query samples are different.",
+    "direction": "TB",
+    "nodes": [
+      {
+        "id": "source",
+        "title": "Normalized Alessandro snapshot",
+        "detail": "20,290 studies; 28,055 publications\nSource membership provides reference labels",
+        "kind": "data",
+        "x": 390,
+        "y": 115,
+        "source": "docs/gepa_and_statistics_chronological_summary_2026-10-11.md"
+      },
+      {
+        "id": "early",
+        "title": "Early development samples",
+        "detail": "100-case MVP + initial 1,000 GEPA queries\nExcluded from the later 2,000-query sweep",
+        "kind": "data",
+        "x": 40,
+        "y": 275,
+        "source": null
+      },
+      {
+        "id": "sweep",
+        "title": "Original seed sweep: 2,000 queries",
+        "detail": "1,000 existing-study + 1,000 new-study\nHide incoming publication from candidate records",
+        "kind": "process",
+        "x": 740,
+        "y": 275,
+        "source": "docs/alessandro_seed_sweep.md"
+      },
+      {
+        "id": "failures",
+        "title": "275 final failures",
+        "detail": "95 search; 76 comparison; 51 inspection\n25 final decision; 24 retrieval; 4 execution",
+        "kind": "data",
+        "x": 390,
+        "y": 435,
+        "source": null
+      },
+      {
+        "id": "success",
+        "title": "1,725 successful queries",
+        "detail": "Select 725 controls for the development dataset\nHistorical success can change on rerun",
+        "kind": "data",
+        "x": 1090,
+        "y": 435,
+        "source": null
+      },
+      {
+        "id": "hard",
+        "title": "Development dataset: 1,000 queries",
+        "detail": "All 275 failures + 725 successes\nBalanced 500 existing / 500 new",
+        "kind": "data",
+        "x": 740,
+        "y": 595,
+        "source": "docs/alessandro_hard_gepa.md"
+      },
+      {
+        "id": "split",
+        "title": "Training / validation split: 800 / 200",
+        "detail": "Train: 220 failures + 580 successes\nValidation: 55 failures + 145 successes",
+        "kind": "data",
+        "x": 390,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "withheld",
+        "title": "Later reserved-76 replacement",
+        "detail": "Exclude 76 comparison-failure sources and evidence\nReplace queries; keep 1,000 total: 199 failures + 801 controls",
+        "kind": "process",
+        "x": 1090,
+        "y": 755,
+        "source": "docs/comparison_subagent_weekly_progress_2026-10-16.md"
+      },
+      {
+        "id": "packets",
+        "title": "Comparison-only GEPA: 800 train / 200 validation",
+        "detail": "Five candidates; correct study supplied in matching cases\nBest: comparison C1 (200 selection cases)\nAccuracy: 79% \u2192 84%; utility: .600 \u2192 .725",
+        "kind": "process",
+        "x": 740,
+        "y": 915,
+        "source": "docs/comparison_gepa_v4_results_2026-10-15.md"
+      },
+      {
+        "id": "main",
+        "title": "Main-agent GEPA: same 800 / 200 split",
+        "detail": "Complete matcher; comparison C1 frozen\nBest: main-agent C4 (200 selection cases)\nAccuracy: 82% \u2192 86%; utility: .800 \u2192 .830",
+        "kind": "process",
+        "x": 1090,
+        "y": 1075,
+        "source": "docs/main_agent_gepa_frozen_c1_results_2026-10-19.md"
+      },
+      {
+        "id": "corpus",
+        "title": "Retrieval corpus is larger than query split",
+        "detail": "2,000 source studies; 4,564 publications\nEach query masks its incoming publication",
+        "kind": "data",
+        "x": 40,
+        "y": 915,
+        "source": null
+      },
+      {
+        "id": "endtest",
+        "title": "Complete matcher: 2,000-query regression check",
+        "detail": "Original seeds vs main C4 + comparison C1\nAccuracy: 86.35% \u2192 86.50%; utility: .8165 \u2192 .8210\nIncludes optimization cases; not an independent test\nGain not statistically conclusive",
+        "kind": "process",
+        "x": 740,
+        "y": 1235,
+        "source": "docs/frozen_pair_historical_evaluation_2026-10-19.md"
+      }
+    ],
+    "edges": [
+      {
+        "from": "source",
+        "to": "early",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "source",
+        "to": "sweep",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "early",
+        "to": "sweep",
+        "label": "exclude these query sources",
+        "dashed": true
+      },
+      {
+        "from": "sweep",
+        "to": "failures",
+        "label": "automatic primary diagnoses",
+        "dashed": false
+      },
+      {
+        "from": "sweep",
+        "to": "success",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "failures",
+        "to": "hard",
+        "label": "all 275",
+        "dashed": false
+      },
+      {
+        "from": "success",
+        "to": "hard",
+        "label": "sample 725",
+        "dashed": false
+      },
+      {
+        "from": "hard",
+        "to": "split",
+        "label": "early broad main-agent experiments",
+        "dashed": false
+      },
+      {
+        "from": "hard",
+        "to": "withheld",
+        "label": "later component branch",
+        "dashed": false
+      },
+      {
+        "from": "withheld",
+        "to": "packets",
+        "label": "rebuild 800 / 200 packets",
+        "dashed": false
+      },
+      {
+        "from": "packets",
+        "to": "main",
+        "label": "Use the same training/validation datasets",
+        "dashed": false
+      },
+      {
+        "from": "sweep",
+        "to": "corpus",
+        "label": "background evidence",
+        "dashed": true
+      },
+      {
+        "from": "corpus",
+        "to": "main",
+        "label": "Serve as the retrieval corpus",
+        "dashed": true
+      },
+      {
+        "from": "main",
+        "to": "endtest",
+        "label": "freeze prompts",
+        "dashed": false
+      },
+      {
+        "from": "sweep",
+        "to": "endtest",
+        "label": "reuse 2,000 query identities",
+        "dashed": true
+      }
+    ]
+  },
+  {
+    "id": "02_binary_dataset_lineage",
+    "title": "Binary setup: datasets, results and upcoming experiments",
+    "subtitle": "Recorded dataset construction and completed experiments. Red boxes mark Upcoming work, not completed runs.",
+    "direction": "TB",
+    "nodes": [
+      {
+        "id": "sweep",
+        "title": "Binary seed sweep: same 2,000 queries",
+        "detail": "1,684 correct; 316 final failures\nAlso save actual publication-candidate verifier calls",
+        "kind": "process",
+        "x": 390,
+        "y": 115,
+        "source": "docs/pairwise_sweep2000_results_2026-10-19.md"
+      },
+      {
+        "id": "required",
+        "title": "166 comparison-primary failures",
+        "detail": "Select latest relevant failed call per query\n140 false no + 26 false yes; one packet per source",
+        "kind": "data",
+        "x": 40,
+        "y": 275,
+        "source": "src/study_matcher/pairwise_failure_training.py"
+      },
+      {
+        "id": "omitted",
+        "title": "Upcoming: use the other 150 failures",
+        "detail": "Not selected in the current optimization dataset\n69 search; 39 inspection; 22 retrieval\n10 final decision; 10 execution",
+        "kind": "upcoming",
+        "x": 740,
+        "y": 275,
+        "source": null
+      },
+      {
+        "id": "controls",
+        "title": "834 controls from successful queries",
+        "detail": "Actual correct yes on existing-study queries\nActual correct no on successful new-study queries",
+        "kind": "data",
+        "x": 1090,
+        "y": 275,
+        "source": null
+      },
+      {
+        "id": "cohort",
+        "title": "Comparison dataset: 1,000 fixed pairs",
+        "detail": "166 failures + 834 controls\n500 expected yes / 500 expected no\nOne incoming publication + one candidate per case",
+        "kind": "data",
+        "x": 390,
+        "y": 595,
+        "source": "docs/pairwise_gepa_all_failures_v3_2026-10-20.md"
+      },
+      {
+        "id": "train",
+        "title": "Training: 800",
+        "detail": "112 false no + 21 false yes + 667 controls\n400 positive / 400 negative pairs",
+        "kind": "data",
+        "x": 40,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "val",
+        "title": "Selection-validation: 200",
+        "detail": "28 false no + 5 false yes + 167 controls\n100 positive / 100 negative pairs",
+        "kind": "data",
+        "x": 740,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "pilottrain",
+        "title": "Four-arm training: same 200 cases in EVERY arm",
+        "detail": "Cost-controlled subset of the 800; preserve case-group mix\n28 false no + 5 false yes + 167 controls",
+        "kind": "data",
+        "x": 40,
+        "y": 915,
+        "source": "src/study_matcher/four_arm_pilot.py"
+      },
+      {
+        "id": "comparison_gepa",
+        "title": "Comparison GEPA \u2014 Gemma only",
+        "detail": "800 training / 200 selection-validation pairs\nBest: comparison C3\nAccuracy: 85.5% \u2192 89.0%; utility: .825 \u2192 .850",
+        "kind": "process",
+        "x": 390,
+        "y": 755,
+        "source": "docs/pairwise_gepa_all_failures_v3_results_2026-10-20.md"
+      },
+      {
+        "id": "fourarms",
+        "title": "Later four-arm comparison pilot",
+        "detail": "Same unoptimized seed prompt in every arm\nGemma task model fixed; same 200 train / 200 validation\nA: Gemma/Gemma; B: paid/Gemma\nC: Gemma/paid; D: paid/paid \u2014 analyst/reflector",
+        "kind": "process",
+        "x": 390,
+        "y": 1075,
+        "source": "docs/binary_comparison_four_arm_one_pager_2026-10-26.md"
+      },
+      {
+        "id": "main",
+        "title": "Main-agent GEPA \u2014 comparison C3 fixed",
+        "detail": "Full 800 / 200 query split; uses the earlier Gemma winner\nSeed retained: 88.5% accuracy; utility .830\nNo main-agent run followed the later four-arm winners",
+        "kind": "process",
+        "x": 1090,
+        "y": 915,
+        "source": "docs/manager_pairwise_c3_gepa_results_2026-10-21.md"
+      },
+      {
+        "id": "luna_results",
+        "title": "Four-arm outcomes: GPT-6 Luna in paid roles",
+        "detail": "Each entry = accuracy / utility; SEED \u2192 SELECTED on 200 cases\nA: 86.5% / .840 \u2192 89.0% / .865\nB: 85.0% / .825 \u2192 85.0% / .825 (seed retained)\nC: 86.0% / .830 \u2192 87.5% / .835\nD: 85.0% / .820 \u2192 88.5% / .850\nRecorded results from separate runs\nSame seed text; baseline scores measured in each run\nDevelopment-selection results, not an independent test",
+        "kind": "process",
+        "x": 40,
+        "y": 1395,
+        "source": "docs/binary_comparison_four_arm_one_pager_2026-10-26.md"
+      },
+      {
+        "id": "sol_results",
+        "title": "Four-arm outcomes: GPT-6 Sol in paid roles",
+        "detail": "Each entry = accuracy / utility; SEED \u2192 SELECTED on 200 cases\nA: 86.0% / .840 \u2192 87.0% / .845\nB: 86.0% / .830 \u2192 86.0% / .830 (seed best so far)\nC: 85.0% / .820 \u2192 86.0% / .835\nD: 85.5% / .830 \u2192 85.5% / .830 (seed retained)\nSame seed text; fresh executions yield different baseline scores\nB stopped early at its budget guard\nNo demonstrated advantage from paid optimizer roles\nDevelopment-selection results, not an independent test",
+        "kind": "process",
+        "x": 740,
+        "y": 1395,
+        "source": "docs/gpt6_sol_four_arm_results_2026-10-24.md"
+      },
+      {
+        "id": "warning",
+        "title": "Upcoming: broaden development coverage",
+        "detail": "Include the omitted failure categories in future datasets\nCurrent optimization used comparison-focused cases\nNot run yet",
+        "kind": "upcoming",
+        "x": 740,
+        "y": 1235,
+        "source": null
+      },
+      {
+        "id": "upcoming_main",
+        "title": "Upcoming: main-agent prompt optimization",
+        "detail": "Select and freeze a comparison prompt from the four-arm results\nOptimize the main-agent prompt with that comparison fixed\nPlanned; no results yet",
+        "kind": "upcoming",
+        "x": 390,
+        "y": 1715,
+        "source": null
+      },
+      {
+        "id": "upcoming_evaluation",
+        "title": "Upcoming: full-matcher evaluation",
+        "detail": "Compare the baseline and newly optimized prompt pair\n2,000-query development regression check\nReport accuracy, utility, fixes/regressions and paired intervals\nNot run yet; not an independent test",
+        "kind": "upcoming",
+        "x": 390,
+        "y": 2035,
+        "source": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "sweep",
+        "to": "required",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "sweep",
+        "to": "omitted",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "sweep",
+        "to": "controls",
+        "label": "mine successful call controls",
+        "dashed": false
+      },
+      {
+        "from": "required",
+        "to": "cohort",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "controls",
+        "to": "cohort",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "cohort",
+        "to": "train",
+        "label": "80% of each case group",
+        "dashed": false
+      },
+      {
+        "from": "cohort",
+        "to": "val",
+        "label": "20% of each case group",
+        "dashed": false
+      },
+      {
+        "from": "train",
+        "to": "pilottrain",
+        "label": "subsample within training only",
+        "dashed": false
+      },
+      {
+        "from": "pilottrain",
+        "to": "fourarms",
+        "label": "Use these 200 training cases",
+        "dashed": false
+      },
+      {
+        "from": "val",
+        "to": "fourarms",
+        "label": "Same 200 validation cases",
+        "dashed": false
+      },
+      {
+        "from": "train",
+        "to": "comparison_gepa",
+        "label": "800 training pairs",
+        "dashed": false
+      },
+      {
+        "from": "val",
+        "to": "comparison_gepa",
+        "label": "200 selection cases",
+        "dashed": false
+      },
+      {
+        "from": "comparison_gepa",
+        "to": "main",
+        "label": "Freeze comparison C3",
+        "dashed": false
+      },
+      {
+        "from": "omitted",
+        "to": "warning",
+        "label": "Broaden coverage",
+        "dashed": true
+      },
+      {
+        "from": "fourarms",
+        "to": "warning",
+        "label": "Future development",
+        "dashed": true
+      },
+      {
+        "from": "fourarms",
+        "to": "luna_results",
+        "label": "Luna pilot",
+        "dashed": false
+      },
+      {
+        "from": "fourarms",
+        "to": "sol_results",
+        "label": "Sol pilot",
+        "dashed": false
+      },
+      {
+        "from": "luna_results",
+        "to": "upcoming_main",
+        "label": "Candidate prompts",
+        "dashed": true
+      },
+      {
+        "from": "sol_results",
+        "to": "upcoming_main",
+        "label": "Candidate prompts",
+        "dashed": true
+      },
+      {
+        "from": "upcoming_main",
+        "to": "upcoming_evaluation",
+        "label": "Freeze main + comparison prompts",
+        "dashed": true
+      }
+    ]
+  },
+  {
+    "id": "03_matcher_runtime",
+    "title": "Complete matcher: original and binary comparison interfaces",
+    "subtitle": "The main agent chooses searches and the final assignment. The comparison subagent has no search or filesystem tools.",
+    "direction": "TB",
+    "nodes": [
+      {
+        "id": "input",
+        "title": "Task-visible incoming publication",
+        "detail": "Title, abstract, authors, dates, identifiers\nReference membership hidden; incoming record masked",
+        "kind": "data",
+        "x": 390,
+        "y": 115,
+        "source": "src/study_matcher/agent.py"
+      },
+      {
+        "id": "main",
+        "title": "MAIN AGENT",
+        "detail": "Prompt + query + tool descriptions + observed tool results\nChooses routes, depth, candidates and final decision",
+        "kind": "model",
+        "x": 390,
+        "y": 275,
+        "source": null
+      },
+      {
+        "id": "search",
+        "title": "Independent search tools",
+        "detail": "Semantic, lexical, identifier and four aspect routes\nArgs: rationale, top_k, page; rationale is audit-only",
+        "kind": "process",
+        "x": 40,
+        "y": 435,
+        "source": null
+      },
+      {
+        "id": "index",
+        "title": "Stored profiles and retrieval indexes",
+        "detail": "Stored vectors reused via embedding cache\nRoutes derive queries from the incoming publication",
+        "kind": "data",
+        "x": 40,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "inspect",
+        "title": "get_candidate_study(study_id, rationale)",
+        "detail": "Discovered IDs only; all available linked publications\nNo incoming query publication in candidate list",
+        "kind": "process",
+        "x": 390,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "original",
+        "title": "ORIGINAL: compare_candidate_studies",
+        "detail": "Args: study_ids[1..5], rationale\nPayload: identity_question + query_publication\n+ candidate_studies[] + collected excerpts",
+        "kind": "process",
+        "x": 40,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "binary",
+        "title": "BINARY: verify_candidate_study",
+        "detail": "Args: one study_id, rationale (audit-only)\nPayload: neutral identity_question + query_publication\n+ candidate_study + collected excerpts",
+        "kind": "process",
+        "x": 740,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "subagent",
+        "title": "COMPARISON SUBAGENT",
+        "detail": "Fixed model call: prompt + payload + output schema\nCannot search, open PDFs or see reference labels",
+        "kind": "model",
+        "x": 390,
+        "y": 915,
+        "source": null
+      },
+      {
+        "id": "originalout",
+        "title": "Original output: CandidateComparison",
+        "detail": "best_study_id / compatible / contradictory IDs\nEvidence + dimension support/conflict/unknown",
+        "kind": "data",
+        "x": 40,
+        "y": 1075,
+        "source": "src/study_matcher/models.py"
+      },
+      {
+        "id": "binaryout",
+        "title": "Binary output: StudyVerification",
+        "detail": "same_study, insufficient_evidence, rationale\nsupporting/conflicting evidence + publication citations",
+        "kind": "data",
+        "x": 740,
+        "y": 1075,
+        "source": "src/study_matcher/pairwise_contract.py"
+      },
+      {
+        "id": "final",
+        "title": "Main-agent final decision",
+        "detail": "match_existing + matched_study_id OR create_new\nreason_codes + evidence_publication_ids",
+        "kind": "data",
+        "x": 390,
+        "y": 1235,
+        "source": null
+      },
+      {
+        "id": "pdf",
+        "title": "Optional PDF tool; OFF in four-arm runs",
+        "detail": "read_full_text_evidence(publication_id, question, ...)\nMain agent reads excerpts; reverify after new evidence",
+        "kind": "note",
+        "x": 1090,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "judge",
+        "title": "Evaluator outside the agents",
+        "detail": "Compare final decision with hidden source membership\nSave correctness, failure diagnosis and resource use",
+        "kind": "reference",
+        "x": 390,
+        "y": 1395,
+        "source": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "input",
+        "to": "main",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "main",
+        "to": "search",
+        "label": "tool arguments",
+        "dashed": false
+      },
+      {
+        "from": "search",
+        "to": "index",
+        "label": "stored-query retrieval",
+        "dashed": false
+      },
+      {
+        "from": "index",
+        "to": "search",
+        "label": "ranked publication hits grouped by study",
+        "dashed": false
+      },
+      {
+        "from": "search",
+        "to": "main",
+        "label": "IDs, scores, titles, abstracts",
+        "dashed": false
+      },
+      {
+        "from": "main",
+        "to": "inspect",
+        "label": "inspect plausible candidates",
+        "dashed": false
+      },
+      {
+        "from": "inspect",
+        "to": "main",
+        "label": "full available candidate metadata",
+        "dashed": false
+      },
+      {
+        "from": "main",
+        "to": "original",
+        "label": "original mode",
+        "dashed": false
+      },
+      {
+        "from": "main",
+        "to": "binary",
+        "label": "binary mode; one study each call",
+        "dashed": false
+      },
+      {
+        "from": "original",
+        "to": "subagent",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "binary",
+        "to": "subagent",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "subagent",
+        "to": "originalout",
+        "label": "original schema",
+        "dashed": false
+      },
+      {
+        "from": "subagent",
+        "to": "binaryout",
+        "label": "binary schema",
+        "dashed": false
+      },
+      {
+        "from": "originalout",
+        "to": "main",
+        "label": "may trigger further search",
+        "dashed": false
+      },
+      {
+        "from": "binaryout",
+        "to": "main",
+        "label": "no + insufficient = uncertainty",
+        "dashed": false
+      },
+      {
+        "from": "main",
+        "to": "pdf",
+        "label": "optional evidence request",
+        "dashed": true
+      },
+      {
+        "from": "pdf",
+        "to": "original",
+        "label": "only excerpts already collected",
+        "dashed": true
+      },
+      {
+        "from": "pdf",
+        "to": "binary",
+        "label": "only relevant collected excerpts",
+        "dashed": true
+      },
+      {
+        "from": "main",
+        "to": "final",
+        "label": "when ready",
+        "dashed": false
+      },
+      {
+        "from": "final",
+        "to": "judge",
+        "label": "reference never enters task payload",
+        "dashed": false
+      }
+    ]
+  },
+  {
+    "id": "04_gepa_optimization_loop",
+    "title": "GEPA: generation, evaluation, replay and selection",
+    "subtitle": "Shared logical loop. Component mode executes fixed packets; main-agent mode executes the entire matcher.",
+    "direction": "TB",
+    "nodes": [
+      {
+        "id": "datasets",
+        "title": "Frozen inputs and provenance",
+        "detail": "train / validation files; seed prompt; config\nStable split-prefixed IDs + source/packet hashes",
+        "kind": "data",
+        "x": 390,
+        "y": 115,
+        "source": null
+      },
+      {
+        "id": "initial",
+        "title": "Evaluate seed on all validation cases",
+        "detail": "Initial selection score; 200 cases\nValidation case feedback is not sent to optimizer LLMs",
+        "kind": "reference",
+        "x": 390,
+        "y": 275,
+        "source": null
+      },
+      {
+        "id": "state",
+        "title": "GEPA candidate state",
+        "detail": "Select a parent branch, not always the last proposal\nMaintain scores; check iteration/metric/budget limits",
+        "kind": "process",
+        "x": 390,
+        "y": 435,
+        "source": null
+      },
+      {
+        "id": "parent",
+        "title": "Evaluate parent on training minibatch",
+        "detail": "Usually 32 cases; eligible cached results may be reused\nPerfect minibatch may skip revision",
+        "kind": "process",
+        "x": 390,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "analyst",
+        "title": "Optional failure ANALYST",
+        "detail": "Observed training cases for exact parent only\nInvestigate evidence and controls; supply supported findings",
+        "kind": "model",
+        "x": 40,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "reflector",
+        "title": "REFLECTOR proposes replacement prompt",
+        "detail": "Parent + objective/schema + minibatch feedback\n+ optional filtered analyst findings; one coherent change",
+        "kind": "model",
+        "x": 740,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "quality",
+        "title": "Proposal format and quality gate",
+        "detail": "Parse JSON; reject wrong schema, copied case IDs\nunchanged/cosmetic/repeated or undeployable instructions",
+        "kind": "gate",
+        "x": 740,
+        "y": 915,
+        "source": null
+      },
+      {
+        "id": "child",
+        "title": "Evaluate child on SAME training minibatch",
+        "detail": "Task call uses only prompt + actual task input\nScore valid answers, errors and citations",
+        "kind": "process",
+        "x": 740,
+        "y": 1075,
+        "source": null
+      },
+      {
+        "id": "mini",
+        "title": "Strict minibatch improvement?",
+        "detail": "Sum(child utility) > sum(parent utility)\nThis is an optimization gate, not a significance test",
+        "kind": "gate",
+        "x": 740,
+        "y": 1235,
+        "source": null
+      },
+      {
+        "id": "replay",
+        "title": "Fresh parent/child training replay",
+        "detail": "Usually 32 other training cases\nPrioritize previous fixes/successes and balance classes",
+        "kind": "process",
+        "x": 740,
+        "y": 1395,
+        "source": null
+      },
+      {
+        "id": "replaygate",
+        "title": "Replay acceptance",
+        "detail": "Child utility >= parent AND zero newly incorrect cases\nReject if replay/validation budget cannot fit",
+        "kind": "gate",
+        "x": 740,
+        "y": 1555,
+        "source": null
+      },
+      {
+        "id": "validation",
+        "title": "Full validation for admitted candidate",
+        "detail": "Evaluate all 200 selection cases\nCan still score worse than seed or other candidates",
+        "kind": "reference",
+        "x": 740,
+        "y": 1715,
+        "source": null
+      },
+      {
+        "id": "next",
+        "title": "Next iteration / branch selection",
+        "detail": "Replay rejection is saved; not a complete cumulative\nrejection-history dossier supplied to next reflector",
+        "kind": "process",
+        "x": 40,
+        "y": 1395,
+        "source": null
+      },
+      {
+        "id": "winner",
+        "title": "Selected prompt artifact",
+        "detail": "best_prompt.txt + optimization_summary.json\nA seed may remain selected; acceptance is not promotion",
+        "kind": "data",
+        "x": 40,
+        "y": 1875,
+        "source": null
+      },
+      {
+        "id": "external",
+        "title": "Separate complete-matcher evaluation",
+        "detail": "Explicit later script; matching fresh baseline + challenger\nFour-arm selected prompts did NOT receive this test",
+        "kind": "note",
+        "x": 40,
+        "y": 2035,
+        "source": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "datasets",
+        "to": "initial",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "initial",
+        "to": "state",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "datasets",
+        "to": "parent",
+        "label": "training examples",
+        "dashed": true
+      },
+      {
+        "from": "state",
+        "to": "parent",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "parent",
+        "to": "next",
+        "label": "all perfect: skip",
+        "dashed": true
+      },
+      {
+        "from": "parent",
+        "to": "analyst",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "parent",
+        "to": "reflector",
+        "label": "minibatch feedback",
+        "dashed": false
+      },
+      {
+        "from": "analyst",
+        "to": "reflector",
+        "label": "filtered findings",
+        "dashed": false
+      },
+      {
+        "from": "reflector",
+        "to": "quality",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "quality",
+        "to": "next",
+        "label": "invalid / unchanged",
+        "dashed": false
+      },
+      {
+        "from": "quality",
+        "to": "child",
+        "label": "eligible",
+        "dashed": false
+      },
+      {
+        "from": "child",
+        "to": "mini",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "mini",
+        "to": "next",
+        "label": "no",
+        "dashed": false
+      },
+      {
+        "from": "mini",
+        "to": "replay",
+        "label": "yes",
+        "dashed": false
+      },
+      {
+        "from": "replay",
+        "to": "replaygate",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "replaygate",
+        "to": "next",
+        "label": "reject",
+        "dashed": false
+      },
+      {
+        "from": "replaygate",
+        "to": "validation",
+        "label": "pass",
+        "dashed": false
+      },
+      {
+        "from": "validation",
+        "to": "state",
+        "label": "selection score updates state",
+        "dashed": false
+      },
+      {
+        "from": "next",
+        "to": "state",
+        "label": "continue",
+        "dashed": false
+      },
+      {
+        "from": "state",
+        "to": "winner",
+        "label": "search completed",
+        "dashed": false
+      },
+      {
+        "from": "winner",
+        "to": "external",
+        "label": "manual experimental follow-up",
+        "dashed": true
+      }
+    ]
+  },
+  {
+    "id": "05_analyst_reflector_interfaces",
+    "title": "Binary optimization: exactly what crosses each interface",
+    "subtitle": "Gold labels exist outside task input. Complete prepared evidence can be read by the analyst; reflector feedback is bounded.",
+    "direction": "TB",
+    "nodes": [
+      {
+        "id": "row",
+        "title": "Dataset row: wrapper + task input",
+        "detail": "Wrapper: example_id, split, source/query IDs, expected label\ninput: identity_question, query_publication, candidate_study, excerpts",
+        "kind": "data",
+        "x": 40,
+        "y": 115,
+        "source": "src/study_matcher/pairwise_dataset.py"
+      },
+      {
+        "id": "task",
+        "title": "Gemma task call",
+        "detail": "ONLY input + current comparison prompt + StudyVerification schema\nNo expected label, mining outcome, analyst or diagnostics",
+        "kind": "model",
+        "x": 40,
+        "y": 275,
+        "source": "src/study_matcher/agent.py"
+      },
+      {
+        "id": "score",
+        "title": "PairwiseEvaluator / judge_pair",
+        "detail": "Output versus expected_same_study + citation ownership\nReturn numeric utility AND structured feedback",
+        "kind": "process",
+        "x": 390,
+        "y": 435,
+        "source": "src/study_matcher/pairwise_optimization.py"
+      },
+      {
+        "id": "observed",
+        "title": "Observed records: exact parent + train only",
+        "detail": "Latest recorded observation per example\nMay include earlier minibatches and replay; not all prior runs",
+        "kind": "data",
+        "x": 40,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "analysis",
+        "title": "Analyst initial request",
+        "detail": "Objective, current prompt, schema, exact errors/diagnostics\nObserved counts + case index; select up to 4 failures + 2 successes",
+        "kind": "model",
+        "x": 40,
+        "y": 755,
+        "source": "src/study_matcher/comparison_feedback.py"
+      },
+      {
+        "id": "read",
+        "title": "Analyst read request JSON",
+        "detail": "action=read; 1..4 requests\ncase=E#, section, study_id if candidate, offset / optional find",
+        "kind": "data",
+        "x": 40,
+        "y": 915,
+        "source": null
+      },
+      {
+        "id": "readserver",
+        "title": "Local evidence reader",
+        "detail": "query / candidate / input / output / errors\ndiagnostics / execution / reference; paginated with read receipts",
+        "kind": "process",
+        "x": 390,
+        "y": 915,
+        "source": null
+      },
+      {
+        "id": "finish",
+        "title": "Analyst finish JSON",
+        "detail": "Assessments: observation, alternative_explanation, uncertainty\nrecommendation: cases, reason, change, test; control_comparison\nOr recommendation=null + no_change_reason",
+        "kind": "data",
+        "x": 40,
+        "y": 1075,
+        "source": null
+      },
+      {
+        "id": "filter",
+        "title": "Evidence coverage and scope checks",
+        "detail": "Attach technical facts + receipts; enforce complete relevant reads\nOnly findings with prompt_actionable=true are forwarded",
+        "kind": "gate",
+        "x": 390,
+        "y": 1235,
+        "source": null
+      },
+      {
+        "id": "feedback",
+        "title": "Minibatch feedback: bounded excerpts",
+        "detail": "Outcomes + output + exact errors + technical diagnostics\nReference boolean; query/candidate snippets; explicit truncation flags",
+        "kind": "data",
+        "x": 1090,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "writer",
+        "title": "Reflector request sections",
+        "detail": "OBJECTIVE; OUTPUT SCHEMA; ERROR DEFINITIONS\nCURRENT PROMPT; MINIBATCH COUNTS\nOPTIONAL TRAINING ANALYSIS; TRAINING FEEDBACK",
+        "kind": "model",
+        "x": 740,
+        "y": 1395,
+        "source": "src/study_matcher/comparison_optimization.py"
+      },
+      {
+        "id": "proposal",
+        "title": "Reflector output JSON",
+        "detail": "failure_pattern; proposed_change; expected_effect\nregression_risk; preserve; prompt = full replacement text",
+        "kind": "data",
+        "x": 740,
+        "y": 1555,
+        "source": null
+      },
+      {
+        "id": "quality",
+        "title": "Parse and validate proposal",
+        "detail": "Hypothesis saved for audit; only replacement prompt\nbecomes candidate task instructions after checks",
+        "kind": "gate",
+        "x": 740,
+        "y": 1715,
+        "source": null
+      },
+      {
+        "id": "boundary",
+        "title": "Evidence-access boundary",
+        "detail": "Labels help scoring and training diagnosis, not deployment evidence\nE# = analyst case handle; S# / P# = packet-local study/publication IDs",
+        "kind": "reference",
+        "x": 1090,
+        "y": 435,
+        "source": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "row",
+        "to": "task",
+        "label": "row.input only",
+        "dashed": false
+      },
+      {
+        "from": "row",
+        "to": "score",
+        "label": "expected label outside task",
+        "dashed": true
+      },
+      {
+        "from": "task",
+        "to": "score",
+        "label": "output + trace + usage",
+        "dashed": false
+      },
+      {
+        "from": "score",
+        "to": "observed",
+        "label": "save records",
+        "dashed": false
+      },
+      {
+        "from": "score",
+        "to": "feedback",
+        "label": "current training minibatch",
+        "dashed": false
+      },
+      {
+        "from": "observed",
+        "to": "analysis",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "analysis",
+        "to": "read",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "read",
+        "to": "readserver",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "readserver",
+        "to": "analysis",
+        "label": "reads + errors + next_offset + coverage",
+        "dashed": false
+      },
+      {
+        "from": "analysis",
+        "to": "finish",
+        "label": "finish when ready",
+        "dashed": false
+      },
+      {
+        "from": "finish",
+        "to": "filter",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "filter",
+        "to": "analysis",
+        "label": "one repair opportunity if calls remain",
+        "dashed": true
+      },
+      {
+        "from": "filter",
+        "to": "writer",
+        "label": "eligible findings; raw assessments withheld",
+        "dashed": false
+      },
+      {
+        "from": "feedback",
+        "to": "writer",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "writer",
+        "to": "proposal",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "proposal",
+        "to": "quality",
+        "label": "",
+        "dashed": false
+      },
+      {
+        "from": "quality",
+        "to": "task",
+        "label": "eligible replacement used for new evaluations",
+        "dashed": true
+      },
+      {
+        "from": "row",
+        "to": "boundary",
+        "label": "supervised training boundary",
+        "dashed": true
+      }
+    ]
+  },
+  {
+    "id": "06_debug_artifact_map",
+    "title": "Debugging map: question to artifact to code",
+    "subtitle": "Read immutable run artifacts first; compare hashes before attributing score differences to a prompt.",
+    "direction": "LR",
+    "nodes": [
+      {
+        "id": "dataset",
+        "title": "Why was this case selected?",
+        "detail": "Dataset manifest.json + selection.json / mining_records.jsonl\ntrain.jsonl / validation.jsonl include wrapper + exact input",
+        "kind": "data",
+        "x": 40,
+        "y": 115,
+        "source": null
+      },
+      {
+        "id": "provenance",
+        "title": "What configuration actually ran?",
+        "detail": "Run provenance_manifest.json + paid_arm_plan.json\nPrompt/model/config/source/input hashes; usage and budget ledger",
+        "kind": "data",
+        "x": 40,
+        "y": 275,
+        "source": null
+      },
+      {
+        "id": "evaluation",
+        "title": "What happened on this case?",
+        "detail": "metric_evaluations.jsonl: split, prompt hash, packet hash\noutput, outcome, errors, utility, trace events and tokens",
+        "kind": "data",
+        "x": 390,
+        "y": 435,
+        "source": null
+      },
+      {
+        "id": "analysis",
+        "title": "What did the component analyst read?",
+        "detail": "analysis/NNN.json: history, reads, case_sources\nresult.analysis, investigation_complete, withheld findings",
+        "kind": "data",
+        "x": 740,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "mainanalysis",
+        "title": "What did the main-agent analyst read?",
+        "detail": "failure_analysis/NNN/report.json + snapshot.json\ntranscript.json and read/visibility evidence",
+        "kind": "data",
+        "x": 1090,
+        "y": 595,
+        "source": null
+      },
+      {
+        "id": "proposal",
+        "title": "What exactly reached the reflector?",
+        "detail": "proposals/NNN.json: reflection_input + raw_response\nproposed_prompt + hypothesis + quality/error + role usage",
+        "kind": "data",
+        "x": 740,
+        "y": 755,
+        "source": null
+      },
+      {
+        "id": "gate",
+        "title": "Why was a proposal rejected?",
+        "detail": "proposal_decisions.jsonl: parent/candidate scores\nminibatch IDs; replay cases; regressions; reason",
+        "kind": "data",
+        "x": 740,
+        "y": 915,
+        "source": null
+      },
+      {
+        "id": "summary",
+        "title": "What does the selected score mean?",
+        "detail": "optimization_summary.json + best_prompt.txt\nSelection validation, not independent/end-to-end performance",
+        "kind": "data",
+        "x": 740,
+        "y": 1075,
+        "source": null
+      },
+      {
+        "id": "whole",
+        "title": "Did the complete matcher improve?",
+        "detail": "runs/ID: predictions + traces + diagnostic_cases\ncomparisons/ID: report.md + summary.json + paired cases",
+        "kind": "data",
+        "x": 390,
+        "y": 1235,
+        "source": null
+      },
+      {
+        "id": "logic",
+        "title": "Locate the mechanism in source",
+        "detail": "Dataset builders -> agent.py / models.py -> evaluator\ncomparison_feedback.py -> comparison_optimization.py\nMain-agent path uses optimization_analysis / optimization_strategy",
+        "kind": "process",
+        "x": 1090,
+        "y": 1235,
+        "source": null
+      }
+    ],
+    "edges": [
+      {
+        "from": "dataset",
+        "to": "evaluation",
+        "label": "input and reference",
+        "dashed": false
+      },
+      {
+        "from": "provenance",
+        "to": "evaluation",
+        "label": "same hashes?",
+        "dashed": false
+      },
+      {
+        "from": "evaluation",
+        "to": "analysis",
+        "label": "component path: train + exact parent",
+        "dashed": false
+      },
+      {
+        "from": "evaluation",
+        "to": "mainanalysis",
+        "label": "full-matcher optimization path",
+        "dashed": false
+      },
+      {
+        "from": "analysis",
+        "to": "proposal",
+        "label": "filtered findings",
+        "dashed": false
+      },
+      {
+        "from": "mainanalysis",
+        "to": "proposal",
+        "label": "main-agent findings",
+        "dashed": false
+      },
+      {
+        "from": "proposal",
+        "to": "gate",
+        "label": "actual proposed prompt",
+        "dashed": false
+      },
+      {
+        "from": "gate",
+        "to": "summary",
+        "label": "admitted candidates",
+        "dashed": false
+      },
+      {
+        "from": "summary",
+        "to": "whole",
+        "label": "separate end-to-end evaluation if executed",
+        "dashed": true
+      },
+      {
+        "from": "whole",
+        "to": "logic",
+        "label": "outcome / diagnosis / behavior",
+        "dashed": false
+      },
+      {
+        "from": "gate",
+        "to": "logic",
+        "label": "acceptance rules",
+        "dashed": true
+      }
+    ]
+  }
+]

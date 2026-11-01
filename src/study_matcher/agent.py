@@ -5,6 +5,7 @@ import os
 import re
 import time
 from copy import deepcopy
+from difflib import get_close_matches
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
@@ -25,7 +26,10 @@ from .evidence import (
     evidence_coverage_report,
     read_full_text_evidence as extract_full_text_evidence,
 )
-from .models import CandidateComparison, MatchDecision
+from .models import CandidateComparison, MatchDecision, StudyVerification
+from .pairwise_contract import PAIRWISE_PROMPT, PAIRWISE_MANAGER_PROMPT, packet_studies
+from .full_text_contract import MANAGER_FULL_TEXT_GUIDANCE, VERIFIER_FULL_TEXT_GUIDANCE, append_guidance
+from .io import sha256_text
 from .vector_store import StudyVectorStore
 
 
@@ -42,6 +46,34 @@ You have access to the tools supplied with this request. Their tool and paramete
 available evidence and constraints.
 """
 
+MANAGER_ONLY_CONTRACT = """DIRECT STUDY COMPARISON
+The comparison subagent is disabled. You are responsible for both finding candidates and verifying study identity.
+Use get_candidate_study to inspect the full available evidence for plausible candidates. When several studies
+are plausible, inspect and compare several of them before selecting one or creating a new study; do not stop
+at the first thematically similar result. Choose search routes and depth according to the evidence.
+Compare population, interventions/comparators, design, recruitment context, sample size, dates, authors,
+and trial identifiers across the incoming publication and candidate publications. Distinguish positive evidence,
+contradictions, and missing information. A possible explanation for a discrepancy is not proof of shared identity.
+Shared topic, research group, or research program alone does not establish the same underlying study.
+For inconclusive candidates, consider other candidates or further search within the available budget.
+Return match_existing/create_new with concise reason codes and visible evidence publication IDs.
+"""
+
+
+def effective_manager_prompt(config: MatcherConfig, prompt: str) -> str:
+    if config.agent.comparison_enabled and config.agent.comparison_mode == "pairwise" and prompt == MANAGER_PROMPT:
+        prompt = PAIRWISE_MANAGER_PROMPT
+    if not config.agent.comparison_enabled and " ".join(MANAGER_ONLY_CONTRACT.split()) not in " ".join(prompt.split()):
+        prompt = prompt.rstrip() + "\n\n" + MANAGER_ONLY_CONTRACT
+    if config.evidence.full_text_enabled:
+        prompt = append_guidance(prompt, MANAGER_FULL_TEXT_GUIDANCE)
+    return prompt
+
+
+def effective_comparison_prompt(config: MatcherConfig, prompt: str) -> str:
+    return append_guidance(prompt, VERIFIER_FULL_TEXT_GUIDANCE) if config.evidence.full_text_enabled else prompt
+
+
 COMPARISON_PROMPT = """Act as a biomedical study-identity evidence verifier. Compare one incoming publication
 with candidate studies represented by their other publications and any targeted full-text excerpts. For every
 candidate and every dimension supported by available content, return a structured dimension assessment for
@@ -52,9 +84,9 @@ status are not contradictions by themselves. Treat an ambiguous identifier as re
 Return an overall best candidate only when the combined evidence supports it; do not force a match.
 """
 
-TRACE_SCHEMA_VERSION = "3.6"
-MANAGER_PROMPT_VERSION = "6"
-COMPARISON_PROMPT_VERSION = "2"
+TRACE_SCHEMA_VERSION = "3.7"
+MANAGER_PROMPT_VERSION = "7"
+COMPARISON_PROMPT_VERSION = "3"
 LANGGRAPH_RECURSION_SAFETY_LIMIT = 1000
 
 _CLEARED_TOOL_RESULT = json.dumps(
@@ -74,9 +106,25 @@ class ComparisonAttemptLimitError(RuntimeError):
     pass
 
 
+def _comparison_object_without_schema_metadata(value: Any, schema) -> tuple[Any, list[str]]:
+    """Remove only exact copied schema annotations, never task fields or unknown extras.
+
+    Some compatible models copy schema headers alongside a genuine decision.
+    Keep validation strict after this transport-only cleanup. A schema without
+    decision values, invented fields, and altered annotations must still fail.
+    """
+    if not isinstance(value, dict):
+        return value, []
+    definition = schema.model_json_schema()
+    removable = [key for key in ('additionalProperties', 'description', 'title', 'type')
+                 if key not in schema.model_fields and key in value and key in definition
+                 and type(value[key]) is type(definition[key]) and value[key] == definition[key]]
+    return {key: item for key, item in value.items() if key not in removable}, removable
+
+
 def _candidate_comparison_from_content(
-    content: Any,
-) -> tuple[CandidateComparison | None, str | None]:
+    content: Any, schema=CandidateComparison,
+) -> tuple[Any | None, str | None]:
     """Validate a JSON object emitted as text by an OpenAI-compatible model."""
     if isinstance(content, str):
         text = content
@@ -90,7 +138,7 @@ def _candidate_comparison_from_content(
         return None, "model content was not text"
 
     decoder = json.JSONDecoder()
-    validation_errors: list[str] = []
+    validation_errors: list[tuple[int, str]] = []
     for match in re.finditer(r"\{", text):
         try:
             value, _ = decoder.raw_decode(text[match.start() :])
@@ -99,11 +147,14 @@ def _candidate_comparison_from_content(
         if not isinstance(value, dict):
             continue
         try:
-            return CandidateComparison.model_validate(value), None
+            cleaned, _ = _comparison_object_without_schema_metadata(value, schema)
+            return schema.model_validate(cleaned), None
         except ValueError as exc:
-            validation_errors.append(str(exc))
+            # Prefer the complete decision's error to an incidental nested
+            # object, which otherwise hides useful citation/type feedback.
+            validation_errors.append((len(set(value) & set(schema.model_fields)), str(exc)))
     if validation_errors:
-        return None, validation_errors[-1]
+        return None, max(validation_errors, key=lambda item: item[0])[1]
     return None, "no parseable JSON object was found in model content"
 
 
@@ -324,7 +375,7 @@ def create_chat_model(config: MatcherConfig) -> BaseChatModel:
     )
 
 
-def agent_publication(profile: dict[str, Any]) -> dict[str, Any]:
+def agent_publication(profile: dict[str, Any], *, full_text_enabled: bool = False) -> dict[str, Any]:
     allowed = (
         "publication_id",
         "publication_type",
@@ -342,7 +393,15 @@ def agent_publication(profile: dict[str, Any]) -> dict[str, Any]:
         "registries",
         "who_fields",
     )
-    return {key: profile.get(key) for key in allowed if profile.get(key) is not None}
+    result = {key: profile.get(key) for key in allowed if profile.get(key) is not None}
+    if full_text_enabled:
+        result["full_text_access"] = {
+            "tool": "read_full_text_evidence",
+            "local_pdf_linked": bool(profile.get("local_pdf")),
+            "extraction": "on-demand native text; no OCR",
+            "note": "A file link is not article content or identity proof; use the tool for excerpts.",
+        }
+    return result
 
 
 def agent_study(profile: dict[str, Any]) -> dict[str, Any]:
@@ -360,6 +419,7 @@ def agent_study(profile: dict[str, Any]) -> dict[str, Any]:
 
 @dataclass
 class QueryTrace:
+    comparison_enabled: bool = True
     required_search_routes: set[str] = field(default_factory=set)
     discovered_study_ids: set[str] = field(default_factory=set)
     discovered_publication_ids: set[str] = field(default_factory=set)
@@ -482,6 +542,356 @@ def _observable_model_steps(messages: list[Any]) -> list[dict[str, Any]]:
     return steps
 
 
+def execute_comparison(
+    config: MatcherConfig, payload: dict[str, Any], *, prompt: str,
+    model: Any = None, trace: QueryTrace | None = None,
+) -> str:
+    """Run the same fixed-evidence comparison in deployment and isolated evaluation.
+
+    The model sees only the task prompt, schema and evidence packet. Trace actor
+    names are audit metadata and are not included in its input.
+    """
+    trace = trace if trace is not None else QueryTrace()
+    chat_model = model if model is not None else create_chat_model(config)
+    pairwise = "candidate_study" in payload
+    schema = StudyVerification if pairwise else CandidateComparison
+    tool_name = "verify_candidate_study" if pairwise else "compare_candidate_studies"
+    if pairwise and "candidate_studies" in payload:
+        raise ValueError("Ambiguous comparison packet")
+    if pairwise and prompt == COMPARISON_PROMPT:
+        prompt = PAIRWISE_PROMPT
+    prompt = effective_comparison_prompt(config, prompt)
+    unique_ids = [str(study["study_id"]) for study in packet_studies(payload)]
+    if not 1 <= len(unique_ids) <= 5 or len(set(unique_ids)) != len(unique_ids):
+        raise ValueError("Comparison requires one to five distinct candidates")
+    model_payload = payload
+    payload_text = json.dumps(model_payload, ensure_ascii=False)
+    payload_tokens_before = count_tokens_approximately(
+        [HumanMessage(content=payload_text)]
+    )
+    payload_compaction: dict[str, int] | None = None
+    if (
+        config.agent.provider.casefold() == "openai_compatible"
+        and config.agent.context_compaction_enabled
+        and payload_tokens_before > config.agent.context_trigger_tokens
+    ):
+        model_payload = _compact_json_value(
+            payload,
+            max_string_chars=600,
+            max_list_items=50,
+        )
+        payload_text = json.dumps(model_payload, ensure_ascii=False)
+        payload_tokens_after = count_tokens_approximately(
+            [HumanMessage(content=payload_text)]
+        )
+        if payload_tokens_after > config.agent.context_trigger_tokens:
+            model_payload = _compact_json_value(
+                payload,
+                max_string_chars=200,
+                max_list_items=20,
+            )
+            payload_text = json.dumps(model_payload, ensure_ascii=False)
+            payload_tokens_after = count_tokens_approximately(
+                [HumanMessage(content=payload_text)]
+            )
+        payload_compaction = {
+            "estimated_tokens_before": payload_tokens_before,
+            "estimated_tokens_after": payload_tokens_after,
+        }
+
+    arguments = {
+        "study_ids": unique_ids,
+        "rationale": payload.get("identity_question") or None,
+    }
+    if pairwise:
+        arguments = {"study_id": unique_ids[0]}
+    trace.record(
+        actor="comparison_subagent",
+        event_type="comparison_started",
+        details={
+            "tool": tool_name,
+            "arguments": arguments,
+            "input": payload,
+            "effective_prompt_sha256": sha256_text(prompt),
+            "effective_prompt": prompt,
+            "model_input_compaction": payload_compaction,
+            "maximum_model_attempts": config.agent.comparison_max_attempts,
+        },
+    )
+
+    attempt_events: list[dict[str, Any]] = []
+    seen_feedback_messages: set[str] = set()
+
+    @wrap_model_call
+    def record_comparison_attempt(request: Any, handler: Any) -> Any:
+        validation_feedback = []
+        for message in request.messages:
+            if not isinstance(message, ToolMessage):
+                continue
+            if getattr(message, "name", None) != schema.__name__:
+                continue
+            content = str(getattr(message, "content", "") or "")
+            message_key = str(getattr(message, "id", None) or content)
+            if message_key in seen_feedback_messages:
+                continue
+            seen_feedback_messages.add(message_key)
+            validation_feedback.append(content)
+        if validation_feedback and attempt_events:
+            previous = attempt_events[-1]["details"]
+            previous["status"] = "schema_rejected"
+            previous["validation_error"] = validation_feedback[-1]
+
+        next_attempt = len(attempt_events) + 1
+        if next_attempt > config.agent.comparison_max_attempts:
+            raise ComparisonAttemptLimitError(
+                "Comparison structured-output retry budget of "
+                f"{config.agent.comparison_max_attempts} model attempts exhausted"
+            )
+
+        trace.comparison_model_attempts += 1
+        trace.record(
+            actor="comparison_subagent",
+            event_type="model_attempt",
+            details={
+                "attempt": next_attempt,
+                "maximum_attempts": config.agent.comparison_max_attempts,
+                "status": "started",
+            },
+        )
+        attempt_event = trace.events[-1]
+        attempt_events.append(attempt_event)
+        try:
+            model_response = handler(request)
+        except Exception as exc:
+            attempt_event["details"].update(
+                {
+                    "status": "transport_error",
+                    "error": f"{exc.__class__.__name__}: {exc}",
+                }
+            )
+            raise
+
+        response_messages = getattr(model_response, "result", None) or [
+            model_response
+        ]
+        content_normalization_error: str | None = None
+        if (
+            config.agent.provider.casefold() == "openai_compatible"
+            and getattr(model_response, "structured_response", None) is None
+        ):
+            for message in reversed(response_messages):
+                message_type = str(
+                    getattr(message, "type", message.__class__.__name__)
+                ).casefold()
+                if message_type != "ai":
+                    continue
+                calls = getattr(message, 'tool_calls', None) or []
+                removed_metadata = []
+                normalized = None
+                source = 'validated_json_in_model_content'
+                if calls:
+                    # Never choose arbitrarily among multiple/foreign tool calls.
+                    if len(calls) == 1 and calls[0].get('name') == schema.__name__:
+                        cleaned, removed_metadata = _comparison_object_without_schema_metadata(calls[0].get('args'), schema)
+                        if removed_metadata:
+                            try:
+                                normalized = schema.model_validate(cleaned)
+                                source = 'validated_tool_args_without_schema_annotations'
+                            except ValueError as exc:
+                                content_normalization_error = str(exc)
+                else:
+                    normalized, content_normalization_error = _candidate_comparison_from_content(
+                        getattr(message, "content", None), schema=schema)
+                if normalized is not None:
+                    model_response.structured_response = normalized
+                    content_normalization_error = None
+                    trace.record(
+                        actor="model_transport",
+                        event_type="structured_output_normalization",
+                        details={
+                            "target_schema": schema.__name__,
+                            "source": source,
+                            "removed_schema_annotations": removed_metadata,
+                            "attempt": next_attempt,
+                        },
+                    )
+                elif not calls and content_normalization_error:
+                    # ToolStrategy supplies validation feedback for tool calls,
+                    # but plain-text JSON failures otherwise retry without a
+                    # concrete repair instruction. Never synthesize a decision
+                    # or fill missing citations; ask the model to repair them.
+                    repair = (
+                        f'Your response did not validate as {schema.__name__}: '
+                        f'{content_normalization_error}\n'
+                        'Return one decision instance with the required field values, not a JSON Schema definition. '
+                        'Do not include schema annotation keys. Use only the supplied publication evidence and IDs. '
+                        'Do not invent evidence or citations to satisfy validation.'
+                    )
+                    model_response.result = [*response_messages, HumanMessage(content=repair)]
+                    trace.record(actor='model_transport', event_type='structured_output_retry',
+                                 details={'target_schema': schema.__name__, 'attempt': next_attempt,
+                                          'validation_error': content_normalization_error,
+                                          'repair_instruction': repair})
+                break
+        observable_steps = _observable_model_steps(response_messages)
+        usage = _usage_from_messages(response_messages)
+        trace.subagent_token_usage = _combine_usage(
+            trace.subagent_token_usage,
+            usage,
+        )
+        model_steps = [
+            step
+            for step in observable_steps
+            if step.get("message_type") == "model_response"
+        ]
+        latest_model_step = model_steps[-1] if model_steps else {}
+        attempt_event["details"].update(
+            {
+                "status": "response_received",
+                "finish_reason": latest_model_step.get("finish_reason"),
+                "token_usage": usage,
+                "observable_model_steps": observable_steps,
+                "structured_output_calls": latest_model_step.get("tool_calls") or [],
+                "raw_tool_calls": latest_model_step.get("raw_tool_calls") or [],
+                "content_json_normalized": bool(
+                    getattr(model_response, "structured_response", None)
+                )
+                and not bool(latest_model_step.get("tool_calls")),
+                "content_normalization_error": content_normalization_error,
+            }
+        )
+        return model_response
+
+    comparison_agent = create_agent(
+        chat_model,
+        tools=[],
+        system_prompt=prompt,
+        middleware=[record_comparison_attempt],
+        response_format=ToolStrategy(schema),
+        name="candidate_comparison_specialist",
+    )
+    try:
+        result = comparison_agent.invoke(
+            {"messages": [{"role": "user", "content": payload_text}]},
+            config={"recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT},
+        )
+    except (ComparisonAttemptLimitError, GraphRecursionError) as exc:
+        trace.comparison_agent_failures += 1
+        trace.comparison_retry_exhaustions += 1
+        error_result = {
+            "error": "comparison unavailable",
+            "error_type": "comparison_structured_output_retry_exhausted",
+            "attempt_count": len(attempt_events),
+            "maximum_attempts": config.agent.comparison_max_attempts,
+            "detail": f"{exc.__class__.__name__}: {exc}",
+        }
+        trace.record(
+            actor="comparison_subagent",
+            event_type="tool_execution",
+            details={
+                "tool": tool_name,
+                "arguments": arguments,
+                "input": payload,
+                "model_input_compaction": payload_compaction,
+                "result": error_result,
+            },
+        )
+        return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
+
+    if attempt_events:
+        attempt_events[-1]["details"]["status"] = "structured_output_accepted"
+    response = result.get("structured_response")
+    if not isinstance(response, schema):
+        trace.comparison_agent_failures += 1
+        error_result = {
+            "error": "comparison unavailable",
+            "error_type": "comparison_structured_output_missing",
+            "attempt_count": len(attempt_events),
+            "maximum_attempts": config.agent.comparison_max_attempts,
+        }
+        trace.record(
+            actor="comparison_subagent",
+            event_type="tool_execution",
+            details={
+                "tool": tool_name,
+                "arguments": arguments,
+                "input": payload,
+                "model_input_compaction": payload_compaction,
+                "result": error_result,
+            },
+        )
+        return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
+    comparison_result = response.model_dump(mode="json")
+    if pairwise:
+        visible = {str(payload["query_publication"]["publication_id"])} | {
+            str(p["publication_id"]) for p in payload["candidate_study"].get("publications", [])}
+        outside = sorted(set(response.evidence_publication_ids) - visible)
+        if outside:
+            trace.comparison_agent_failures += 1
+            comparison_result = {"error": "verification cited undisclosed evidence",
+                                 "error_type": "comparison_undisclosed_evidence", "publication_ids": outside}
+        else:
+            trace.compared_study_ids.update(unique_ids)
+        trace.record(actor="comparison_subagent", event_type="tool_execution", details={
+            "tool": tool_name, "arguments": arguments, "input": payload,
+            "model_input_compaction": payload_compaction, "result": comparison_result,
+            **({"rejected_output": response.model_dump(mode="json")} if outside else {})})
+        return json.dumps(comparison_result, ensure_ascii=False)
+
+    claimed_study_ids = {
+        *response.compatible_study_ids,
+        *response.contradictory_study_ids,
+        *(assessment.study_id for assessment in response.dimension_assessments),
+    }
+    if response.best_study_id:
+        claimed_study_ids.add(response.best_study_id)
+    invalid_study_ids = sorted(claimed_study_ids - set(unique_ids))
+    visible_comparison_publications = {str(payload["query_publication"]["publication_id"])} | {
+        str(pub["publication_id"]) for study in payload["candidate_studies"] for pub in study.get("publications", [])
+    }
+    invalid_publication_ids = sorted(
+        {
+            publication_id
+            for assessment in response.dimension_assessments
+            for publication_id in assessment.evidence_publication_ids
+            if publication_id not in visible_comparison_publications
+        }
+    )
+    if invalid_study_ids or invalid_publication_ids:
+        trace.comparison_agent_failures += 1
+        error_result = {
+            "error": "comparison agent cited undisclosed evidence",
+            "error_type": "comparison_undisclosed_evidence",
+            "study_ids": invalid_study_ids,
+            "publication_ids": invalid_publication_ids,
+        }
+        trace.record(
+            actor="comparison_subagent",
+            event_type="tool_execution",
+            details={
+                "tool": tool_name,
+                "arguments": arguments,
+                "input": payload,
+                "model_input_compaction": payload_compaction,
+                "result": error_result,
+            },
+        )
+        return json.dumps(error_result)
+    trace.compared_study_ids.update(unique_ids)
+    trace.record(
+        actor="comparison_subagent",
+        event_type="tool_execution",
+        details={
+            "tool": tool_name,
+            "arguments": arguments,
+            "input": payload,
+            "model_input_compaction": payload_compaction,
+            "result": comparison_result,
+        },
+    )
+    return response.model_dump_json()
+
+
 def run_query(
     config: MatcherConfig,
     query_profile: dict[str, Any],
@@ -495,8 +905,9 @@ def run_query(
 ) -> dict[str, Any]:
     chat_model = model or create_chat_model(config)
     required_search_routes = set(config.retrieval.enabled_routes())
-    trace = QueryTrace(required_search_routes=required_search_routes)
-    query_view = agent_publication(query_profile)
+    trace = QueryTrace(required_search_routes=required_search_routes, comparison_enabled=config.agent.comparison_enabled)
+    manager_prompt = effective_manager_prompt(config, manager_prompt)
+    query_view = agent_publication(query_profile, full_text_enabled=config.evidence.full_text_enabled)
     configure_profiles = getattr(vector_store, "configure_profiles", None)
     if callable(configure_profiles):
         configure_profiles(publication_by_id, study_by_id)
@@ -507,6 +918,7 @@ def run_query(
             "publication": query_view,
             "maximum_agent_steps": config.agent.max_steps,
             "maximum_comparison_model_attempts": config.agent.comparison_max_attempts,
+            "comparison_enabled": config.agent.comparison_enabled,
             "maximum_search_depth_per_route": config.agent.max_search_depth,
         },
     )
@@ -514,18 +926,23 @@ def run_query(
     def candidate_payload(study_id: str) -> dict[str, Any]:
         study = study_by_id[study_id]
         publications = []
+        missing_publication_ids = []
         for publication_id in study.get("publication_ids") or []:
             if publication_id == query_profile["publication_id"]:
                 continue
             profile = publication_by_id.get(str(publication_id))
             if profile:
-                publications.append(agent_publication(profile))
+                publications.append(agent_publication(profile, full_text_enabled=config.evidence.full_text_enabled))
                 trace.discovered_publication_ids.add(str(publication_id))
+            else:
+                missing_publication_ids.append(str(publication_id))
         return {
             **agent_study(study),
             "study_id": study_id,
             "publication_count_available": len(publications),
             "publications": publications,
+            "missing_publication_ids": missing_publication_ids,
+            "evidence_note": "All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.",
         }
 
     def execute_search(
@@ -962,9 +1379,19 @@ def run_query(
         sample size, status, countries, and notes. It also returns metadata for
         the study's linked publications, excluding the incoming query
         publication. Undiscovered study IDs are rejected.
+        Titles, complete available abstracts, authors, dates and identifiers for
+        ALL available linked publications are returned, without a top-k cap.
+        Missing metadata is unknown. When several candidates are plausible,
+        inspect their details and compare study-specific evidence across them.
         """
         if study_id not in trace.discovered_study_ids:
-            result = {"error": "study_id was not discovered by a prior tool call"}
+            result = {
+                "error": "study_id was not discovered by a prior tool call",
+                "instruction": "Copy an exact study_id from a search result. Do not abbreviate or reconstruct it, and do not repeat this invalid ID.",
+                "similar_discovered_study_ids": get_close_matches(
+                    study_id, sorted(trace.discovered_study_ids), n=3, cutoff=0.6
+                ),
+            }
             trace.record(
                 actor="manager",
                 event_type="tool_execution",
@@ -1021,6 +1448,9 @@ def run_query(
         to the incoming publication and publications already disclosed to the
         manager. Missing, unreadable, or non-matching full text is reported as
         unavailable or unknown evidence, never as evidence of a contradiction.
+        Read before verification when possible. After materially new excerpts,
+        verify the affected candidate again so the verifier receives that evidence.
+        No OCR is performed. Avoid repeating unchanged questions.
         """
         visible_ids = trace.discovered_publication_ids | {
             str(query_profile["publication_id"])
@@ -1127,6 +1557,7 @@ def run_query(
         trace.comparison_agent_calls += 1
         trace.inspected_study_ids.update(unique_ids)
         payload = {
+            "identity_question": rationale,
             "query_publication": query_view,
             "candidate_studies": [candidate_payload(value) for value in unique_ids],
             "targeted_full_text_evidence": {
@@ -1136,286 +1567,39 @@ def run_query(
                 or publication_id in trace.discovered_publication_ids
             },
         }
-        model_payload = payload
-        payload_text = json.dumps(model_payload, ensure_ascii=False)
-        payload_tokens_before = count_tokens_approximately(
-            [HumanMessage(content=payload_text)]
-        )
-        payload_compaction: dict[str, int] | None = None
-        if (
-            config.agent.provider.casefold() == "openai_compatible"
-            and config.agent.context_compaction_enabled
-            and payload_tokens_before > config.agent.context_trigger_tokens
-        ):
-            model_payload = _compact_json_value(
-                payload,
-                max_string_chars=600,
-                max_list_items=50,
-            )
-            payload_text = json.dumps(model_payload, ensure_ascii=False)
-            payload_tokens_after = count_tokens_approximately(
-                [HumanMessage(content=payload_text)]
-            )
-            if payload_tokens_after > config.agent.context_trigger_tokens:
-                model_payload = _compact_json_value(
-                    payload,
-                    max_string_chars=200,
-                    max_list_items=20,
-                )
-                payload_text = json.dumps(model_payload, ensure_ascii=False)
-                payload_tokens_after = count_tokens_approximately(
-                    [HumanMessage(content=payload_text)]
-                )
-            payload_compaction = {
-                "estimated_tokens_before": payload_tokens_before,
-                "estimated_tokens_after": payload_tokens_after,
-            }
+        return execute_comparison(config, payload, prompt=comparison_prompt, model=chat_model, trace=trace)
 
-        arguments = {
-            "study_ids": unique_ids,
-            "rationale": rationale or None,
-        }
-        trace.record(
-            actor="comparison_subagent",
-            event_type="comparison_started",
-            details={
-                "tool": "compare_candidate_studies",
-                "arguments": arguments,
-                "input": payload,
-                "model_input_compaction": payload_compaction,
-                "maximum_model_attempts": config.agent.comparison_max_attempts,
-            },
-        )
+    @tool
+    def verify_candidate_study(
+        study_id: Annotated[str, "Exactly one study ID returned by a search tool."],
+        rationale: Annotated[str, "Why this candidate needs verification; audit only."],
+    ) -> str:
+        """Verify whether the incoming publication belongs to one candidate study.
 
-        attempt_events: list[dict[str, Any]] = []
-        seen_feedback_messages: set[str] = set()
-
-        @wrap_model_call
-        def record_comparison_attempt(request: Any, handler: Any) -> Any:
-            validation_feedback = []
-            for message in request.messages:
-                if not isinstance(message, ToolMessage):
-                    continue
-                if getattr(message, "name", None) != "CandidateComparison":
-                    continue
-                content = str(getattr(message, "content", "") or "")
-                message_key = str(getattr(message, "id", None) or content)
-                if message_key in seen_feedback_messages:
-                    continue
-                seen_feedback_messages.add(message_key)
-                validation_feedback.append(content)
-            if validation_feedback and attempt_events:
-                previous = attempt_events[-1]["details"]
-                previous["status"] = "schema_rejected"
-                previous["validation_error"] = validation_feedback[-1]
-
-            next_attempt = len(attempt_events) + 1
-            if next_attempt > config.agent.comparison_max_attempts:
-                raise ComparisonAttemptLimitError(
-                    "Comparison structured-output retry budget of "
-                    f"{config.agent.comparison_max_attempts} model attempts exhausted"
-                )
-
-            trace.comparison_model_attempts += 1
-            trace.record(
-                actor="comparison_subagent",
-                event_type="model_attempt",
-                details={
-                    "attempt": next_attempt,
-                    "maximum_attempts": config.agent.comparison_max_attempts,
-                    "status": "started",
-                },
-            )
-            attempt_event = trace.events[-1]
-            attempt_events.append(attempt_event)
-            try:
-                model_response = handler(request)
-            except Exception as exc:
-                attempt_event["details"].update(
-                    {
-                        "status": "transport_error",
-                        "error": f"{exc.__class__.__name__}: {exc}",
-                    }
-                )
-                raise
-
-            response_messages = getattr(model_response, "result", None) or [
-                model_response
-            ]
-            content_normalization_error: str | None = None
-            if (
-                config.agent.provider.casefold() == "openai_compatible"
-                and getattr(model_response, "structured_response", None) is None
-                and not any(
-                    getattr(message, "tool_calls", None)
-                    for message in response_messages
-                )
-            ):
-                for message in reversed(response_messages):
-                    message_type = str(
-                        getattr(message, "type", message.__class__.__name__)
-                    ).casefold()
-                    if message_type != "ai":
-                        continue
-                    normalized, content_normalization_error = (
-                        _candidate_comparison_from_content(
-                            getattr(message, "content", None)
-                        )
-                    )
-                    if normalized is not None:
-                        model_response.structured_response = normalized
-                        content_normalization_error = None
-                        trace.record(
-                            actor="model_transport",
-                            event_type="structured_output_normalization",
-                            details={
-                                "target_schema": "CandidateComparison",
-                                "source": "validated_json_in_model_content",
-                                "attempt": next_attempt,
-                            },
-                        )
-                    break
-            observable_steps = _observable_model_steps(response_messages)
-            usage = _usage_from_messages(response_messages)
-            trace.subagent_token_usage = _combine_usage(
-                trace.subagent_token_usage,
-                usage,
-            )
-            model_steps = [
-                step
-                for step in observable_steps
-                if step.get("message_type") == "model_response"
-            ]
-            latest_model_step = model_steps[-1] if model_steps else {}
-            attempt_event["details"].update(
-                {
-                    "status": "response_received",
-                    "finish_reason": latest_model_step.get("finish_reason"),
-                    "token_usage": usage,
-                    "observable_model_steps": observable_steps,
-                    "structured_output_calls": latest_model_step.get("tool_calls") or [],
-                    "raw_tool_calls": latest_model_step.get("raw_tool_calls") or [],
-                    "content_json_normalized": bool(
-                        getattr(model_response, "structured_response", None)
-                    )
-                    and not bool(latest_model_step.get("tool_calls")),
-                    "content_normalization_error": content_normalization_error,
-                }
-            )
-            return model_response
-
-        comparison_agent = create_agent(
-            chat_model,
-            tools=[],
-            system_prompt=comparison_prompt,
-            middleware=[record_comparison_attempt],
-            response_format=ToolStrategy(CandidateComparison),
-            name="candidate_comparison_specialist",
-        )
-        try:
-            result = comparison_agent.invoke(
-                {"messages": [{"role": "user", "content": payload_text}]},
-                config={"recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT},
-            )
-        except (ComparisonAttemptLimitError, GraphRecursionError) as exc:
-            trace.comparison_agent_failures += 1
-            trace.comparison_retry_exhaustions += 1
-            error_result = {
-                "error": "comparison unavailable",
-                "error_type": "comparison_structured_output_retry_exhausted",
-                "attempt_count": len(attempt_events),
-                "maximum_attempts": config.agent.comparison_max_attempts,
-                "detail": f"{exc.__class__.__name__}: {exc}",
-            }
-            trace.record(
-                actor="comparison_subagent",
-                event_type="tool_execution",
-                details={
-                    "tool": "compare_candidate_studies",
-                    "arguments": arguments,
-                    "input": payload,
-                    "model_input_compaction": payload_compaction,
-                    "result": error_result,
-                },
-            )
-            return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
-
-        if attempt_events:
-            attempt_events[-1]["details"]["status"] = "structured_output_accepted"
-        response = result.get("structured_response")
-        if not isinstance(response, CandidateComparison):
-            trace.comparison_agent_failures += 1
-            error_result = {
-                "error": "comparison unavailable",
-                "error_type": "comparison_structured_output_missing",
-                "attempt_count": len(attempt_events),
-                "maximum_attempts": config.agent.comparison_max_attempts,
-            }
-            trace.record(
-                actor="comparison_subagent",
-                event_type="tool_execution",
-                details={
-                    "tool": "compare_candidate_studies",
-                    "arguments": arguments,
-                    "input": payload,
-                    "model_input_compaction": payload_compaction,
-                    "result": error_result,
-                },
-            )
-            return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
-        comparison_result = response.model_dump(mode="json")
-        claimed_study_ids = {
-            *response.compatible_study_ids,
-            *response.contradictory_study_ids,
-            *(assessment.study_id for assessment in response.dimension_assessments),
-        }
-        if response.best_study_id:
-            claimed_study_ids.add(response.best_study_id)
-        invalid_study_ids = sorted(claimed_study_ids - set(unique_ids))
-        visible_comparison_publications = trace.discovered_publication_ids | {
-            str(query_profile["publication_id"])
-        }
-        invalid_publication_ids = sorted(
-            {
-                publication_id
-                for assessment in response.dimension_assessments
-                for publication_id in assessment.evidence_publication_ids
-                if publication_id not in visible_comparison_publications
-            }
-        )
-        if invalid_study_ids or invalid_publication_ids:
-            trace.comparison_agent_failures += 1
-            error_result = {
-                "error": "comparison agent cited undisclosed evidence",
-                "error_type": "comparison_undisclosed_evidence",
-                "study_ids": invalid_study_ids,
-                "publication_ids": invalid_publication_ids,
-            }
-            trace.record(
-                actor="comparison_subagent",
-                event_type="tool_execution",
-                details={
-                    "tool": "compare_candidate_studies",
-                    "arguments": arguments,
-                    "input": payload,
-                    "model_input_compaction": payload_compaction,
-                    "result": error_result,
-                },
-            )
-            return json.dumps(error_result)
-        trace.compared_study_ids.update(unique_ids)
-        trace.record(
-            actor="comparison_subagent",
-            event_type="tool_execution",
-            details={
-                "tool": "compare_candidate_studies",
-                "arguments": arguments,
-                "input": payload,
-                "model_input_compaction": payload_compaction,
-                "result": comparison_result,
-            },
-        )
-        return response.model_dump_json()
+        Returns same_study (yes/no), insufficient_evidence, rationale, supporting and
+        conflicting evidence, and publication citations. No with insufficient_evidence
+        means uncertainty. Errors mean unavailable evidence, not no. Call separately
+        for other plausible candidates; resolve multiple yes results before assignment.
+        The verifier sees the query and all available linked evidence for only this study.
+        It also receives PDF excerpts already collected for these publications, not
+        unread PDF contents. Gather useful excerpts before this call; call again if
+        materially new evidence was read after the previous verification.
+        """
+        if study_id not in trace.discovered_study_ids:
+            result = {"error": "undiscovered study ID", "study_id": study_id}
+            trace.record(actor="manager", event_type="tool_execution", details={
+                "tool": "verify_candidate_study", "arguments": {"study_id": study_id}, "result": result})
+            return json.dumps(result)
+        trace.comparison_agent_calls += 1
+        trace.inspected_study_ids.add(study_id)
+        candidate = candidate_payload(study_id)
+        allowed = {str(query_profile["publication_id"])} | {str(p["publication_id"]) for p in candidate["publications"]}
+        payload = {"identity_question": "Does the incoming publication belong to this candidate study?",
+                   "query_publication": query_view, "candidate_study": candidate,
+                   "targeted_full_text_evidence": {p: e for p, e in trace.full_text_evidence.items() if p in allowed}}
+        return execute_comparison(config, payload,
+            prompt=PAIRWISE_PROMPT if comparison_prompt == COMPARISON_PROMPT else comparison_prompt,
+            model=chat_model, trace=trace)
 
     candidate_search_tools = []
     if config.retrieval.dense_enabled:
@@ -1586,9 +1770,10 @@ def run_query(
         tools=[
             *candidate_search_tools,
             get_candidate_study,
-            compare_candidate_studies,
+            *([verify_candidate_study if config.agent.comparison_mode == "pairwise" else compare_candidate_studies]
+              if config.agent.comparison_enabled else []),
             check_evidence_coverage,
-            read_full_text_evidence,
+            *([read_full_text_evidence] if config.evidence.full_text_enabled else []),
         ],
         system_prompt=manager_prompt,
         middleware=manager_middleware,
@@ -1655,6 +1840,7 @@ def run_query(
         "error": error,
         "latency_seconds": round(time.monotonic() - started, 6),
         "tool_usage": {
+            "comparison_enabled": config.agent.comparison_enabled,
             "search_calls": trace.search_calls,
             "search_route_calls": dict(sorted(trace.search_route_calls.items())),
             "search_route_pages": {

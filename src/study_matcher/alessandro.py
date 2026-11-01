@@ -287,6 +287,7 @@ def load_alessandro_candidates(
                                 for value in (
                                     publication.get("title"),
                                     publication.get("abstract"),
+                                    *(publication.get("authors") or []),
                                 )
                                 if value
                             )

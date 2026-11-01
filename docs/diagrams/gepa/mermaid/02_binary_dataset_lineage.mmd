@@ -1,0 +1,44 @@
+flowchart TB
+  sweep["Binary seed sweep: same 2,000 queries<br/>1,684 correct; 316 final failures<br/>Also save actual publication-candidate verifier calls"]:::process
+  required["166 comparison-primary failures<br/>Select latest relevant failed call per query<br/>140 false no + 26 false yes; one packet per source"]:::data
+  omitted["Upcoming: use the other 150 failures<br/>Not selected in the current optimization dataset<br/>69 search; 39 inspection; 22 retrieval<br/>10 final decision; 10 execution"]:::upcoming
+  controls["834 controls from successful queries<br/>Actual correct yes on existing-study queries<br/>Actual correct no on successful new-study queries"]:::data
+  cohort["Comparison dataset: 1,000 fixed pairs<br/>166 failures + 834 controls<br/>500 expected yes / 500 expected no<br/>One incoming publication + one candidate per case"]:::data
+  train["Training: 800<br/>112 false no + 21 false yes + 667 controls<br/>400 positive / 400 negative pairs"]:::data
+  val["Selection-validation: 200<br/>28 false no + 5 false yes + 167 controls<br/>100 positive / 100 negative pairs"]:::data
+  pilottrain["Four-arm training: same 200 cases in EVERY arm<br/>Cost-controlled subset of the 800; preserve case-group mix<br/>28 false no + 5 false yes + 167 controls"]:::data
+  comparison_gepa["Comparison GEPA — Gemma only<br/>800 training / 200 selection-validation pairs<br/>Best: comparison C3<br/>Accuracy: 85.5% → 89.0%; utility: .825 → .850"]:::process
+  fourarms["Later four-arm comparison pilot<br/>Same unoptimized seed prompt in every arm<br/>Gemma task model fixed; same 200 train / 200 validation<br/>A: Gemma/Gemma; B: paid/Gemma<br/>C: Gemma/paid; D: paid/paid — analyst/reflector"]:::process
+  main["Main-agent GEPA — comparison C3 fixed<br/>Full 800 / 200 query split; uses the earlier Gemma winner<br/>Seed retained: 88.5% accuracy; utility .830<br/>No main-agent run followed the later four-arm winners"]:::process
+  luna_results["Four-arm outcomes: GPT-6 Luna in paid roles<br/>Each entry = accuracy / utility; SEED → SELECTED on 200 cases<br/>A: 86.5% / .840 → 89.0% / .865<br/>B: 85.0% / .825 → 85.0% / .825 (seed retained)<br/>C: 86.0% / .830 → 87.5% / .835<br/>D: 85.0% / .820 → 88.5% / .850<br/>Recorded results from separate runs<br/>Same seed text; baseline scores measured in each run<br/>Development-selection results, not an independent test"]:::process
+  sol_results["Four-arm outcomes: GPT-6 Sol in paid roles<br/>Each entry = accuracy / utility; SEED → SELECTED on 200 cases<br/>A: 86.0% / .840 → 87.0% / .845<br/>B: 86.0% / .830 → 86.0% / .830 (seed best so far)<br/>C: 85.0% / .820 → 86.0% / .835<br/>D: 85.5% / .830 → 85.5% / .830 (seed retained)<br/>Same seed text; fresh executions yield different baseline scores<br/>B stopped early at its budget guard<br/>No demonstrated advantage from paid optimizer roles<br/>Development-selection results, not an independent test"]:::process
+  warning["Upcoming: broaden development coverage<br/>Include the omitted failure categories in future datasets<br/>Current optimization used comparison-focused cases<br/>Not run yet"]:::upcoming
+  upcoming_main["Upcoming: main-agent prompt optimization<br/>Select and freeze a comparison prompt from the four-arm results<br/>Optimize the main-agent prompt with that comparison fixed<br/>Planned; no results yet"]:::upcoming
+  upcoming_evaluation["Upcoming: full-matcher evaluation<br/>Compare the baseline and newly optimized prompt pair<br/>2,000-query development regression check<br/>Report accuracy, utility, fixes/regressions and paired intervals<br/>Not run yet; not an independent test"]:::upcoming
+  sweep --> required
+  sweep --> omitted
+  sweep -->|"mine successful call controls"| controls
+  required --> cohort
+  controls --> cohort
+  cohort -->|"80% of each case group"| train
+  cohort -->|"20% of each case group"| val
+  train -->|"subsample within training only"| pilottrain
+  pilottrain -->|"Use these 200 training cases"| fourarms
+  val -->|"Same 200 validation cases"| fourarms
+  train -->|"800 training pairs"| comparison_gepa
+  val -->|"200 selection cases"| comparison_gepa
+  comparison_gepa -->|"Freeze comparison C3"| main
+  omitted -.->|"Broaden coverage"| warning
+  fourarms -.->|"Future development"| warning
+  fourarms -->|"Luna pilot"| luna_results
+  fourarms -->|"Sol pilot"| sol_results
+  luna_results -.->|"Candidate prompts"| upcoming_main
+  sol_results -.->|"Candidate prompts"| upcoming_main
+  upcoming_main -.->|"Freeze main + comparison prompts"| upcoming_evaluation
+  classDef data fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px
+  classDef process fill:#f0fdf4,stroke:#15803d,color:#0f172a,stroke-width:1.5px
+  classDef model fill:#faf5ff,stroke:#9333ea,color:#0f172a,stroke-width:1.5px
+  classDef gate fill:#fff7ed,stroke:#c2410c,color:#0f172a,stroke-width:1.5px
+  classDef reference fill:#fffbeb,stroke:#a16207,color:#0f172a,stroke-width:1.5px
+  classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px
+  classDef upcoming fill:#fff1f2,stroke:#be123c,color:#0f172a,stroke-width:1.5px

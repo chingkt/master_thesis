@@ -1,0 +1,1450 @@
+{
+  "result": {
+    "actionable_findings": 1,
+    "analysis": {
+      "assessments": [
+        {
+          "alternative_explanation": "The incoming publication (P1) is likely a different paper from the same clinical trial, specifically reporting on the 'confirmatory Region of Interest analysis' mentioned in the candidate study, which explicitly uses 21 participants, matching the query's sample size.",
+          "candidate_ids": [
+            "S1"
+          ],
+          "case": "E23",
+          "evidence_coverage": [
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1361,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 422,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 2688,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 4735,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_gaps": [],
+          "observation": "The model incorrectly identified the studies as different (missed_match) because of differences in brain regions (DLPFC vs hippocampus), cognitive tasks (emotional inhibition vs probabilistic learning), and sample sizes (21 vs 19).",
+          "read_ids": [
+            "AUTO_1",
+            "AUTO_2",
+            "AUTO_3",
+            "AUTO_19",
+            "AUTO_20"
+          ],
+          "recorded_errors": [],
+          "uncertainty": "The provided excerpts are partial, but the specific match of the number '21' between the query and the candidate's sub-analysis is strong evidence of identity."
+        },
+        {
+          "alternative_explanation": "The two publications are likely different reports of the same 48-week trial (N=30, same author), where one paper focuses on the initial admission phase and the other on the long-term chronic phase or a different study arm.",
+          "candidate_ids": [
+            "S1"
+          ],
+          "case": "E26",
+          "evidence_coverage": [
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1573,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 417,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 1536,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 1462,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_gaps": [],
+          "observation": "The model rejected the match (missed_match) because the query described 'chronic' patients and a three-arm design, while the candidate described 'newly admitted' patients and a placebo-controlled design.",
+          "read_ids": [
+            "AUTO_4",
+            "AUTO_5",
+            "AUTO_6",
+            "AUTO_21",
+            "AUTO_22"
+          ],
+          "recorded_errors": [],
+          "uncertainty": "While the population descriptions differ, the identical sample size (30) and lead author (Ananth JV) suggest they are parts of the same research program."
+        },
+        {
+          "alternative_explanation": "P1 is almost certainly the final, comprehensive report of the study that was initially introduced via the 1968 preliminary report (P2).",
+          "candidate_ids": [
+            "S1"
+          ],
+          "case": "E30",
+          "evidence_coverage": [
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 3065,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 417,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 342,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 1169,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_gaps": [],
+          "observation": "The model rejected the match (missed_match) because P1 (1972) had more authors and a different title than P2 (1968), which was labeled a 'Preliminary report'.",
+          "read_ids": [
+            "AUTO_7",
+            "AUTO_8",
+            "AUTO_9",
+            "AUTO_23",
+            "AUTO_24"
+          ],
+          "recorded_errors": [],
+          "uncertainty": "The difference in author lists and years is a common feature of moving from a preliminary report to a full publication, but the model treated them as disqualifying."
+        },
+        {
+          "alternative_explanation": "Both publications are 'protocols' (Research protocol vs Protocol adding a qualitative study) related to the same multi-stage Phase 2 research program.",
+          "candidate_ids": [
+            "S1"
+          ],
+          "case": "E32",
+          "evidence_coverage": [
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1103,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 417,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 242,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 1616,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_gaps": [],
+          "observation": "The model rejected the match (missed_match) due to a 10-year difference in publication dates (1994 vs 2004) and different titles.",
+          "read_ids": [
+            "AUTO_10",
+            "AUTO_11",
+            "AUTO_12",
+            "AUTO_25",
+            "AUTO_26"
+          ],
+          "recorded_errors": [],
+          "uncertainty": "The shared 'protocol' designation and focus on 'phase 2' suggest they are different documents within the same longitudinal study architecture."
+        },
+        {
+          "alternative_explanation": "N/A",
+          "candidate_ids": [
+            "S1"
+          ],
+          "case": "E1",
+          "evidence_coverage": [
+            {
+              "case": "E1",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1173,
+              "unread_ranges": []
+            },
+            {
+              "case": "E1",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E1",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 422,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_gaps": [],
+          "observation": "The model correctly identified the match (correct) by recognizing that P1 acted as a summary report encompassing the distinct findings (clinical vs social) presented in the candidate's two publications (P2 and P3).",
+          "read_ids": [
+            "AUTO_13",
+            "AUTO_14",
+            "AUTO_15"
+          ],
+          "recorded_errors": [],
+          "uncertainty": "N/A"
+        },
+        {
+          "alternative_explanation": "N/A",
+          "candidate_ids": [
+            "S1"
+          ],
+          "case": "E2",
+          "evidence_coverage": [
+            {
+              "case": "E2",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1004,
+              "unread_ranges": []
+            },
+            {
+              "case": "E2",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E2",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 427,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_gaps": [],
+          "observation": "The model correctly identified the mismatch (correct) because the interventions and comparators (Risperidone vs Clozapine in P1 vs Risperidone vs Haloperidol in S1) were fundamentally different.",
+          "read_ids": [
+            "AUTO_16",
+            "AUTO_17",
+            "AUTO_18"
+          ],
+          "recorded_errors": [],
+          "uncertainty": "N/A"
+        }
+      ],
+      "control_comparison": {
+        "failure_case": "E30",
+        "observed_difference": "In E1, the model successfully synthesized how one publication (P1) could relate to multiple others (P2, P3) by matching content. In E30, the model failed to recognize that a 'Preliminary report' (P2) and a later, more complete report (P1) are different stages of the same study, instead treating the metadata differences as evidence of distinct studies.",
+        "preserve": "The ability to identify when a single publication summarizes or combines findings from multiple related publications of the same study.",
+        "read_ids": [
+          "AUTO_7",
+          "AUTO_8",
+          "AUTO_9",
+          "AUTO_13",
+          "AUTO_14",
+          "AUTO_15",
+          "AUTO_23",
+          "AUTO_24"
+        ],
+        "success_case": "E1"
+      },
+      "findings": [
+        {
+          "case_checks": [
+            {
+              "alternative_explanation": "The incoming publication (P1) is likely a different paper from the same clinical trial, specifically reporting on the 'confirmatory Region of Interest analysis' mentioned in the candidate study, which explicitly uses 21 participants, matching the query's sample size.",
+              "candidate_ids": [
+                "S1"
+              ],
+              "case": "E23",
+              "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+              "diagnostic_codes": [],
+              "observation": "The model incorrectly identified the studies as different (missed_match) because of differences in brain regions (DLPFC vs hippocampus), cognitive tasks (emotional inhibition vs probabilistic learning), and sample sizes (21 vs 19).",
+              "observed_errors": []
+            },
+            {
+              "alternative_explanation": "The two publications are likely different reports of the same 48-week trial (N=30, same author), where one paper focuses on the initial admission phase and the other on the long-term chronic phase or a different study arm.",
+              "candidate_ids": [
+                "S1"
+              ],
+              "case": "E26",
+              "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+              "diagnostic_codes": [],
+              "observation": "The model rejected the match (missed_match) because the query described 'chronic' patients and a three-arm design, while the candidate described 'newly admitted' patients and a placebo-controlled design.",
+              "observed_errors": []
+            },
+            {
+              "alternative_explanation": "P1 is almost certainly the final, comprehensive report of the study that was initially introduced via the 1968 preliminary report (P2).",
+              "candidate_ids": [
+                "S1"
+              ],
+              "case": "E30",
+              "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+              "diagnostic_codes": [],
+              "observation": "The model rejected the match (missed_match) because P1 (1972) had more authors and a different title than P2 (1968), which was labeled a 'Preliminary report'.",
+              "observed_errors": []
+            },
+            {
+              "alternative_explanation": "Both publications are 'protocols' (Research protocol vs Protocol adding a qualitative study) related to the same multi-stage Phase 2 research program.",
+              "candidate_ids": [
+                "S1"
+              ],
+              "case": "E32",
+              "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+              "diagnostic_codes": [],
+              "observation": "The model rejected the match (missed_match) due to a 10-year difference in publication dates (1994 vs 2004) and different titles.",
+              "observed_errors": []
+            }
+          ],
+          "case_handles": [
+            "E23",
+            "E26",
+            "E30",
+            "E32"
+          ],
+          "evidence_coverage": [
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1361,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 422,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1573,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 417,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 3065,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 417,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "output",
+              "study_id": null,
+              "total_chars": 1103,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "errors",
+              "study_id": null,
+              "total_chars": 2,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "diagnostics",
+              "study_id": null,
+              "total_chars": 417,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 2688,
+              "unread_ranges": []
+            },
+            {
+              "case": "E23",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 4735,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 1536,
+              "unread_ranges": []
+            },
+            {
+              "case": "E26",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 1462,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 342,
+              "unread_ranges": []
+            },
+            {
+              "case": "E30",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 1169,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "query",
+              "study_id": null,
+              "total_chars": 242,
+              "unread_ranges": []
+            },
+            {
+              "case": "E32",
+              "complete": true,
+              "section": "candidate",
+              "study_id": "S1",
+              "total_chars": 1616,
+              "unread_ranges": []
+            }
+          ],
+          "evidence_status": "sufficient",
+          "explanation": "The model consistently fails by applying a 'difference = different study' heuristic to metadata discrepancies (year, N, title, population subtype) that are actually characteristic of different reports from the same trial (e.g., protocol vs results, preliminary vs final, or primary vs secondary analysis).",
+          "investigation_gaps": [],
+          "kind": "identity",
+          "prompt_actionable": true,
+          "read_ids": [
+            "AUTO_1",
+            "AUTO_2",
+            "AUTO_3",
+            "AUTO_4",
+            "AUTO_5",
+            "AUTO_6",
+            "AUTO_7",
+            "AUTO_8",
+            "AUTO_9",
+            "AUTO_10",
+            "AUTO_11",
+            "AUTO_12",
+            "AUTO_19",
+            "AUTO_20",
+            "AUTO_21",
+            "AUTO_22",
+            "AUTO_23",
+            "AUTO_24",
+            "AUTO_25",
+            "AUTO_26"
+          ],
+          "suggested_change": "Instruct the model to evaluate whether discrepancies in publication year, sample size, or population description could represent different reporting stages or subsets of the same underlying clinical trial (such as a protocol, a preliminary report, or a secondary analysis), and to avoid using these as automatic vetoes if core identifiers (authors, interventions, and core design) align.",
+          "supporting_case_count": 4,
+          "technical_facts": {
+            "E23": {
+              "candidate_publication_ids": {
+                "S1": [
+                  "P2",
+                  "P3"
+                ]
+              },
+              "citation_violations": [],
+              "error_definitions": {
+                "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+                "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+              },
+              "errors": [],
+              "query_publication_id": "P1",
+              "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+            },
+            "E26": {
+              "candidate_publication_ids": {
+                "S1": [
+                  "P2"
+                ]
+              },
+              "citation_violations": [],
+              "error_definitions": {
+                "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+                "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+              },
+              "errors": [],
+              "query_publication_id": "P1",
+              "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+            },
+            "E30": {
+              "candidate_publication_ids": {
+                "S1": [
+                  "P2"
+                ]
+              },
+              "citation_violations": [],
+              "error_definitions": {
+                "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+                "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+              },
+              "errors": [],
+              "query_publication_id": "P1",
+              "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+            },
+            "E32": {
+              "candidate_publication_ids": {
+                "S1": [
+                  "P2"
+                ]
+              },
+              "citation_violations": [],
+              "error_definitions": {
+                "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+                "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+              },
+              "errors": [],
+              "query_publication_id": "P1",
+              "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+            }
+          },
+          "uncertainty": {
+            "E23": "The provided excerpts are partial, but the specific match of the number '21' between the query and the candidate's sub-analysis is strong evidence of identity.",
+            "E26": "While the population descriptions differ, the identical sample size (30) and lead author (Ananth JV) suggest they are parts of the same research program.",
+            "E30": "The difference in author lists and years is a common feature of moving from a preliminary report to a full publication, but the model treated them as disqualifying.",
+            "E32": "The shared 'protocol' designation and focus on 'phase 2' suggest they are different documents within the same longitudinal study architecture."
+          },
+          "withheld_reasons": []
+        }
+      ],
+      "investigation_complete": true,
+      "investigation_gaps": [],
+      "no_change_reason": "",
+      "preserve": [],
+      "recommendation": {
+        "cases": [
+          "E23",
+          "E26",
+          "E30",
+          "E32"
+        ],
+        "change": "Instruct the model to evaluate whether discrepancies in publication year, sample size, or population description could represent different reporting stages or subsets of the same underlying clinical trial (such as a protocol, a preliminary report, or a secondary analysis), and to avoid using these as automatic vetoes if core identifiers (authors, interventions, and core design) align.",
+        "reason": "The model consistently fails by applying a 'difference = different study' heuristic to metadata discrepancies (year, N, title, population subtype) that are actually characteristic of different reports from the same trial (e.g., protocol vs results, preliminary vs final, or primary vs secondary analysis).",
+        "test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics."
+      },
+      "uncertainties": []
+    },
+    "counts": {
+      "correct": 177,
+      "false_support": 3,
+      "missed_match": 20
+    },
+    "error": null,
+    "investigation_complete": true,
+    "limitations": "Findings are hypotheses. Read receipts verify access and scope, not every clinical assertion. Latest observation per query; exact prompt only.",
+    "llm_calls": 1,
+    "model_usage": {
+      "total_reasoning_tokens": 3682,
+      "total_tokens_in": 25024,
+      "total_tokens_out": 5007
+    },
+    "observed_cases": 200,
+    "per_call_model_usage": [
+      {
+        "finish_reason": "stop",
+        "latency_seconds": 42.66791816591285,
+        "reasoning_effort": "high",
+        "usage": {
+          "completion_tokens": 5007,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 3682,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens": 25024,
+          "prompt_tokens_details": null,
+          "total_tokens": 30031
+        }
+      }
+    ],
+    "protocol_version": "comparison-evidence-audit-v5",
+    "read_call_progress": [],
+    "read_chars": 25603,
+    "read_coverage": [
+      {
+        "case": "E23",
+        "complete": true,
+        "section": "output",
+        "study_id": null,
+        "total_chars": 1361,
+        "unread_ranges": []
+      },
+      {
+        "case": "E23",
+        "complete": true,
+        "section": "errors",
+        "study_id": null,
+        "total_chars": 2,
+        "unread_ranges": []
+      },
+      {
+        "case": "E23",
+        "complete": true,
+        "section": "diagnostics",
+        "study_id": null,
+        "total_chars": 422,
+        "unread_ranges": []
+      },
+      {
+        "case": "E26",
+        "complete": true,
+        "section": "output",
+        "study_id": null,
+        "total_chars": 1573,
+        "unread_ranges": []
+      },
+      {
+        "case": "E26",
+        "complete": true,
+        "section": "errors",
+        "study_id": null,
+        "total_chars": 2,
+        "unread_ranges": []
+      },
+      {
+        "case": "E26",
+        "complete": true,
+        "section": "diagnostics",
+        "study_id": null,
+        "total_chars": 417,
+        "unread_ranges": []
+      },
+      {
+        "case": "E30",
+        "complete": true,
+        "section": "output",
+        "study_id": null,
+        "total_chars": 3065,
+        "unread_ranges": []
+      },
+      {
+        "case": "E30",
+        "complete": true,
+        "section": "errors",
+        "study_id": null,
+        "total_chars": 2,
+        "unread_ranges": []
+      },
+      {
+        "case": "E30",
+        "complete": true,
+        "section": "diagnostics",
+        "study_id": null,
+        "total_chars": 417,
+        "unread_ranges": []
+      },
+      {
+        "case": "E32",
+        "complete": true,
+        "section": "output",
+        "study_id": null,
+        "total_chars": 1103,
+        "unread_ranges": []
+      },
+      {
+        "case": "E32",
+        "complete": true,
+        "section": "errors",
+        "study_id": null,
+        "total_chars": 2,
+        "unread_ranges": []
+      },
+      {
+        "case": "E32",
+        "complete": true,
+        "section": "diagnostics",
+        "study_id": null,
+        "total_chars": 417,
+        "unread_ranges": []
+      },
+      {
+        "case": "E1",
+        "complete": true,
+        "section": "output",
+        "study_id": null,
+        "total_chars": 1173,
+        "unread_ranges": []
+      },
+      {
+        "case": "E1",
+        "complete": true,
+        "section": "errors",
+        "study_id": null,
+        "total_chars": 2,
+        "unread_ranges": []
+      },
+      {
+        "case": "E1",
+        "complete": true,
+        "section": "diagnostics",
+        "study_id": null,
+        "total_chars": 422,
+        "unread_ranges": []
+      },
+      {
+        "case": "E2",
+        "complete": true,
+        "section": "output",
+        "study_id": null,
+        "total_chars": 1004,
+        "unread_ranges": []
+      },
+      {
+        "case": "E2",
+        "complete": true,
+        "section": "errors",
+        "study_id": null,
+        "total_chars": 2,
+        "unread_ranges": []
+      },
+      {
+        "case": "E2",
+        "complete": true,
+        "section": "diagnostics",
+        "study_id": null,
+        "total_chars": 427,
+        "unread_ranges": []
+      },
+      {
+        "case": "E23",
+        "complete": true,
+        "section": "query",
+        "study_id": null,
+        "total_chars": 2688,
+        "unread_ranges": []
+      },
+      {
+        "case": "E23",
+        "complete": true,
+        "section": "candidate",
+        "study_id": "S1",
+        "total_chars": 4735,
+        "unread_ranges": []
+      },
+      {
+        "case": "E26",
+        "complete": true,
+        "section": "query",
+        "study_id": null,
+        "total_chars": 1536,
+        "unread_ranges": []
+      },
+      {
+        "case": "E26",
+        "complete": true,
+        "section": "candidate",
+        "study_id": "S1",
+        "total_chars": 1462,
+        "unread_ranges": []
+      },
+      {
+        "case": "E30",
+        "complete": true,
+        "section": "query",
+        "study_id": null,
+        "total_chars": 342,
+        "unread_ranges": []
+      },
+      {
+        "case": "E30",
+        "complete": true,
+        "section": "candidate",
+        "study_id": "S1",
+        "total_chars": 1169,
+        "unread_ranges": []
+      },
+      {
+        "case": "E32",
+        "complete": true,
+        "section": "query",
+        "study_id": null,
+        "total_chars": 242,
+        "unread_ranges": []
+      },
+      {
+        "case": "E32",
+        "complete": true,
+        "section": "candidate",
+        "study_id": "S1",
+        "total_chars": 1616,
+        "unread_ranges": []
+      }
+    ],
+    "request_chars": [
+      89244
+    ],
+    "request_failures": [],
+    "status": "complete"
+  },
+  "reads": [
+    {
+      "case": "E23",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_1",
+      "section": "output",
+      "sha256": "3c984281c91c77ab175f7ff517bbd4cdb01814307b17a4c8cb38c3bce0b6ea89",
+      "study_id": null,
+      "text": "{\"conflicting_evidence\":[\"The candidate study (S1) focuses on probabilistic association learning and hippocampal/parahippocampal activity (P2, P3).\",\"The incoming publication (P1) focuses on emotional response inhibition and dorsolateral prefrontal cortex (DLPFC) activity.\",\"The candidate study (S1) involves 19 participants in the primary trial (P2, P3), whereas the incoming publication (P1) involves 21 participants.\",\"The candidate study (S1) duration is 12 weeks (P2, P3), whereas the incoming publication (P1) duration is 13 weeks.\"],\"evidence_publication_ids\":[\"P1\",\"P2\",\"P3\"],\"insufficient_evidence\":false,\"rationale\":\"The incoming publication (P1) describes a different clinical investigation than the candidate study (S1). While both studies involve raloxifene in people with schizophrenia and share some authors (Kindler J, Lenroot R, Weickert T), they investigate different cognitive processes (probabilistic association learning vs. emotional inhibition), different brain regions (hippocampus/parahippocampal gyrus vs. DLPFC), and have different sample sizes (19 vs. 21) and trial durations (12 weeks vs. 13 weeks).\",\"same_study\":false,\"supporting_evidence\":[\"Both studies investigate the effects of raloxifene in people with schizophrenia.\",\"Both studies use fMRI as a primary outcome measure.\",\"There is overlap in the research group/authors.\"]}",
+      "total_chars": 1361
+    },
+    {
+      "case": "E23",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_2",
+      "section": "errors",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "study_id": null,
+      "text": "[]",
+      "total_chars": 2
+    },
+    {
+      "case": "E23",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_3",
+      "section": "diagnostics",
+      "sha256": "ccc0c2154fffcaca62a49dd2d683367dfc94ae3b5c1957eb2d627ffc4223b9d6",
+      "study_id": null,
+      "text": "{\"candidate_publication_ids\":{\"S1\":[\"P2\",\"P3\"]},\"citation_violations\":[],\"error_definitions\":{\"citation_outside_candidate_evidence\":\"Citations must belong to the query or the single supplied study.\",\"schema_invalid\":\"Output violates StudyVerification: inspect the exact schema and recorded error.\"},\"errors\":[],\"query_publication_id\":\"P1\",\"scope\":\"Technical facts only; insufficient_evidence has no gold reference label.\"}",
+      "total_chars": 422
+    },
+    {
+      "case": "E26",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_4",
+      "section": "output",
+      "sha256": "e8610984c48ed33ccb21885ad867491a53c5993206cc628c7eaa6fc984dca0b3",
+      "study_id": null,
+      "text": "{\"conflicting_evidence\":[\"The candidate study (P2) title is 'Nicotinic acid in the treatment of newly admitted schizophrenic patients: a placebo-controlled study' (1972), whereas the query publication (P1) title is 'Potentiation of therapeutic effects of nicotinic acid by pyridoxine in chronic schizophrenics' (1973).\",\"The candidate study (P2) focuses on newly admitted patients, while the query publication (P1) focuses on chronic schizophrenics.\",\"The candidate study (P2) lists 30 participants, which matches the query publication (P1) total of 30 (15 male, 15 female).\",\"The candidate study (P2) lists interventions as Vitamin B3 and Vitamin B6, while the query publication (P1) describes a comparison of nicotinic acid + pyridoxine vs nicotinic acid alone vs pyridoxine alone.\"],\"evidence_publication_ids\":[\"P1\",\"P2\"],\"insufficient_evidence\":false,\"rationale\":\"The two publications appear to be different studies by the same lead author (Ananth JV). P2 (1972) focuses on newly admitted patients and nicotinic acid alone (placebo-controlled), whereas P1 (1973) focuses on chronic patients and the potentiation effect of adding pyridoxine to nicotinic acid. While the sample size (30) is identical, the study populations (newly admitted vs chronic) and the specific intervention designs (placebo-controlled nicotinic acid vs three-arm combination study) are distinct.\",\"same_study\":false,\"supporting_evidence\":[\"Both studies share the same primary author (Ananth JV).\",\"Both studies involve nicotinic acid and schizophrenia.\",\"Both studies have a sample size of 30.\"]}",
+      "total_chars": 1573
+    },
+    {
+      "case": "E26",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_5",
+      "section": "errors",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "study_id": null,
+      "text": "[]",
+      "total_chars": 2
+    },
+    {
+      "case": "E26",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_6",
+      "section": "diagnostics",
+      "sha256": "472562eca8a6f883368c36818b41f7baf1ff507eecde01536545348e7993b0ee",
+      "study_id": null,
+      "text": "{\"candidate_publication_ids\":{\"S1\":[\"P2\"]},\"citation_violations\":[],\"error_definitions\":{\"citation_outside_candidate_evidence\":\"Citations must belong to the query or the single supplied study.\",\"schema_invalid\":\"Output violates StudyVerification: inspect the exact schema and recorded error.\"},\"errors\":[],\"query_publication_id\":\"P1\",\"scope\":\"Technical facts only; insufficient_evidence has no gold reference label.\"}",
+      "total_chars": 417
+    },
+    {
+      "case": "E30",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_7",
+      "section": "output",
+      "sha256": "83bc120cfd3f1abf08df40461982aa9405addc4c2d25648a449fb24e33b2dbd4",
+      "study_id": null,
+      "text": "{\"conflicting_evidence\":[\"The candidate study (P2) is a 'Preliminary report' from 1968 with a single author (Brugmans J).\",\"The incoming publication (P1) is from 1972 with multiple authors (Brugmans J, Dony J, Janssen P, Schuermans V).\",\"The candidate study title is 'A multicentric clinical evaluation of pimozide. Preliminary report', whereas the incoming publication title is 'An international double-blind clinical evaluation of pimozide'.\"],\"evidence_publication_ids\":[\"P1\",\"P2\"],\"insufficient_evidence\":false,\"rationale\":\"The candidate study (P2) is explicitly described as a 'Preliminary report' from 1968. The incoming publication (P1) is a later report from 1972 with a different author list and a different title. While they both involve pimozide and the same lead author, the 1972 publication appears to be a more complete or different study rather than a subset or follow-up of the specific 1968 preliminary report, or they represent different stages of a larger research program. However, given the 'Preliminary report' status of P2, P1 is likely the main study or a subsequent report, but they are distinct bibliographic entities. Given the prompt asks if the incoming publication belongs to the candidate study, and P2 is a preliminary report, P1 is likely the definitive version of the same research, but they are technically different publications. However, the discrepancy in author lists and years suggests they are distinct reports. In many systematic review contexts, a preliminary report and a final report are considered the same study. But without more info, the mismatch in authors and years is noted. Actually, looking at the titles, P1 is 'An international double-blind clinical evaluation...' and P2 is 'A multicentric clinical evaluation... Preliminary report'. It is highly probable they are the same study (preliminary vs final), but the evidence provided does not explicitly confirm they are the same underlying trial beyond the shared lead author and topic. However, the candidate study characteristics (N=48) are not present in P1's metadata. Therefore, identity cannot be confirmed as 'same' without more data, but they are likely related. Given the instructions, I will treat the difference in authors and years as evidence that they are distinct reports, but potentially the same study. However, since I cannot prove they are the same, and they have different metadata, I will mark as false. Wait, if P2 is a preliminary report, P1 is likely the full study. But the question is 'Does the incoming publication belong to this candidate study?'. If P1 is the full study and P2 is the preliminary report, P1 is the study. I will conclude they are likely the same study based on the lead author and topic, but the metadata provided is insufficient to be certain. Actually, I will mark as false because the author lists and years are distinct and there is no explicit link provided in the text.\",\"same_study\":false,\"supporting_evidence\":[\"Both studies involve the drug Pimozide.\",\"Both studies have 'Brugmans J' as the lead author.\"]}",
+      "total_chars": 3065
+    },
+    {
+      "case": "E30",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_8",
+      "section": "errors",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "study_id": null,
+      "text": "[]",
+      "total_chars": 2
+    },
+    {
+      "case": "E30",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_9",
+      "section": "diagnostics",
+      "sha256": "472562eca8a6f883368c36818b41f7baf1ff507eecde01536545348e7993b0ee",
+      "study_id": null,
+      "text": "{\"candidate_publication_ids\":{\"S1\":[\"P2\"]},\"citation_violations\":[],\"error_definitions\":{\"citation_outside_candidate_evidence\":\"Citations must belong to the query or the single supplied study.\",\"schema_invalid\":\"Output violates StudyVerification: inspect the exact schema and recorded error.\"},\"errors\":[],\"query_publication_id\":\"P1\",\"scope\":\"Technical facts only; insufficient_evidence has no gold reference label.\"}",
+      "total_chars": 417
+    },
+    {
+      "case": "E32",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_10",
+      "section": "output",
+      "sha256": "478cd24b6dcc686142e6e4ca93db7f03f0a8745ed02c88f50a607cca8dba1b6a",
+      "study_id": null,
+      "text": "{\"conflicting_evidence\":[\"The candidate study (P2) is titled 'Protocol adding a qualitative study to phase 2b: pilot RCT. The effects and costs of occupational therapy and usual care for people with psychotic conditions: phase 2b: participants’ views on services' (1994).\",\"The incoming publication (P1) is titled 'Research protocol: phase 2. What helps people with their daily living?' (2004).\",\"There is a 10-year difference in publication years (1994 vs 2004).\"],\"evidence_publication_ids\":[\"P1\",\"P2\"],\"insufficient_evidence\":false,\"rationale\":\"The candidate study (P2) and the incoming publication (P1) appear to be different protocols. P2 is a protocol for a qualitative study added to a phase 2b RCT regarding occupational therapy for psychotic conditions, dated 1994. P1 is a research protocol for 'phase 2' regarding daily living, dated 2004. The titles and significant year difference suggest they are not the same study.\",\"same_study\":false,\"supporting_evidence\":[\"The candidate study involves occupational therapy and psychotic conditions.\",\"The incoming publication involves daily living.\"]}",
+      "total_chars": 1103
+    },
+    {
+      "case": "E32",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_11",
+      "section": "errors",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "study_id": null,
+      "text": "[]",
+      "total_chars": 2
+    },
+    {
+      "case": "E32",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_12",
+      "section": "diagnostics",
+      "sha256": "472562eca8a6f883368c36818b41f7baf1ff507eecde01536545348e7993b0ee",
+      "study_id": null,
+      "text": "{\"candidate_publication_ids\":{\"S1\":[\"P2\"]},\"citation_violations\":[],\"error_definitions\":{\"citation_outside_candidate_evidence\":\"Citations must belong to the query or the single supplied study.\",\"schema_invalid\":\"Output violates StudyVerification: inspect the exact schema and recorded error.\"},\"errors\":[],\"query_publication_id\":\"P1\",\"scope\":\"Technical facts only; insufficient_evidence has no gold reference label.\"}",
+      "total_chars": 417
+    },
+    {
+      "case": "E1",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_13",
+      "section": "output",
+      "sha256": "92006314e5ea65902a786d6078bdedc37698506e5d502ee9508d056cf98340ba",
+      "study_id": null,
+      "text": "{\"conflicting_evidence\":[],\"evidence_publication_ids\":[\"P1\"],\"insufficient_evidence\":false,\"rationale\":\"The incoming publication (P1) appears to be a summary or a related report of the same clinical trial described in the candidate study (S1). The candidate study includes two publications (P2 and P3) which describe a controlled trial comparing pimozide and fluphenazine decanoate in schizophrenia patients, focusing on clinical effectiveness (P2) and social outcome (P3). The incoming publication (P1) explicitly mentions both the clinical effectiveness (matching P2) and the more favourable social outcome (matching P3) of pimozide compared to fluphenazine decanoate in the continuation treatment of schizophrenia. The authors and subject matter are highly consistent.\",\"same_study\":true,\"supporting_evidence\":[\"P1 title and abstract match the findings and topic of P2 and P3 in the candidate study.\",\"P1 mentions both clinical effectiveness and social outcome, which are the two distinct components described in P2 and P3.\",\"The study population (schizophrenia patients in continuation treatment) and interventions (pimozide vs fluphenazine decanoate) are identical.\"]}",
+      "total_chars": 1173
+    },
+    {
+      "case": "E1",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_14",
+      "section": "errors",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "study_id": null,
+      "text": "[]",
+      "total_chars": 2
+    },
+    {
+      "case": "E1",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_15",
+      "section": "diagnostics",
+      "sha256": "ccc0c2154fffcaca62a49dd2d683367dfc94ae3b5c1957eb2d627ffc4223b9d6",
+      "study_id": null,
+      "text": "{\"candidate_publication_ids\":{\"S1\":[\"P2\",\"P3\"]},\"citation_violations\":[],\"error_definitions\":{\"citation_outside_candidate_evidence\":\"Citations must belong to the query or the single supplied study.\",\"schema_invalid\":\"Output violates StudyVerification: inspect the exact schema and recorded error.\"},\"errors\":[],\"query_publication_id\":\"P1\",\"scope\":\"Technical facts only; insufficient_evidence has no gold reference label.\"}",
+      "total_chars": 422
+    },
+    {
+      "case": "E2",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_16",
+      "section": "output",
+      "sha256": "c931eff1c2ad8ab297840b67c5b877e73392d3c52176bb77c4060a1db71c1a87",
+      "study_id": null,
+      "text": "{\"conflicting_evidence\":[\"The incoming publication (P1) compares Risperidone (4 mg/day vs 8 mg/day) against Clozapine. The candidate study (S1) compares Risperidone (up to 10 mg/day) against Haloperidol (up to 20 mg/day).\",\"The sample size in P1 is 39 patients, whereas the candidate study (S1) has 62 patients.\",\"The candidate study focuses on Schizoaffective Disorder, while P1 does not specify the condition in the abstract (though it compares antipsychotics).\",\"The publication date of P1 (1994) predates the candidate study publications (1999, 2001).\"],\"evidence_publication_ids\":[\"P1\"],\"insufficient_evidence\":false,\"rationale\":\"The incoming publication (P1) is a different study from the candidate study (S1). P1 compares different doses of Risperidone against Clozapine with a sample size of 39, whereas the candidate study compares Risperidone against Haloperidol with a sample size of 62. Additionally, the dates and interventions are inconsistent.\",\"same_study\":false,\"supporting_evidence\":[]}",
+      "total_chars": 1004
+    },
+    {
+      "case": "E2",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_17",
+      "section": "errors",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "study_id": null,
+      "text": "[]",
+      "total_chars": 2
+    },
+    {
+      "case": "E2",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_18",
+      "section": "diagnostics",
+      "sha256": "6669644324eb6d2725a1a2c1d0b136341f1a526ede357e3c6afe0b38c90561c7",
+      "study_id": null,
+      "text": "{\"candidate_publication_ids\":{\"S1\":[\"P2\",\"P3\",\"P4\"]},\"citation_violations\":[],\"error_definitions\":{\"citation_outside_candidate_evidence\":\"Citations must belong to the query or the single supplied study.\",\"schema_invalid\":\"Output violates StudyVerification: inspect the exact schema and recorded error.\"},\"errors\":[],\"query_publication_id\":\"P1\",\"scope\":\"Technical facts only; insufficient_evidence has no gold reference label.\"}",
+      "total_chars": 427
+    },
+    {
+      "case": "E23",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_19",
+      "section": "query",
+      "sha256": "c09ff6607109c633aca317a51efc6699001111a3b4f7b8b991afae5c8975a306",
+      "study_id": null,
+      "text": "{\"abstract\":\"Background: People with schizophrenia show impaired response inhibition in conjunction with decreased neural activity in the dorsolateral prefrontal cortex (DLPFC). DLPFC activity during emotional response inhibition correlates positively with circulating estrogen levels in healthy females and with circulating testosterone in men with schizophrenia. Here, we tested the extent to which the selective estrogen receptor modulator (SERM) raloxifene could modify neural activity during a language-based emotional go/no-go task in men and women with schizophrenia. We also predicted that the neural response to raloxifene will vary depending on estrogen receptor alpha (ESR1) genotype in people with schizophrenia. Methods: Twenty-one men and women with schizophrenia participated in a 13-week, randomized, double-blind, placebo-controlled, crossover adjunctive treatment trial of the SERM raloxifene administered orally at 120mg daily. Effects of raloxifene versus placebo on brain activity were assessed using functional magnetic resonance imaging (fMRI) during an emotional inhibition test. Functional ESR1 genotype changes within intron 1 were determined by TaqMan allelic discrimination assay. Results: Relative to placebo, treatment with raloxifene increased neuronal activity in the DPLFC during inhibition of negative words in men and women with schizophrenia. The increased BOLD signal in the DLPFC was more pronounced in ESR1 genotype that predicted higher ESR1 levels in the DLPFC. A separate confirmatory Region of Interest analysis comparing 21 people with schizophrenia to 23 healthy controls demonstrated that raloxifene restores DLPFC activity to normal levels in people with schizophrenia. Conclusions: Selective estrogen receptor modulation by raloxifene facilitates activation of the DLPFC during inhibition of negative emotions in men and women with schizophrenia. People with schizophrenia having a specific ESR1 genotype displayed increased DLPFC activity during inhibition of emotional words with raloxifene administration relative to those carrying the ESR1 risk genotype. These results support a role for estrogen receptor modulation of prefrontal neural activity in both men and women with schizophrenia and suggest that ESR1 genotype may be informative of treatment response to raloxifene.\",\"authors\":[\"Kindler J\",\"Lenroot R\",\"Schofield P\",\"Shannon C\",\"Weickert T\"],\"journal\":\"Neuropsychopharmacology\",\"mesh_terms\":[],\"publication_id\":\"P1\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Selective estrogen modulation increases dorsolateral prefrontal cortex activity during emotional inhibition in schizophrenia\",\"year\":2015}",
+      "total_chars": 2688
+    },
+    {
+      "case": "E23",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_20",
+      "section": "candidate",
+      "sha256": "87928945d4f1b9e0f1529db6e642ba986ffdf23196eced5bb34cbdc8d4e5044b",
+      "study_id": "S1",
+      "text": "{\"characteristics\":{\"comparisons\":[],\"conditions\":[\"A - Schizophrenia\",\"B - Not Described\",\"C - Not Described\",\"D - Not Described\",\"E - Not Described\"],\"countries\":[],\"durations\":[\"13 Weeks\"],\"interventions\":[\"Placebo\",\"Raloxifene\"],\"methods\":[],\"notes\":[],\"outcomes\":[\"FMRI\",\"fMRI Findings\"],\"participants\":[\"25\"],\"sample_sizes\":[\"25\"],\"study_statuses\":[]},\"evidence_note\":\"All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.\",\"missing_publication_ids\":[],\"publication_count_available\":2,\"publications\":[{\"abstract\":\"Background: People with schizophrenia show probabilistic association learning impairment in conjunction with abnormal neural activity. The selective estrogen receptor modulator (SERM) raloxifene preserves neural activity during memory in healthy older men and improves memory schizophrenia. Here, we tested the extent to which raloxifene modifies neural activity during learning in schizophrenia. Methods: Nineteen people with schizophrenia participated in a twelve-week randomized, double-blind, placebo controlled, crossover adjunctive treatment trial of the SERM raloxifene administered orally at 120mg daily to assess brain activity during probabilistic association learning using functional magnetic resonance imaging (fMRI). A separate region of interest confirmatory analysis was performed in 21 patients versus 36 healthy controls. Results: Raloxifene improved probabilistic association learning and significantly increased fMRI BOLD activity in the hippocampus and parahippocampal gyrus relative to placebo. The separate region of interest confirmatory analysis in patients versus healthy controls showed a positive association between parahippocampal neural activity and performance in patients, but no such relationship in the parahippocampal gyrus of healthy controls. Conclusions: Thus, selective estrogen receptor modulation by raloxifene concurrently increases activity in the parahippocampal gyrus and improves probabilistic association learning in schizophrenia. These results support a role for estrogen receptor modulation of mesial temporal lobe neural activity in the remediation of learning disabilities in both men and women with schizophrenia.\",\"authors\":[\"Catts SV\",\"Kindler J\",\"Lenroot R\",\"Skilleter A\",\"Weickert CS\",\"Weickert T\"],\"journal\":\"Biological Psychiatry\",\"mesh_terms\":[],\"publication_id\":\"P2\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Selective estrogen receptor modulation increases hippocampal activity during probabilistic association learning in schizophrenia\",\"year\":2015},{\"abstract\":\"People with schizophrenia show probabilistic association learning impairment in conjunction with abnormal neural activity. The selective estrogen receptor modulator (SERM) raloxifene preserves neural activity during memory in healthy older men and improves memory in schizophrenia. Here, we tested the extent to which raloxifene modifies neural activity during learning in schizophrenia. Nineteen people with schizophrenia participated in a twelve-week randomized, double-blind, placebo-controlled, cross-over adjunctive treatment trial of the SERM raloxifene administered orally at 120 mg daily to assess brain activity during probabilistic association learning using functional magnetic resonance imaging (fMRI). Raloxifene improved probabilistic association learning and significantly increased fMRI BOLD activity in the hippocampus and parahippocampal gyrus relative to placebo. A separate region of interest confirmatory analysis in 21 patients vs 36 healthy controls showed a positive association between parahippocampal neural activity and learning in patients, but no such relationship in the parahippocampal gyrus of healthy controls. Thus, selective estrogen receptor modulation by raloxifene concurrently increases activity in the parahippocampal gyrus and improves probabilistic association learning in schizophrenia. These results support a role for estrogen receptor modulation of mesial temporal lobe neural activity in the remediation of learning disabilities in both men and women with schizophrenia.\",\"authors\":[\"Catts SV\",\"Kindler J\",\"Lenroot R\",\"Skilleter AJ\",\"Weickert CS\",\"Weickert TW\"],\"journal\":\"Neuropsychopharmacology\",\"mesh_terms\":[],\"publication_id\":\"P3\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Selective Estrogen Receptor Modulation Increases Hippocampal Activity during Probabilistic Association Learning in Schizophrenia\",\"year\":2015}],\"source_reviews\":[],\"study_id\":\"S1\",\"study_names\":[\"Weickert 2015\"],\"study_profile_schema_version\":\"study-matcher-study-profile-v2\",\"trial_registration_ids\":[]}",
+      "total_chars": 4735
+    },
+    {
+      "case": "E26",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_21",
+      "section": "query",
+      "sha256": "67a54da7d349befd850ab48ed04756fa9ee71e380262f4f2a16d29cc0cd12da3",
+      "study_id": null,
+      "text": "{\"abstract\":\"Hypothesized that the administration of pyridoxine would enhance the therapeutic effect of nicotinic acid in schizophrenic patients by opening up the kynurenine cycle of tryptophan metabolism and thereby decreasing the formation of indoles. In a 48-wk double-blind placebo- controlled study with 15 male and 15 female 20-57 yr old chronic schizophrenics, the therapeutic effect of a combination of nicotinic acid and pyridoxine was compared with that of treatment with either nicotinic acid or pyridoxine alone. Of the 3 indices of therapeutic effects, global improvement in psychopathology (via the Brief Psychiatric Rating Scale and the Nurses Observance Scale for Inpatient Evaluation) scores was seen in all 3 groups. The number of days of hospitalization during the period of the clinical study was lower in both the nicotinic acid and the combined treatment group. Only in the combined treatment group was the daily average dosage of phenothiazine medication decreased. Thus, improvement in all 3 indices was noted in the combined treatment group. Several side effects were observed during the therapeutic trials, indicating that the vitamins used are not completely safe. (French summary) (32 ref)\",\"authors\":[\"Ananth JV\",\"Ban TA\",\"Lehmann HE\"],\"journal\":\"Canadian Psychiatric Association Journal\",\"mesh_terms\":[],\"publication_id\":\"P1\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Potentiation of therapeutic effects of nicotinic acid by pyridoxine in chronic schizophrenics\",\"year\":1973}",
+      "total_chars": 1536
+    },
+    {
+      "case": "E26",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_22",
+      "section": "candidate",
+      "sha256": "9d6252eb87088e788eabd2ed41c393eb2b15a17179c6a74dfb8ab31373827ae4",
+      "study_id": "S1",
+      "text": "{\"characteristics\":{\"comparisons\":[],\"conditions\":[\"A - Schizophrenia\",\"B - Not Described\",\"C - Acute\",\"D - Chronic-Persistent\",\"D - First Episode\",\"E - Not Described\"],\"countries\":[],\"durations\":[],\"interventions\":[\"Combination\",\"Placebo\",\"Vitamin B3 (Niacin=Nicotinic Acid)\",\"Vitamin B6 (Pyridoxine)\"],\"methods\":[],\"notes\":[],\"outcomes\":[\"Admissions / discharge\",\"Adverse effects\",\"Brief Psychiatric Rating Scale (BPRS)\",\"Drug dosage\",\"Global improvement / deterioration\",\"Mental State\",\"Nurses Observation Scale for Inpatient Evaluation (NOSIE)\",\"Physical tests\"],\"participants\":[\"30\"],\"sample_sizes\":[\"30\"],\"study_statuses\":[]},\"evidence_note\":\"All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.\",\"missing_publication_ids\":[],\"publication_count_available\":1,\"publications\":[{\"abstract\":\"No abstract available\",\"authors\":[\"Ananth JV\",\"Ban TA\",\"Kekhwa G\",\"Sterlin C\",\"Vacaflor L\"],\"journal\":\"Internationale Zeitschrift Für Klinische Pharmakologie, Therapie Und Toxicologie\",\"mesh_terms\":[],\"publication_id\":\"P2\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Nicotinic acid in the treatment of newly admitted schizophrenic patients: a placebo-controlled study\",\"year\":1972}],\"source_reviews\":[],\"study_id\":\"S1\",\"study_names\":[\"Ananth 1972a\"],\"study_profile_schema_version\":\"study-matcher-study-profile-v2\",\"trial_registration_ids\":[]}",
+      "total_chars": 1462
+    },
+    {
+      "case": "E30",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_23",
+      "section": "query",
+      "sha256": "e3f675921b63dd4d0af6bbd7ba85ac4222266292f0ff901fd43114f8e6759259",
+      "study_id": null,
+      "text": "{\"abstract\":\"No abstract available\",\"authors\":[\"Brugmans J\",\"Dony J\",\"Janssen P\",\"Schuermans V\"],\"journal\":\"Journal of Clinical Pharmacology and New Drugs\",\"mesh_terms\":[],\"publication_id\":\"P1\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"An international double-blind clinical evaluation of pimozide\",\"year\":1972}",
+      "total_chars": 342
+    },
+    {
+      "case": "E30",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_24",
+      "section": "candidate",
+      "sha256": "6de1c77a61c32b31c73757913756e5b872fd19f8e631bb3811a1d1ff85d33851",
+      "study_id": "S1",
+      "text": "{\"characteristics\":{\"comparisons\":[],\"conditions\":[\"A - Schizophrenia\",\"B - Not Described\",\"C - Not Described\",\"D - Not Described\",\"E - Not Described\"],\"countries\":[],\"durations\":[],\"interventions\":[\"Pimozide\",\"Placebo\"],\"methods\":[],\"notes\":[],\"outcomes\":[\"Adverse effects\",\"Behaviour\",\"Global improvement / deterioration\",\"Handwriting Tests\",\"Mental State\",\"Movement disorders\",\"Relapse\"],\"participants\":[\"48\"],\"sample_sizes\":[\"48\"],\"study_statuses\":[]},\"evidence_note\":\"All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.\",\"missing_publication_ids\":[],\"publication_count_available\":1,\"publications\":[{\"abstract\":\"No abstract available\",\"authors\":[\"Brugmans J\"],\"journal\":\"Acta Neurologica et Psychiatrica Belgica\",\"mesh_terms\":[],\"publication_id\":\"P2\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"A multicentric clinical evaluation of pimozide. Preliminary report\",\"year\":1968}],\"source_reviews\":[],\"study_id\":\"S1\",\"study_names\":[\"Brugmans 1968\"],\"study_profile_schema_version\":\"study-matcher-study-profile-v2\",\"trial_registration_ids\":[]}",
+      "total_chars": 1169
+    },
+    {
+      "case": "E32",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_25",
+      "section": "query",
+      "sha256": "c3dc1b7927dc3f3c4f0d2d84729ef9cebbd234b98f5c034a9486f21e43d0fb6e",
+      "study_id": null,
+      "text": "{\"authors\":[\"Cook S\"],\"journal\":\"Data on File\",\"mesh_terms\":[],\"publication_id\":\"P1\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Research protocol: phase 2. What helps people with their daily living?\",\"year\":2004}",
+      "total_chars": 242
+    },
+    {
+      "case": "E32",
+      "complete_section": true,
+      "next_offset": null,
+      "offset": 0,
+      "read_id": "AUTO_26",
+      "section": "candidate",
+      "sha256": "1185bf16d92bf243c669aa63d3a6a81c305c211a154997561495095e4e063911",
+      "study_id": "S1",
+      "text": "{\"characteristics\":{\"comparisons\":[],\"conditions\":[\"A - Psychotic\",\"B - Not Described\",\"C - Not Described\",\"D - Not Described\",\"E - Not Described\"],\"countries\":[],\"durations\":[],\"interventions\":[\"Occupational Therapy\",\"TAU: Treatment as Usual\"],\"methods\":[],\"notes\":[],\"outcomes\":[\"Admissions / discharge\",\"Adverse Events\",\"Compliance (medication / treatment)\",\"Contact with services +\",\"Daily living\",\"Days worked\",\"Death\",\"Economic / Financial Outcomes / Cost-Effectiveness\",\"Employment outcomes\",\"Employment report form +\",\"EuroQol (EQ-5D)\",\"Harm to others\",\"Health status\",\"Negative symptoms\",\"Quality of life\",\"Resource utilization +\",\"Scale for the Assessment of Negative Symptoms (SANS)\",\"Service Use\",\"Social Function\",\"Social Functioning Scale (SFS)\",\"Suicide\"],\"participants\":[\"42\"],\"sample_sizes\":[\"42\"],\"study_statuses\":[]},\"evidence_note\":\"All available linked publication metadata is returned without tool-level truncation; missing fields are unknown. The incoming publication is excluded.\",\"missing_publication_ids\":[],\"publication_count_available\":1,\"publications\":[{\"authors\":[\"Anonymous\"],\"journal\":\"Data on File\",\"mesh_terms\":[],\"publication_id\":\"P2\",\"publication_type\":\"bibliographic_report\",\"registration_ids\":[],\"title\":\"Protocol adding a qualitative study to phase 2b: pilot RCT. The effects and costs of occupational therapy and usual care for people with psychotic conditions: phase 2b: participants’ views on services\",\"year\":1994}],\"source_reviews\":[],\"study_id\":\"S1\",\"study_names\":[\"Anona 1994\"],\"study_profile_schema_version\":\"study-matcher-study-profile-v2\",\"trial_registration_ids\":[]}",
+      "total_chars": 1616
+    }
+  ],
+  "case_sources": {
+    "E1": "train:query:bibliographic_report:2578",
+    "E10": "train:query:bibliographic_report:40967",
+    "E100": "train:query:bibliographic_report:14413",
+    "E101": "train:query:bibliographic_report:15539",
+    "E102": "train:query:bibliographic_report:13651",
+    "E103": "train:query:bibliographic_report:626",
+    "E104": "train:query:bibliographic_report:31381",
+    "E105": "train:query:bibliographic_report:32783",
+    "E106": "train:query:bibliographic_report:19023",
+    "E107": "train:query:bibliographic_report:43172",
+    "E108": "train:query:bibliographic_report:41785",
+    "E109": "train:query:bibliographic_report:44315",
+    "E11": "train:query:bibliographic_report:41026",
+    "E110": "train:query:bibliographic_report:11563",
+    "E111": "train:query:bibliographic_report:39163",
+    "E112": "train:query:bibliographic_report:40594",
+    "E113": "train:query:bibliographic_report:40080",
+    "E114": "train:query:bibliographic_report:32130",
+    "E115": "train:query:bibliographic_report:8845",
+    "E116": "train:query:bibliographic_report:44177",
+    "E117": "train:query:bibliographic_report:1783",
+    "E118": "train:query:bibliographic_report:10550",
+    "E119": "train:query:bibliographic_report:35502",
+    "E12": "train:query:bibliographic_report:42778",
+    "E120": "train:query:bibliographic_report:20434",
+    "E121": "train:query:bibliographic_report:34522",
+    "E122": "train:query:bibliographic_report:34654",
+    "E123": "train:query:bibliographic_report:3334",
+    "E124": "train:query:bibliographic_report:9085",
+    "E125": "train:query:bibliographic_report:1659",
+    "E126": "train:query:bibliographic_report:42829",
+    "E127": "train:query:bibliographic_report:39944",
+    "E128": "train:query:bibliographic_report:36911",
+    "E129": "train:query:bibliographic_report:41651",
+    "E13": "train:query:bibliographic_report:2864",
+    "E130": "train:query:bibliographic_report:41563",
+    "E131": "train:query:bibliographic_report:10957",
+    "E132": "train:query:bibliographic_report:25058",
+    "E133": "train:query:bibliographic_report:5210",
+    "E134": "train:query:bibliographic_report:583",
+    "E135": "train:query:bibliographic_report:19236",
+    "E136": "train:query:bibliographic_report:2224",
+    "E137": "train:query:bibliographic_report:17054",
+    "E138": "train:query:bibliographic_report:29015",
+    "E139": "train:query:bibliographic_report:42393",
+    "E14": "train:query:bibliographic_report:37110",
+    "E140": "train:query:bibliographic_report:5107",
+    "E141": "train:query:bibliographic_report:27234",
+    "E142": "train:query:bibliographic_report:20648",
+    "E143": "train:query:bibliographic_report:39857",
+    "E144": "train:query:bibliographic_report:41764",
+    "E145": "train:query:bibliographic_report:44220",
+    "E146": "train:query:bibliographic_report:24435",
+    "E147": "train:query:bibliographic_report:36968",
+    "E148": "train:query:bibliographic_report:37825",
+    "E149": "train:query:bibliographic_report:1277",
+    "E15": "train:query:bibliographic_report:14110",
+    "E150": "train:query:bibliographic_report:24487",
+    "E151": "train:query:bibliographic_report:42123",
+    "E152": "train:query:bibliographic_report:3646",
+    "E153": "train:query:bibliographic_report:35310",
+    "E154": "train:query:bibliographic_report:35031",
+    "E155": "train:query:bibliographic_report:5166",
+    "E156": "train:query:bibliographic_report:33287",
+    "E157": "train:query:bibliographic_report:11002",
+    "E158": "train:query:bibliographic_report:43427",
+    "E159": "train:query:bibliographic_report:44729",
+    "E16": "train:query:bibliographic_report:7439",
+    "E160": "train:query:bibliographic_report:2304",
+    "E161": "train:query:bibliographic_report:23501",
+    "E162": "train:query:bibliographic_report:3419",
+    "E163": "train:query:bibliographic_report:16957",
+    "E164": "train:query:bibliographic_report:17601",
+    "E165": "train:query:bibliographic_report:40607",
+    "E166": "train:query:bibliographic_report:31796",
+    "E167": "train:query:bibliographic_report:34347",
+    "E168": "train:query:bibliographic_report:14095",
+    "E169": "train:query:bibliographic_report:18519",
+    "E17": "train:query:bibliographic_report:27324",
+    "E170": "train:query:bibliographic_report:44990",
+    "E171": "train:query:bibliographic_report:3336",
+    "E172": "train:query:bibliographic_report:27338",
+    "E173": "train:query:bibliographic_report:483",
+    "E174": "train:query:bibliographic_report:31845",
+    "E175": "train:query:bibliographic_report:7143",
+    "E176": "train:query:bibliographic_report:9709",
+    "E177": "train:query:bibliographic_report:8945",
+    "E178": "train:query:bibliographic_report:23966",
+    "E179": "train:query:bibliographic_report:36616",
+    "E18": "train:query:bibliographic_report:22231",
+    "E180": "train:query:bibliographic_report:3181",
+    "E181": "train:query:bibliographic_report:12712",
+    "E182": "train:query:bibliographic_report:36659",
+    "E183": "train:query:bibliographic_report:12591",
+    "E184": "train:query:bibliographic_report:36652",
+    "E185": "train:query:bibliographic_report:43254",
+    "E186": "train:query:bibliographic_report:35255",
+    "E187": "train:query:bibliographic_report:16273",
+    "E188": "train:query:bibliographic_report:12922",
+    "E189": "train:query:bibliographic_report:4322",
+    "E19": "train:query:bibliographic_report:22769",
+    "E190": "train:query:bibliographic_report:17608",
+    "E191": "train:query:bibliographic_report:44221",
+    "E192": "train:query:bibliographic_report:29565",
+    "E193": "train:query:bibliographic_report:16912",
+    "E194": "train:query:bibliographic_report:22051",
+    "E195": "train:query:bibliographic_report:29664",
+    "E196": "train:query:bibliographic_report:11099",
+    "E197": "train:query:bibliographic_report:29363",
+    "E198": "train:query:bibliographic_report:8617",
+    "E199": "train:query:bibliographic_report:33096",
+    "E2": "train:query:bibliographic_report:8687",
+    "E20": "train:query:bibliographic_report:27934",
+    "E200": "train:query:bibliographic_report:34064",
+    "E21": "train:query:bibliographic_report:38531",
+    "E22": "train:query:bibliographic_report:36343",
+    "E23": "train:query:bibliographic_report:33446",
+    "E24": "train:query:bibliographic_report:43330",
+    "E25": "train:query:bibliographic_report:35558",
+    "E26": "train:query:bibliographic_report:214",
+    "E27": "train:query:bibliographic_report:41922",
+    "E28": "train:query:bibliographic_report:2721",
+    "E29": "train:query:bibliographic_report:10731",
+    "E3": "train:query:bibliographic_report:13549",
+    "E30": "train:query:bibliographic_report:1154",
+    "E31": "train:query:bibliographic_report:43414",
+    "E32": "train:query:bibliographic_report:15390",
+    "E33": "train:query:bibliographic_report:22233",
+    "E34": "train:query:bibliographic_report:4935",
+    "E35": "train:query:bibliographic_report:35125",
+    "E36": "train:query:bibliographic_report:38791",
+    "E37": "train:query:bibliographic_report:31414",
+    "E38": "train:query:bibliographic_report:23568",
+    "E39": "train:query:bibliographic_report:2177",
+    "E4": "train:query:bibliographic_report:33770",
+    "E40": "train:query:bibliographic_report:42883",
+    "E41": "train:query:bibliographic_report:1033",
+    "E42": "train:query:bibliographic_report:1007",
+    "E43": "train:query:bibliographic_report:2787",
+    "E44": "train:query:bibliographic_report:24097",
+    "E45": "train:query:bibliographic_report:43245",
+    "E46": "train:query:bibliographic_report:1936",
+    "E47": "train:query:bibliographic_report:5208",
+    "E48": "train:query:bibliographic_report:10518",
+    "E49": "train:query:bibliographic_report:31342",
+    "E5": "train:query:bibliographic_report:12011",
+    "E50": "train:query:bibliographic_report:11807",
+    "E51": "train:query:bibliographic_report:39753",
+    "E52": "train:query:bibliographic_report:8936",
+    "E53": "train:query:bibliographic_report:37247",
+    "E54": "train:query:bibliographic_report:38786",
+    "E55": "train:query:bibliographic_report:5189",
+    "E56": "train:query:bibliographic_report:29209",
+    "E57": "train:query:bibliographic_report:10627",
+    "E58": "train:query:bibliographic_report:5578",
+    "E59": "train:query:bibliographic_report:1946",
+    "E6": "train:query:bibliographic_report:5666",
+    "E60": "train:query:bibliographic_report:5674",
+    "E61": "train:query:bibliographic_report:33785",
+    "E62": "train:query:bibliographic_report:3735",
+    "E63": "train:query:bibliographic_report:41150",
+    "E64": "train:query:bibliographic_report:3281",
+    "E65": "train:query:bibliographic_report:3927",
+    "E66": "train:query:bibliographic_report:16812",
+    "E67": "train:query:bibliographic_report:18868",
+    "E68": "train:query:bibliographic_report:37790",
+    "E69": "train:query:bibliographic_report:10110",
+    "E7": "train:query:bibliographic_report:31622",
+    "E70": "train:query:bibliographic_report:31712",
+    "E71": "train:query:bibliographic_report:44431",
+    "E72": "train:query:bibliographic_report:37988",
+    "E73": "train:query:bibliographic_report:17612",
+    "E74": "train:query:bibliographic_report:33916",
+    "E75": "train:query:bibliographic_report:44181",
+    "E76": "train:query:bibliographic_report:165",
+    "E77": "train:query:bibliographic_report:6075",
+    "E78": "train:query:bibliographic_report:3572",
+    "E79": "train:query:bibliographic_report:8948",
+    "E8": "train:query:bibliographic_report:41569",
+    "E80": "train:query:bibliographic_report:37967",
+    "E81": "train:query:bibliographic_report:40184",
+    "E82": "train:query:bibliographic_report:45109",
+    "E83": "train:query:bibliographic_report:40532",
+    "E84": "train:query:bibliographic_report:33013",
+    "E85": "train:query:bibliographic_report:4684",
+    "E86": "train:query:bibliographic_report:14265",
+    "E87": "train:query:bibliographic_report:38760",
+    "E88": "train:query:bibliographic_report:37733",
+    "E89": "train:query:bibliographic_report:1756",
+    "E9": "train:query:bibliographic_report:35923",
+    "E90": "train:query:bibliographic_report:34131",
+    "E91": "train:query:bibliographic_report:33700",
+    "E92": "train:query:bibliographic_report:40077",
+    "E93": "train:query:bibliographic_report:38433",
+    "E94": "train:query:bibliographic_report:13950",
+    "E95": "train:query:bibliographic_report:14515",
+    "E96": "train:query:bibliographic_report:38562",
+    "E97": "train:query:bibliographic_report:19694",
+    "E98": "train:query:bibliographic_report:15520",
+    "E99": "train:query:bibliographic_report:19366"
+  }
+}

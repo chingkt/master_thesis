@@ -1,0 +1,19 @@
+{
+  "candidate": "C4",
+  "comparison_prompt": "prompts/study_matcher/frozen/comparison_v4_c1.txt",
+  "comparison_sha256": "cd2148fe45b98b9e7d4a71ccc8f3e082b1d9d1af972337bff4f400174b5d5a7a",
+  "frozen_on": "2026-10-19",
+  "limitations": [
+    "Selected on reused development-validation cases, not an independent test.",
+    "Manager can override comparison null/conflicts; population/design conflicts need case review.",
+    "Freeze preserves the exact artifact and does not change runtime defaults."
+  ],
+  "pair_candidate_sha256": "c42dcdf34cc87aa921824538e3c4487da41fd1f2462135cca8fa211dd0fbe83e",
+  "sha256": "aa101a42cabee8ac1eef0b8ef1cb266e280bf014986bb547e4c63539dca8a976",
+  "source_proposal": 50,
+  "source_run": "alessandro-main-frozen-c1-both-high-20261018-210714",
+  "status": "frozen experimental manager; not independently validated",
+  "validation_accuracy": 0.86,
+  "validation_cases": 200,
+  "validation_utility": 0.83
+}

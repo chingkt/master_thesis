@@ -1,0 +1,11 @@
+{
+  "decision": "create_new",
+  "evidence_publication_ids": [
+    "bibliographic_report:1125"
+  ],
+  "reason_codes": [
+    "different_population",
+    "different_study_phase",
+    "different_sample_size"
+  ]
+}

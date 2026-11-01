@@ -1,0 +1,47 @@
+{
+  "candidate_studies_compared": 1,
+  "candidate_studies_disclosed": 8,
+  "candidate_studies_inspected": 2,
+  "checks": {
+    "adequate_search_depth": false,
+    "aspect_condition_route_attempted": false,
+    "aspect_intervention_route_attempted": true,
+    "aspect_outcome_route_attempted": false,
+    "aspect_participants_route_attempted": true,
+    "coverage_check_called": true,
+    "dense_route_attempted": false,
+    "enough_candidates_inspected": false,
+    "identifier_route_attempted": false,
+    "inspected_candidates_compared": true,
+    "lexical_route_attempted": true,
+    "search_performed": true
+  },
+  "comparison_mode": "subagent",
+  "maximum_search_depth": 5,
+  "minimum_candidates_to_inspect": 3,
+  "minimum_search_depth": 10,
+  "missing_requirements": [
+    "adequate_search_depth",
+    "aspect_condition_route_attempted",
+    "aspect_outcome_route_attempted",
+    "dense_route_attempted",
+    "enough_candidates_inspected",
+    "identifier_route_attempted"
+  ],
+  "required_routes": [
+    "aspect_condition",
+    "aspect_intervention",
+    "aspect_outcome",
+    "aspect_participants",
+    "dense",
+    "identifier",
+    "lexical"
+  ],
+  "routes_attempted": [
+    "aspect_intervention",
+    "aspect_participants",
+    "lexical"
+  ],
+  "schema_version": "study-matcher-evidence-coverage-v1",
+  "sufficient_for_create_new": false
+}

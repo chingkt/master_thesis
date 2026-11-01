@@ -1,0 +1,15 @@
+{
+  "assessment": "Likely enough laptop capacity; exact logical PDF total remains unverified. APFS volume allocation is not a substitute for sum of file sizes.",
+  "drive_files_modified": false,
+  "exact_total_pdf_bytes": null,
+  "external_capacity_bytes": 1000204099584,
+  "external_device_reported_name": "Extreme SSD",
+  "external_filesystem": "APFS",
+  "external_protocol": "USB",
+  "external_volume_used_bytes": 37253275648,
+  "files_copied": false,
+  "inventory_status": "Mounted volume and known directories exist, but repeated listings return zero entries, including outside sandbox. Empty listings rejected.",
+  "laptop_free_bytes": 59829837824,
+  "previous_partial_inventory_pdf_bytes": 7848583160,
+  "previous_partial_inventory_pdf_files": 21045
+}

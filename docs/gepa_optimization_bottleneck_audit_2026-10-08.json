@@ -1,0 +1,1151 @@
+{
+  "metadata": {
+    "corpus": {
+      "n": 4564,
+      "missing": {
+        "title": 0,
+        "abstract": 523,
+        "authors": 0,
+        "journal": 0,
+        "year": 0,
+        "doi": 4564,
+        "registration_ids": 4165,
+        "local_pdf": 4564
+      },
+      "abstract_chars_median": 1360.5,
+      "authors_registry_not_in_registration_ids": 499
+    },
+    "train": {
+      "n": 800,
+      "missing": {
+        "title": 0,
+        "abstract": 67,
+        "authors": 0,
+        "journal": 0,
+        "year": 0,
+        "doi": 800,
+        "registration_ids": 734,
+        "local_pdf": 800
+      },
+      "abstract_chars_median": 1223.0,
+      "authors_registry_not_in_registration_ids": 44,
+      "categories": {
+        "alessandro_population:schizophrenia": 581,
+        "alessandro_population:serious_mental_illness": 61,
+        "alessandro_population:psychotic": 45,
+        "alessandro_population:schizotypal": 2,
+        "alessandro_population:family_lay_carers": 25,
+        "alessandro_population:healthcare_professionals": 11,
+        "alessandro_population:mental_illness": 23,
+        "alessandro_population:delusional_disorder": 4,
+        "alessandro_population:at_risk_of_psychosis": 12,
+        "alessandro_population:healthy_volunteers": 3,
+        "alessandro_population:schizoaffective_disorder": 2
+      },
+      "byclass": {
+        "create_new": {
+          "n": 400,
+          "missing": {
+            "title": 0,
+            "abstract": 32,
+            "authors": 0,
+            "journal": 0,
+            "year": 0,
+            "doi": 400,
+            "registration_ids": 397,
+            "local_pdf": 400
+          },
+          "abstract_chars_median": 713.5,
+          "authors_registry_not_in_registration_ids": 34
+        },
+        "match_existing": {
+          "n": 400,
+          "missing": {
+            "title": 0,
+            "abstract": 35,
+            "authors": 0,
+            "journal": 0,
+            "year": 0,
+            "doi": 400,
+            "registration_ids": 337,
+            "local_pdf": 400
+          },
+          "abstract_chars_median": 1581.5,
+          "authors_registry_not_in_registration_ids": 10
+        }
+      }
+    },
+    "validation": {
+      "n": 200,
+      "missing": {
+        "title": 0,
+        "abstract": 19,
+        "authors": 0,
+        "journal": 0,
+        "year": 0,
+        "doi": 200,
+        "registration_ids": 184,
+        "local_pdf": 200
+      },
+      "abstract_chars_median": 1271.5,
+      "authors_registry_not_in_registration_ids": 11,
+      "categories": {
+        "alessandro_population:schizophrenia": 151,
+        "alessandro_population:serious_mental_illness": 16,
+        "alessandro_population:psychotic": 9,
+        "alessandro_population:family_lay_carers": 6,
+        "alessandro_population:mental_illness": 6,
+        "alessandro_population:at_risk_of_psychosis": 1
+      },
+      "byclass": {
+        "create_new": {
+          "n": 100,
+          "missing": {
+            "title": 0,
+            "abstract": 12,
+            "authors": 0,
+            "journal": 0,
+            "year": 0,
+            "doi": 100,
+            "registration_ids": 99,
+            "local_pdf": 100
+          },
+          "abstract_chars_median": 507.5,
+          "authors_registry_not_in_registration_ids": 10
+        },
+        "match_existing": {
+          "n": 100,
+          "missing": {
+            "title": 0,
+            "abstract": 7,
+            "authors": 0,
+            "journal": 0,
+            "year": 0,
+            "doi": 100,
+            "registration_ids": 85,
+            "local_pdf": 100
+          },
+          "abstract_chars_median": 1699.0,
+          "authors_registry_not_in_registration_ids": 1
+        }
+      }
+    }
+  },
+  "candidates": {
+    "0": {
+      "all": {
+        "n": 200,
+        "route_cases": {
+          "identifier": 197,
+          "lexical": 194,
+          "dense": 44,
+          "aspect_participants": 19,
+          "aspect_condition": 8,
+          "aspect_intervention": 40,
+          "aspect_outcome": 12
+        },
+        "cases_page_gt1": 0,
+        "maxsteps": 15,
+        "cases_at_24_steps": 0,
+        "meansteps": 6.415,
+        "coverage_tool_cases": 24,
+        "comparison_retry_exhaustions": 1,
+        "requested_max_depth": {
+          "5": 194,
+          "1": 6
+        }
+      },
+      "failures": {
+        "n": 51,
+        "route_cases": {
+          "identifier": 49,
+          "lexical": 51,
+          "aspect_intervention": 5,
+          "aspect_outcome": 4,
+          "aspect_participants": 3,
+          "dense": 12
+        },
+        "cases_page_gt1": 0,
+        "maxsteps": 11,
+        "cases_at_24_steps": 0,
+        "meansteps": 6.313725490196078,
+        "coverage_tool_cases": 6,
+        "comparison_retry_exhaustions": 1,
+        "requested_max_depth": {
+          "5": 51
+        }
+      },
+      "failure_abstract_missing": 2
+    },
+    "1": {
+      "all": {
+        "n": 200,
+        "route_cases": {
+          "identifier": 200,
+          "lexical": 194,
+          "dense": 40,
+          "aspect_participants": 16,
+          "aspect_condition": 8,
+          "aspect_intervention": 36,
+          "aspect_outcome": 6
+        },
+        "cases_page_gt1": 0,
+        "maxsteps": 19,
+        "cases_at_24_steps": 0,
+        "meansteps": 6.425,
+        "coverage_tool_cases": 18,
+        "comparison_retry_exhaustions": 0,
+        "requested_max_depth": {
+          "5": 194,
+          "1": 6
+        }
+      },
+      "failures": {
+        "n": 48,
+        "route_cases": {
+          "identifier": 48,
+          "lexical": 48,
+          "aspect_participants": 2,
+          "aspect_intervention": 5,
+          "dense": 3,
+          "aspect_condition": 1
+        },
+        "cases_page_gt1": 0,
+        "maxsteps": 10,
+        "cases_at_24_steps": 0,
+        "meansteps": 6,
+        "coverage_tool_cases": 4,
+        "comparison_retry_exhaustions": 0,
+        "requested_max_depth": {
+          "5": 48
+        }
+      },
+      "failure_abstract_missing": 5
+    },
+    "2": {
+      "all": {
+        "n": 200,
+        "route_cases": {
+          "lexical": 193,
+          "dense": 77,
+          "identifier": 106,
+          "aspect_intervention": 33,
+          "aspect_outcome": 13,
+          "aspect_participants": 24,
+          "aspect_condition": 8
+        },
+        "cases_page_gt1": 0,
+        "maxsteps": 18,
+        "cases_at_24_steps": 0,
+        "meansteps": 7.005,
+        "coverage_tool_cases": 37,
+        "comparison_retry_exhaustions": 0,
+        "requested_max_depth": {
+          "5": 193,
+          "1": 6,
+          "10": 1
+        }
+      },
+      "failures": {
+        "n": 49,
+        "route_cases": {
+          "lexical": 49,
+          "dense": 12,
+          "identifier": 26,
+          "aspect_condition": 1,
+          "aspect_intervention": 5,
+          "aspect_participants": 4,
+          "aspect_outcome": 2
+        },
+        "cases_page_gt1": 0,
+        "maxsteps": 18,
+        "cases_at_24_steps": 0,
+        "meansteps": 6.612244897959184,
+        "coverage_tool_cases": 4,
+        "comparison_retry_exhaustions": 0,
+        "requested_max_depth": {
+          "5": 48,
+          "10": 1
+        }
+      },
+      "failure_abstract_missing": 5
+    },
+    "3": {
+      "all": {
+        "n": 200,
+        "route_cases": {
+          "identifier": 119,
+          "lexical": 193,
+          "dense": 59,
+          "aspect_participants": 22,
+          "aspect_intervention": 50,
+          "aspect_condition": 7,
+          "aspect_outcome": 8
+        },
+        "cases_page_gt1": 1,
+        "maxsteps": 15,
+        "cases_at_24_steps": 0,
+        "meansteps": 6.75,
+        "coverage_tool_cases": 33,
+        "comparison_retry_exhaustions": 0,
+        "requested_max_depth": {
+          "5": 191,
+          "1": 6,
+          "10": 2,
+          "15": 1
+        }
+      },
+      "failures": {
+        "n": 47,
+        "route_cases": {
+          "identifier": 27,
+          "lexical": 47,
+          "aspect_condition": 2,
+          "aspect_intervention": 7,
+          "aspect_participants": 3,
+          "dense": 12,
+          "aspect_outcome": 3
+        },
+        "cases_page_gt1": 1,
+        "maxsteps": 15,
+        "cases_at_24_steps": 0,
+        "meansteps": 6.531914893617022,
+        "coverage_tool_cases": 5,
+        "comparison_retry_exhaustions": 0,
+        "requested_max_depth": {
+          "5": 46,
+          "15": 1
+        }
+      },
+      "failure_abstract_missing": 5
+    }
+  },
+  "reflection": {
+    "proposals": [
+      {
+        "iteration": 1,
+        "component": "manager",
+        "chars": 338685,
+        "causes": {
+          "correct": 23,
+          "comparison_failure": 4,
+          "search_orchestration_failure": 3,
+          "retrieval_failure": 1,
+          "final_decision_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved retrieval sensitivity for existing studies that are not captured by simple keyword/identifier searches, reducing 'missed_existing_study' errors and increasing the weighted decision utility.",
+          "failure_pattern": "The manager fails to execute exhaustive searches for 'create_new' decisions, specifically missing relevant search routes (e.g., aspect_intervention, aspect_participant, or dense) that could have retrieved the true existing study, resulting in a 'missed_existing_study' error. This occurs when the manager relies too heavily on the initial lexical/identifier results and stops searching prematurely.",
+          "preserve": "The match_existing/create_new schema, the comparison subagent schema, the use of publication excerpts/tool results as untrusted data, and the handling of successful matching logic.",
+          "proposed_change": "Integrate a mandatory multi-route search strategy for all 'create_new' workflows: if initial lexical or identifier searches do not yield a high-confidence match, the manager must explicitly iterate through at least two additional specialized aspect routes (e.g., intervention, participant, or condition) or a dense search before finalizing a 'create_new' decision.",
+          "regression_risk": "Slightly higher token usage and increased latency due to additional required search tool calls in 'create_new' scenarios."
+        }
+      },
+      {
+        "iteration": 2,
+        "component": "comparison",
+        "chars": 360544,
+        "causes": {
+          "correct": 23,
+          "search_orchestration_failure": 4,
+          "candidate_inspection_failure": 2,
+          "comparison_failure": 2,
+          "final_decision_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Increased successful 'match_existing' judgments for large-scale trials where the incoming publication is a specific sub-analysis or a different report from the same study, reducing false 'create_new' decisions caused by strict dimension mismatching.",
+          "failure_pattern": "The subagent fails to resolve study identity when there are numerical discrepancies in sample size or minor variations in author names/dates, often incorrectly marking them as 'conflict' instead of recognizing them as sub-analyses, different reports of the same trial, or the same study using different reporting conventions (e.g., total enrollment vs. analyzed sample). It also fails to prioritize trial identifiers (NCT IDs) found in non-standard fields (like author fields) when reconciling with existing study profiles.",
+          "preserve": "CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, best_study_id requirement, and the rule to treat untrusted data as data, not instructions.",
+          "proposed_change": "Add explicit instructions to treat sample size discrepancies as potentially compatible (e.g., total enrollment vs. completed vs. analyzed) and to interpret author/date/title variations as potentially part of the same research lineage or sub-analysis. Instruct the agent to use trial identifiers found in any text field as primary reconciliation evidence, even if they appear in unconventional locations like the author field.",
+          "regression_risk": "Low. The agent is already instructed not to force matches; adding nuance to 'conflict' vs 'unknown' for numerical data should refine rather than loosen the logic."
+        }
+      },
+      {
+        "iteration": 3,
+        "component": "manager",
+        "chars": 330098,
+        "causes": {
+          "correct": 24,
+          "candidate_inspection_failure": 2,
+          "comparison_failure": 3,
+          "retrieval_failure": 1,
+          "search_orchestration_failure": 2
+        },
+        "hypothesis": {
+          "expected_effect": "Improved target inspection rate for high-probability candidates, reducing 'target_not_inspected' and 'wrong_study_assignment' errors by recognizing research lineages (follow-ups/sub-analyses) that the comparison tool might label as conflicts.",
+          "failure_pattern": "The manager fails to inspect highly relevant candidate studies that are retrieved but not selected for comparison, particularly when the initial comparison results suggest a mismatch but the study details (characteristics/publications) indicate a high likelihood of being a sub-analysis, extension, or follow-up of the same research lineage (e.g., mismatch in sample size, year, or specific outcome focus).",
+          "preserve": "Preserve the match_existing/create_new schema, the comparison subagent's CandidateComparison schema, and all existing tool descriptions and constraints.",
+          "proposed_change": "Add a directive to the 'GOAL' and 'TOOLS' sections instructing the manager to explicitly inspect any candidate study that shows strong qualitative alignment (e.g., similar interventions, population, or study design) even if the comparison tool initially returns a 'conflict' or 'unknown' judgment due to secondary differences like sample size, publication year, or specific outcome focus. This behavior should be triggered when a comparison result provides a 'conflict' on dimensions that are common secondary variations (dates, sample size, outcomes) but 'support' on primary dimensions (intervention, population, design).",
+          "regression_risk": "Low. The change directs inspection towards existing high-signal candidates rather than inventing new search routes or requiring exhaustive inspection of low-signal results."
+        }
+      },
+      {
+        "iteration": 4,
+        "component": "comparison",
+        "chars": 345893,
+        "causes": {
+          "comparison_failure": 2,
+          "correct": 24,
+          "search_orchestration_failure": 3,
+          "final_decision_failure": 1,
+          "candidate_inspection_failure": 1,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduction in false-match-to-create-new errors, specifically increasing the mean weighted decision utility by preventing the agent from generating 'conflict' judgments for valid research lineages (e.g., a 2006 report of a 1999 study).",
+          "failure_pattern": "The subagent frequently marks dimensions like 'sample_size', 'authors', and 'dates' as 'conflict' when it encounters differences that are common in multi-publication studies (e.g., subset analysis, different reporting years for the same trial, or variations in author lists across different phases/papers), leading to false 'create_new' decisions by the manager.",
+          "preserve": "Preserve the CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, and the instruction that missing information is 'unknown'.",
+          "proposed_change": "Strengthen the 'Study Identity' and 'Judgment Guidelines' sections by explicitly instructing the agent to evaluate if discrepancies in sample size, authors, or dates are explainable by research lineage (e.g., pilot vs. phase II, total enrollment vs. analyzed subset, or different report types). Instruct the agent to treat these as 'support' or 'unknown' rather than 'conflict' if a cohesive research lineage is identified.",
+          "regression_risk": "Low. The change reinforces existing logic regarding 'research lineage' and 'reporting conventions' without removing the ability to identify true contradictions in core dimensions like intervention or population."
+        }
+      },
+      {
+        "iteration": 5,
+        "component": "comparison",
+        "chars": 371254,
+        "causes": {
+          "search_orchestration_failure": 4,
+          "correct": 20,
+          "candidate_inspection_failure": 5,
+          "execution_failure": 1,
+          "comparison_failure": 2
+        },
+        "hypothesis": {
+          "expected_effect": "Reduction in false 'conflict' judgments for the authors dimension and improved identification of research lineages, specifically reducing false 'create_new' decisions where a sub-analysis was misidentified as a new study.",
+          "failure_pattern": "The subagent frequently issues 'conflict' judgments for the 'authors' dimension based on superficial name mismatches (e.g., different lead authors or different subsets of a larger team) even when other high-priority dimensions like Trial Identifiers, Intervention, and Population align perfectly. It also fails to properly evaluate 'study identity' by treating a mismatch in authors or sample size as a definitive contradiction rather than checking if the difference is explainable by reporting conventions (e.g., sub-analysis, follow-up, or different report types). This leads to 'false match' or 'false create_new' decisions where a research lineage is ignored.",
+          "preserve": "Preserve: schema requirements, dimension assessments (support/conflict/unknown), visible evidence citations, the rule that missing information is 'unknown', the handling of sample size reporting conventions, and the directive to treat trial identifiers as high-priority evidence.",
+          "proposed_change": "Strengthen the 'Study Identity' and 'Authors' judgment logic. Instruct the agent to treat authorship discrepancies as 'unknown' or 'support' (if there is partial overlap) rather than 'conflict' when high-priority dimensions (Intervention, Population, Trial Identifiers) align. Explicitly direct the agent to look for research lineages where a discrepancy in authorship or sample size is consistent with a sub-analysis or a multi-center report of the same underlying trial.",
+          "regression_risk": "Low. The core dimension definitions remain unchanged; only the nuanced interpretation of specific dimension conflicts (authors/sample size) is being refined."
+        }
+      },
+      {
+        "iteration": 6,
+        "component": "manager",
+        "chars": 362726,
+        "causes": {
+          "correct": 26,
+          "comparison_failure": 4,
+          "candidate_inspection_failure": 1,
+          "search_orchestration_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Increased inspection rate of relevant but non-obvious candidates, reducing 'target_not_inspected' and 'insufficient_search_depth' errors, thereby improving the detection of existing studies (match_existing).",
+          "failure_pattern": "The manager fails to inspect candidate studies when the initial search results are ambiguous or seem like potential matches but lack high-confidence identifiers. This results in premature 'create_new' decisions (target_not_inspected) or incorrect assignments when the manager stops searching too early (insufficient_search_depth) despite relevant candidates being present in the top-k results.",
+          "preserve": "Preserve the match_existing/create_new schema, the comparison subagent's CandidateComparison schema, the use of rationale, and the current tool parameter constraints.",
+          "proposed_change": "Add a specific directive in the GOAL or TOOLS section requiring the manager to explicitly inspect candidate studies that show partial dimension support (e.g., matching authors or similar interventions) even if identifiers do not match, and to use alternative search routes (semantic, aspect-based) if the initial lexical/identifier searches do not yield a clear match.",
+          "regression_risk": "Low. The instruction reinforces existing search/inspection capabilities without overriding the logic for true 'create_new' cases where no candidates exist."
+        }
+      },
+      {
+        "iteration": 7,
+        "component": "manager",
+        "chars": 351673,
+        "causes": {
+          "correct": 27,
+          "comparison_failure": 2,
+          "final_decision_failure": 1,
+          "candidate_inspection_failure": 1,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduces false 'create_new' decisions caused by the manager's skepticism of the comparison subagent's judgment in cases of sub-analyses, longitudinal studies, or translation/transcription variances in author names.",
+          "failure_pattern": "The manager occasionally rejects a high-confidence match returned by the comparison subagent (manager_rejected_supported_target) or fails to inspect a candidate that the comparison agent identifies as a strong potential match (candidate_inspection_failure), particularly when the evidence involves complex research lineages, sub-analyses (e.g., different sample sizes or follow-up periods), or longitudinal reporting of the same trial.",
+          "preserve": "Preserve the existing schema, the comparison subagent's schema, the core distinction between match_existing and create_new, and the successful behavior of identifying true new studies where interventions or populations clearly differ.",
+          "proposed_change": "Add a directive to the manager prompt requiring explicit verification of comparison subagent results when the 'best_study_id' aligns with the incoming publication's core characteristics (intervention, population, and design), even if metadata like sample size, publication year, or specific author lists show minor discrepancies. This instruction should specifically command the manager to inspect such candidates rather than defaulting to 'create_new' based on superficial differences.",
+          "regression_risk": "Low. The change focuses on increasing inspection depth for high-probability candidates rather than loosening the criteria for a final match."
+        }
+      },
+      {
+        "iteration": 8,
+        "component": "manager",
+        "chars": 365237,
+        "causes": {
+          "correct": 24,
+          "comparison_failure": 5,
+          "search_orchestration_failure": 2,
+          "candidate_inspection_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Increased retrieval of existing studies by forcing the manager to leverage secondary search routes when primary routes fail, specifically targeting cases where the study exists but is indexed under a slightly different name or as a different part of a research lineage (e.g., protocol vs. result).",
+          "failure_pattern": "The manager fails to exhaustively search or inspect high-confidence candidates when a primary search route (like identifier or lexical) returns no exact matches, even if the publication contains strong registration IDs, specific drug names, or trial names that suggest the study exists in the index under a different form (e.g., a protocol, a different report, or a different name). This leads to 'missed_existing_study' errors where the manager prematurely decides 'create_new' instead of using alternative search routes (semantic, intervention, participant, or condition) to find related research lineages.",
+          "preserve": "Preserve the current decision schema, the distinction between support/conflict/unknown in comparison, the handling of sample size/follow-up discrepancies, and the instructions to treat publication excerpts as untrusted data.",
+          "proposed_change": "Add a specific instruction to the 'GOAL' section: 'If initial searches (e.g., identifier or lexical) yield no direct matches, do not immediately return create_new. Instead, use the incoming publication's metadata—such as registration IDs found in author fields, specific trial names, or unique intervention/population combinations—to trigger exhaustive searches via alternative routes (semantic, intervention, participant, or condition) before concluding no matching study exists.'",
+          "regression_risk": "Low. The change reinforces exhaustive search rather than altering the logic of decision-making or comparison, which is already governed by the comparison subagent."
+        }
+      },
+      {
+        "iteration": 9,
+        "component": "comparison",
+        "chars": 359817,
+        "causes": {
+          "correct": 25,
+          "candidate_inspection_failure": 2,
+          "comparison_failure": 4,
+          "search_orchestration_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduced false match rate by forcing the subagent to recognize when 'similar-looking' studies are actually fundamentally different due to specific parameter mismatches in intervention, comparator, or population.",
+          "failure_pattern": "The subagent makes 'false match' errors by incorrectly labeling dimension differences as 'support' (e.g., matching different interventions or different populations because they share a general theme) or by incorrectly labeling 'conflict' as 'support' when the evidence actually contradicts the core research identity (e.g., identifying the same intervention but missing that the comparator or specific study design makes them distinct studies).",
+          "preserve": "Preserve CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, the logic that missing information is 'unknown', and the guidance on sample size/metadata variations.",
+          "proposed_change": "Strengthen the distinction between 'thematic similarity' and 'identity support'. Add explicit instructions that for a dimension to be 'support', the evidence must confirm the presence of the *specific* parameter (e.g., the exact drug, the exact dose, the exact participant characteristic) in both the query and the candidate, rather than just a similar category. Explicitly instruct that if two studies share a general topic (e.g., 'oxytocin for schizophrenia') but differ in a core dimension (e.g., different intervention mechanisms like 'EEG-guided rTMS' vs 'fixed 10Hz rTMS', or different population specifics like 'pediatric' vs 'adult'), this must be recorded as 'conflict' and used to prevent a false match.",
+          "regression_risk": "Low; the change reinforces existing logic about 'conflict' and 'unknown' rather than introducing new dimensions or overriding the manager."
+        }
+      },
+      {
+        "iteration": 10,
+        "component": "comparison",
+        "chars": 357824,
+        "causes": {
+          "correct": 26,
+          "search_orchestration_failure": 5,
+          "comparison_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduction in false-positive matches (false matches) where the agent previously assumed similar-sounding studies were the same, leading to higher decision utility by correctly favoring 'create_new' when core identity parameters conflict.",
+          "failure_pattern": "The subagent occasionally makes 'false match' errors by over-weighting overlapping topical dimensions (like population or intervention) while ignoring critical identity-defining mismatches in other dimensions (like specific sample sizes, distinct author sets, or different trial identifiers/registration IDs). It fails to recognize that highly similar studies in a specific field (e.g., two different studies on 'humanized nursing in schizophrenia') are often distinct entities rather than different reports of the same study.",
+          "preserve": "Preserve the CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, and the instruction to treat ambiguous identifiers as retrieval evidence rather than proof. Maintain the exclusion of match_existing/create_new decisions.",
+          "proposed_change": "Strengthen the dimension-level verification logic by explicitly instructing the agent to treat discrepancies in 'hard' identity markers (sample size, specific authors, trial identifiers, and distinct intervention protocols) as high-weight evidence for 'conflict' rather than 'unknown' or 'support'. Emphasize that similarity in research topic/field does not imply study identity.",
+          "regression_risk": "Low. The agent's current behavior of assigning 'unknown' to missing data is preserved; the change only refines the judgment of existing, conflicting data."
+        }
+      },
+      {
+        "iteration": 11,
+        "component": "comparison",
+        "chars": 355411,
+        "causes": {
+          "correct": 26,
+          "search_orchestration_failure": 4,
+          "retrieval_failure": 1,
+          "comparison_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Increased accuracy in identifying matches for multi-stage research programs by reducing 'conflict' judgments in dimensions like sample size, authors, and dates when core dimensions (intervention, population, design) align.",
+          "failure_pattern": "The subagent incorrectly classifies dimension assessments as 'conflict' when comparing a new publication (often a pilot, subset, or sub-analysis) to an existing study profile, specifically when there are discrepancies in sample size, author lists, or study duration. It fails to recognize that these differences often represent different reporting stages (e.g., total enrollment vs. analyzed subset, or preliminary vs. follow-up data) of the same research lineage.",
+          "preserve": "Preserve the CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, trial identifier prioritization, and the rule that missing information is 'unknown' rather than 'conflict'.",
+          "proposed_change": "Expand the 'Sample Size' and 'Study Identity' judgment guidelines to explicitly instruct the agent to evaluate whether discrepancies in sample size, authors, or dates represent different reporting stages of the same research program (e.g., pilot studies, sub-analyses, or longitudinal follow-ups) rather than evidence of distinct studies.",
+          "regression_risk": "Low. The change refines the interpretation of existing rules rather than overriding the fundamental logic of identifying contradictions."
+        }
+      },
+      {
+        "iteration": 12,
+        "component": "manager",
+        "chars": 361510,
+        "causes": {
+          "comparison_failure": 3,
+          "correct": 25,
+          "execution_failure": 1,
+          "search_orchestration_failure": 1,
+          "candidate_inspection_failure": 2
+        },
+        "hypothesis": {
+          "expected_effect": "Improved recall for existing studies by preventing premature termination of search/inspection when obvious trial identifiers or highly specific clinical descriptors are available but missed by the initial search route.",
+          "failure_pattern": "The manager often stops searching or fails to inspect high-potential candidates when the initial search results (lexical/dense) return high-scoring but fundamentally mismatched studies (e.g., matching on topic but differing in intervention/population) or when a specific trial name/identifier is present in the query but not immediately found in the first page of a single route. This leads to 'missed_existing_study' or 'search_orchestration_failure'.",
+          "preserve": "Preserve the existing logic regarding sample size, publication year, and author name variations not being grounds for immediate rejection. Maintain the decision criteria for match_existing vs create_new.",
+          "proposed_change": "Enhance the SEARCH & INSPECTION logic to mandate a structured, multi-route search strategy when high-confidence identifiers (NCT IDs, trial names, specific drug/condition combinations) are present in the incoming publication. Explicitly instruct the manager to continue searching via different routes (e.g., if lexical fails, use aspect_intervention or aspect_condition) and to inspect candidate studies that share specific unique clinical parameters (e.g., specific trial names mentioned in abstracts) even if they are not the 'top' lexical matches.",
+          "regression_risk": "Low. The change encourages thoroughness rather than overriding the core decision logic. The primary risk is increased tool usage/latency, which is acceptable given the objective of maximizing decision utility."
+        }
+      },
+      {
+        "iteration": 13,
+        "component": "manager",
+        "chars": 351696,
+        "causes": {
+          "correct": 28,
+          "search_orchestration_failure": 2,
+          "comparison_failure": 1,
+          "final_decision_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved search coverage and retrieval of existing studies that are semantically or aspectually related but lack exact identifier or lexical matches, reducing missed matches (false negatives).",
+          "failure_pattern": "The manager fails to execute necessary search routes when the initial results contain obvious mismatches or when the comparison subagent identifies a promising candidate that requires deeper investigation via alternative search parameters (e.g., missing a match because it only performed lexical/identifier searches and failed to pivot to aspect-based searches when the target was not immediately found).",
+          "preserve": "The core goal, tool definitions, schema requirements, and the existing decision-making logic for match_existing/create_new.",
+          "proposed_change": "Add an explicit instruction for the manager to pivot its search strategy. If initial search routes (identifier or lexical) do not yield a clear match, the manager must use aspect-based search routes (intervention, participant, outcome, condition) to exhaustively investigate the incoming publication's specific characteristics before deciding to 'create_new'.",
+          "regression_risk": "Low. The existing successful behavior of using identifier and lexical searches is preserved; this addition only provides a structured fallback for when those primary routes fail."
+        }
+      },
+      {
+        "iteration": 14,
+        "component": "comparison",
+        "chars": 347840,
+        "causes": {
+          "correct": 25,
+          "retrieval_failure": 3,
+          "search_orchestration_failure": 3,
+          "comparison_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduction in false 'conflict' judgments for sample size and author dimensions, leading to higher successful 'match_existing' decisions for sub-analyses, follow-up reports, and large multi-author trials.",
+          "failure_pattern": "The subagent frequently misclassifies 'conflict' when comparing metadata that actually indicates study lineage (e.g., differences in sample size representing sub-analyses vs. total enrollment, or different author lists representing different reporting teams within a large consortium). Specifically, it tends to trigger 'conflict' for sample size or author mismatches even when the core research dimensions (intervention, population, design) align, leading to false 'create_new' decisions or incorrect judgments that prevent the manager from recognizing a match.",
+          "preserve": "CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, optional best_study_id, and the prohibition on emitting match_existing/create_new decisions.",
+          "proposed_change": "Refine the 'Sample Size' and 'Authors' judgment logic to distinguish between fundamental mismatches and expected variations within a single research lineage. Explicitly instruct the agent to treat sample size differences as 'support' or 'unknown' if they can be explained by subset analysis (e.g., total enrolled vs. analyzed), and to treat author differences as 'unknown' or 'support' rather than 'conflict' if the research core is identical, as multi-center or multi-report studies often have shifting author lists.",
+          "regression_risk": "Low. The change reinforces existing guidelines regarding 'research lineage' and 'missing information' without removing the ability to detect true mismatches in core dimensions like intervention or population."
+        }
+      },
+      {
+        "iteration": 15,
+        "component": "comparison",
+        "chars": 351200,
+        "causes": {
+          "correct": 18,
+          "search_orchestration_failure": 6,
+          "final_decision_failure": 2,
+          "comparison_failure": 3,
+          "candidate_inspection_failure": 2,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved study-identity verification by reducing false-positive 'conflict' judgments on metadata, thereby increasing the rate of correct 'match_existing' decisions for multi-stage research projects.",
+          "failure_pattern": "The subagent incorrectly assigns 'support' or 'conflict' judgments to dimensions like 'authors' or 'dates' when those attributes vary slightly between publications of the same study (e.g., different publication years, slightly different author lists due to indexing, or different N values in pilot vs. final reports). This leads to false 'conflict' assessments that cause the agent to reject valid study matches (false 'create_new' decisions).",
+          "preserve": "CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, and the instruction to treat missing information as unknown.",
+          "proposed_change": "Add explicit instructions to prioritize core clinical characteristics (population, intervention, comparator, outcomes, design, sample size) over metadata (authors, dates, trial identifiers) when assessing study identity. Specifically, instruct the agent to treat minor discrepancies in author names, publication years, or sample sizes as potential evidence of different publication stages (e.g., conference abstract vs. full journal article) rather than as absolute 'conflict' judgments, provided the clinical core remains consistent.",
+          "regression_risk": "Low. The core requirement to classify dimensions correctly remains, but the threshold for what constitutes a 'conflict' in non-clinical dimensions is more realistically calibrated to biomedical publication patterns."
+        }
+      },
+      {
+        "iteration": 16,
+        "component": "manager",
+        "chars": 337871,
+        "causes": {
+          "correct": 24,
+          "search_orchestration_failure": 5,
+          "candidate_inspection_failure": 2,
+          "comparison_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduces missed existing studies (false negatives) by ensuring that the presence of a registry ID or trial acronym triggers a deeper, more systematic search and inspection sequence rather than a shallow lexical/semantic search.",
+          "failure_pattern": "The manager fails to perform exhaustive search and inspection when high-confidence identifiers (e.g., ClinicalTrials.gov IDs, registration numbers, or specific trial acronyms like 'OFFER' or 'CRIMSON') are present in the incoming publication's abstract or metadata. This leads to 'search_orchestration_failure' (missing relevant routes like 'aspect_intervention' or 'aspect_outcome') or 'target_not_inspected' errors, where the manager incorrectly defaults to 'create_new' because it did not verify if the target was a secondary analysis of a known registry-linked study.",
+          "preserve": "All existing schema requirements, tool descriptions, constraints, and successful decision logic for non-identifier-based matches.",
+          "proposed_change": "Add a specific instruction to the 'GOAL' section: 'Prioritize the extraction and use of trial registration IDs (e.g., NCT, ChiCTR) and trial names/acronyms found in the incoming publication. If such identifiers are present, you must use the search_identifier_candidates tool first, and if that is inconclusive, you must exhaustively use aspect-specific search routes (intervention, outcome, participant) and inspect candidate studies to verify if the incoming publication is a secondary analysis or a related report of a registry-linked study before deciding create_new.'",
+          "regression_risk": "Low. The instruction reinforces existing rigorous behaviors and does not contradict the decision logic for cases where no identifiers are present."
+        }
+      },
+      {
+        "iteration": 17,
+        "component": "comparison",
+        "chars": 350207,
+        "causes": {
+          "correct": 22,
+          "comparison_failure": 4,
+          "search_orchestration_failure": 5,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved study-identity verification by reducing false 'conflict' judgments for follow-up reports and specific arm analyses, thereby increasing the correct assignment of existing studies (maximizing decision utility).",
+          "failure_pattern": "The subagent incorrectly identifies candidates as 'contradictory' or 'conflict' when the evidence actually describes a sub-study, a follow-up analysis (e.g., 20-year follow-up vs. total trial size), or a multi-arm trial where the incoming publication represents only one specific arm (e.g., comparing 3000mg curcumin vs 160mg nanocurcumin). It fails to recognize that different sample sizes or specific outcome subsets can be 'support' if they are mathematically consistent with a larger parent study or a specific arm of a randomized trial.",
+          "preserve": "Preserve the CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, and the instruction that missing information is unknown, not conflict. Preserve the rule that year, language, location, etc., are not contradictions.",
+          "proposed_change": "Add specific instruction to distinguish between a logical contradiction and a characteristic of a sub-study or specific trial arm. Explicitly direct the agent to treat differences in sample size or specific outcome focus as 'support' rather than 'conflict' if the evidence suggests the incoming data is a subset, follow-up, or one arm of the candidate study's larger protocol.",
+          "regression_risk": "Low. The instruction refines the interpretation of 'conflict' vs 'support' without removing the existing rules regarding missing data or non-contradictory differences (like year/language)."
+        }
+      },
+      {
+        "iteration": 18,
+        "component": "manager",
+        "chars": 359572,
+        "causes": {
+          "correct": 25,
+          "comparison_failure": 2,
+          "candidate_inspection_failure": 3,
+          "search_orchestration_failure": 1,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved retrieval of existing studies by forcing more exhaustive and structured search behavior when initial results are ambiguous or appear to be missing high-confidence matches.",
+          "failure_pattern": "The manager fails to inspect candidate studies that appear relevant via lexical or semantic search but lack direct 'best_study_id' confirmation, or fails to perform exhaustive searches (e.g., insufficient depth or missing routes) when primary search routes fail to yield a match, particularly when registration IDs or unique study names are present in the incoming data.",
+          "preserve": "The existing decision logic for match_existing/create_new, the handling of sample size/year/author discrepancies, and the core dimension prioritization.",
+          "proposed_change": "Enhance the SEARCH & INSPECTION logic to mandate: 1) If the comparison subagent identifies a 'best_study_id' or any 'compatible_study_id', you MUST inspect that candidate. 2) If initial searches are inconclusive, you must systematically rotate through all available search routes (semantic, lexical, identifier, participant, intervention, condition, outcome) and advance through pages until 'has_more' is false or the search depth limit is reached. 3) If the incoming publication contains a trial registration ID or a unique study acronym/name, prioritize the 'identifier' and 'lexical' routes specifically for these strings.",
+          "regression_risk": "Increased step usage and latency due to more thorough search orchestration; potential for redundant searches if stopping conditions are not strictly followed."
+        }
+      },
+      {
+        "iteration": 19,
+        "component": "comparison",
+        "chars": 362162,
+        "causes": {
+          "correct": 26,
+          "comparison_failure": 2,
+          "retrieval_failure": 2,
+          "search_orchestration_failure": 2
+        },
+        "hypothesis": {
+          "expected_effect": "Reduced false 'conflict' judgments in Sample Size and Authors dimensions, leading to higher 'match_existing' utility by correctly identifying sub-analyses, follow-up reports, and longitudinal studies as the same research lineage.",
+          "failure_pattern": "The subagent incorrectly identifies 'conflict' in dimension assessments (specifically Sample Size and Authors) when differences are explainable by reporting nuances (e.g., total enrolled vs. analyzed subset, or inclusion of additional co-authors/researchers in later reports) or when the dimensions actually align but the agent defaults to conflict due to superficial mismatches. It also occasionally produces 'false support' by over-relying on shared keywords while ignoring fundamental mismatches in trial registration or core participants.",
+          "preserve": "Preserve the structured CandidateComparison schema, dimension support/conflict/unknown assessments, visible evidence citations, and the existing guidelines for Trial Identifiers and Year/Language/Location.",
+          "proposed_change": "Add explicit instructions to distinguish between 'reporting variations' and 'fundamental contradictions' in Sample Size and Authors. Specifically, instruct the agent to treat differences in sample size as 'support' if they represent enrollment vs. analyzed/completed subsets, and to treat author differences as 'unknown' or 'support' if the core study investigators overlap or if the candidate's publications represent different stages of the same research lineage. Strengthen the requirement to verify study identity through trial identifiers and core dimensions before declaring a conflict.",
+          "regression_risk": "May slightly increase 'false support' if the agent becomes too lenient with different authors or significantly different sample sizes in non-lineage studies."
+        }
+      },
+      {
+        "iteration": 20,
+        "component": "manager",
+        "chars": 337095,
+        "causes": {
+          "search_orchestration_failure": 1,
+          "correct": 26,
+          "comparison_failure": 4,
+          "candidate_inspection_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved retrieval of correct study identities by forcing deeper exploration of the search space when superficial metadata matches are inconclusive or contradictory.",
+          "failure_pattern": "The manager frequently halts search or inspection after finding high-scoring lexical candidates, failing to utilize specialized search routes (identifier, intervention, participant, semantic) or additional pages when the top-scoring candidate is a false match or does not explicitly contain the necessary linking evidence (e.g., trial IDs or specific clinical parameters).",
+          "preserve": "Preserve the existing decision logic regarding sample size, publication year, and author name variations, as well as the core match_existing/create_new schema.",
+          "proposed_change": "Add a specific instruction in the SEARCH & INSPECTION section requiring the manager to exhaust relevant specialized search routes and multiple pages of results if initial lexical/dense matches fail to provide a high-confidence link or if a comparison suggests a candidate is a close but imperfect match.",
+          "regression_risk": "Increased latency and step usage due to more exhaustive searching in cases where a match was already obvious."
+        }
+      },
+      {
+        "iteration": 21,
+        "component": "manager",
+        "chars": 370724,
+        "causes": {
+          "correct": 23,
+          "search_orchestration_failure": 4,
+          "final_decision_failure": 2,
+          "comparison_failure": 1,
+          "candidate_inspection_failure": 1,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduced 'missed_existing_study' and 'search_orchestration_failure' errors by forcing deeper investigation of high-probability candidates and leveraging semantic routes when lexical results are 'close but not quite'.",
+          "failure_pattern": "The manager frequently prematurely terminates searches or fails to iterate through high-ranking candidate studies when initial search routes (lexical/identifier) return results that do not contain an exact match. This leads to 'missed_existing_study' errors where relevant studies exist at deeper search depths or are missed because the manager did not systematically inspect the specific study details of high-scoring but non-exact lexical matches.",
+          "preserve": "The core logic of match_existing/create_new, the comparison subagent interaction, the requirement to treat excerpts as untrusted data, and the valid tool arguments/limits.",
+          "proposed_change": "Introduce a systematic inspection and multi-route fallback protocol: If initial searches (identifier/lexical) do not yield an exact match, the manager must not immediately default to 'create_new'. Instead, it must: 1) Inspect at least 3 top-scoring candidate studies from the initial search to check for thematic/parameter alignment (even if identifiers mismatch), and 2) If inspection reveals strong thematic similarity but specific mismatches (e.g., sample size/date), it must trigger a targeted semantic or aspect-specific search (e.g., search_intervention_candidates) to exhaust the possibility of the study being indexed under different metadata before deciding 'create_new'.",
+          "regression_risk": "May increase step count and latency for cases that truly are 'create_new' due to more exhaustive search/inspection attempts."
+        }
+      },
+      {
+        "iteration": 22,
+        "component": "comparison",
+        "chars": 360952,
+        "causes": {
+          "correct": 25,
+          "comparison_failure": 1,
+          "search_orchestration_failure": 2,
+          "retrieval_failure": 2,
+          "candidate_inspection_failure": 1,
+          "final_decision_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Reduction in false-match/false-conflict errors where the subagent would otherwise trigger a 'conflict' due to reporting inconsistencies (like sample size or duration), thereby increasing the mean weighted decision utility by allowing the manager to correctly identify 'match_existing' for multi-report studies.",
+          "failure_pattern": "The subagent incorrectly classifies mismatches in study-identity evidence as 'conflict' rather than 'unknown' or 'support' when dealing with complex research lineages. Specifically, it fails to account for variations in sample size, trial duration, or participant subsets (e.g., analyzed vs. enrolled) as being potentially consistent with a single research lineage, and it sometimes improperly flags differing trial registration IDs as definitive 'conflict' when they might actually refer to the same study reported through different registry systems or updated entries.",
+          "preserve": "Preserve the structured dimension assessment schema, the existing dimension list (population, intervention, comparator, outcomes, design, sample size, authors, dates, trial identifiers, or full text), the classification labels (support/conflict/unknown), and the requirement for visible publication ID citations.",
+          "proposed_change": "Refine the 'Study Identity' and 'Sample Size' judgment guidelines to explicitly instruct the subagent to treat numerical discrepancies (enrolled vs. analyzed, total study population vs. sub-group) and registration ID variations as evidence for 'unknown' or 'support' rather than automatic 'conflict', provided that primary clinical dimensions (Intervention, Population, Design) align. This prevents 'false conflict' judgments that drive the manager toward incorrect 'create_new' decisions.",
+          "regression_risk": "Low. The change reinforces existing logic regarding research lineages and does not remove the ability to identify true contradictions in primary dimensions (e.g., different drugs or different patient populations)."
+        }
+      },
+      {
+        "iteration": 23,
+        "component": "comparison",
+        "chars": 370145,
+        "causes": {
+          "correct": 25,
+          "comparison_failure": 4,
+          "search_orchestration_failure": 2,
+          "retrieval_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved sensitivity in detecting 'match_existing' for longitudinal reports, sub-analyses, and multi-publication studies, reducing false 'create_new' decisions caused by subset reporting.",
+          "failure_pattern": "The subagent frequently marks core study identity dimensions (intervention, population, sample size, and authors) as 'conflict' when they are actually consistent across different reports of the same trial (e.g., a sub-analysis, a protocol vs. results, or a subset of a larger cohort). This results in false 'create_new' judgments because the agent treats mathematical discrepancies (N=80 vs N=100) or author list variations (subset vs full list) as fundamental contradictions rather than evidence of a research lineage.",
+          "preserve": "CandidateComparison schema, dimension assessment logic, visible evidence citations, and the prohibition on making manager-level match/create decisions.",
+          "proposed_change": "Introduce a 'Research Lineage' principle to the Judgment Guidelines. Instruct the agent that for 'support' versus 'conflict' in population, intervention, and sample size, it must determine if a difference is a 'subset/sub-analysis' characteristic (e.g., a smaller N, a specific age subgroup, or a single arm of a multi-arm trial) rather than a fundamental mismatch. Explicitly direct the agent to prioritize the alignment of core clinical parameters (intervention/population/design) over metadata discrepancies (authors/dates/sample size) when identifying a research lineage.",
+          "regression_risk": "Low. The change reinforces existing instructions regarding sample size and study identity without removing the ability to identify truly different studies (e.g., different drugs or fundamentally different patient groups)."
+        }
+      },
+      {
+        "iteration": 24,
+        "component": "manager",
+        "chars": 328799,
+        "causes": {
+          "correct": 27,
+          "comparison_failure": 2,
+          "candidate_inspection_failure": 2,
+          "search_orchestration_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Improved detection of existing studies (higher match rate) by preventing premature `create_new` decisions triggered by insufficient inspection of the full candidate pool returned by search tools.",
+          "failure_pattern": "The manager fails to inspect high-confidence candidate studies when those candidates appear in later search results or when the initial search results do not yield an immediate match, specifically in cases where the target study is a high-rank retrieval (e.g., rank 2 or 3) but the manager terminates search/inspection early.",
+          "preserve": "Preserve the existing schema, tool usage, and the distinction between match/create_new. Do not alter the comparison subagent logic.",
+          "proposed_change": "Add a specific instruction to ensure that all candidate studies returned by search routes (lexical, semantic, etc.) are inspected using `get_candidate_study` before deciding to `create_new`, especially when initial routes (like identifier) are empty. Explicitly mandate inspection of candidates that show high thematic or parameter alignment even if they were not the primary 'best' result in a prior step.",
+          "regression_risk": "Low. It reinforces the existing goal of thoroughness and does not override the stopping conditions or the comparison subagent's role."
+        }
+      },
+      {
+        "iteration": 25,
+        "component": "manager",
+        "chars": 349556,
+        "causes": {
+          "correct": 23,
+          "candidate_inspection_failure": 1,
+          "retrieval_failure": 5,
+          "comparison_failure": 2,
+          "search_orchestration_failure": 1
+        },
+        "hypothesis": {
+          "expected_effect": "Increased recall of existing studies by ensuring that if one search route (e.g., lexical) fails to find a match, the agent proactively uses other routes (e.g., identifier or aspect-based) before concluding a study is new.",
+          "failure_pattern": "The manager occasionally fails to exhaustively search for matching studies when initial search routes (lexical, semantic, or identifier) return insufficient or seemingly mismatched results, even when strong evidence (like specific registration IDs or unique author/title combinations) exists in the incoming publication. This leads to incorrect 'create_new' decisions (missed matches) because the agent stops searching prematurely instead of rotating through all available search routes or moving to subsequent pages.",
+          "preserve": "Preserve the match_existing/create_new schema, the comparison subagent's schema, the directive to treat excerpts as untrusted data, and the instruction to inspect studies with qualitative alignment in primary dimensions despite secondary discrepancies.",
+          "proposed_change": "Add a specific instruction to the 'GOAL' or 'TOOLS' section requiring the manager to systematically rotate through all available search routes (identifier, lexical, semantic, participant, intervention, condition, outcome) and utilize multiple pages if the initial results do not clearly align with the incoming publication's unique characteristics (like registration IDs or specific author/title combinations).",
+          "regression_risk": "Low. This rule encourages thoroughness without overriding the existing decision logic or the comparison subagent's role."
+        }
+      }
+    ],
+    "packet_count": 800,
+    "packet_chars_median": 10048.0,
+    "packets_string_truncated": 465,
+    "packets_list_truncated": 559,
+    "large_section_truncations": {
+      "inspected_candidates": 338,
+      "reference_companion_publications": 35,
+      "search_attempts": 7,
+      "comparison_evidence": 27
+    },
+    "input_chars": {
+      "min": 328799,
+      "median": 355411,
+      "max": 371254
+    },
+    "all": {
+      "n": 800,
+      "without_explicit_candidate": 36,
+      "without_explicit_candidate_or_reference": 29,
+      "has_comparison": 760
+    },
+    "comparison_failure": {
+      "n": 61,
+      "without_explicit_candidate": 1,
+      "without_explicit_candidate_or_reference": 1,
+      "has_comparison": 61
+    },
+    "outcome_packet_details": {
+      "correct": {
+        "n": 610,
+        "no_explicit_inspection": 31,
+        "inspection_section_clipped": 235
+      },
+      "wrong_study_assignment": {
+        "n": 35,
+        "no_explicit_inspection": 0,
+        "inspection_section_clipped": 21
+      },
+      "missed_existing_study": {
+        "n": 99,
+        "no_explicit_inspection": 4,
+        "inspection_section_clipped": 67
+      },
+      "false_match": {
+        "n": 53,
+        "no_explicit_inspection": 1,
+        "inspection_section_clipped": 14
+      },
+      "execution_failure": {
+        "n": 3,
+        "no_explicit_inspection": 0,
+        "inspection_section_clipped": 1
+      }
+    },
+    "dimension_compaction": {
+      "comparison_entries_retained_as_structured": 813,
+      "dimension_lists_clipped": 249,
+      "clipped_without_retained_trial_identifiers": 235,
+      "clipped_without_retained_dates": 46,
+      "clipped_without_retained_sample_size": 30,
+      "clipped_without_retained_authors": 32
+    },
+    "comparison_proposal_feedback_cases": 384,
+    "comparison_failures_in_comparison_proposal_feedback": 27,
+    "input_tokens_total": 2332889,
+    "input_tokens_mean": 93315.56
+  },
+  "retrieval": {
+    "train": {
+      "existing_queries": 400,
+      "recall_counts": {
+        "1": {
+          "aspect_condition": 196,
+          "aspect_intervention": 206,
+          "aspect_outcome": 209,
+          "aspect_participants": 207,
+          "dense": 231,
+          "lexical": 235,
+          "union": 266,
+          "identifier": 15
+        },
+        "5": {
+          "aspect_condition": 265,
+          "aspect_intervention": 288,
+          "aspect_outcome": 286,
+          "aspect_participants": 275,
+          "dense": 303,
+          "lexical": 279,
+          "union": 334,
+          "identifier": 15
+        },
+        "10": {
+          "aspect_condition": 287,
+          "aspect_intervention": 305,
+          "aspect_outcome": 304,
+          "aspect_participants": 297,
+          "dense": 324,
+          "lexical": 295,
+          "union": 348,
+          "identifier": 15
+        },
+        "20": {
+          "aspect_condition": 310,
+          "aspect_intervention": 325,
+          "aspect_outcome": 322,
+          "aspect_participants": 316,
+          "dense": 332,
+          "lexical": 315,
+          "union": 365,
+          "identifier": 15
+        },
+        "50": {
+          "aspect_condition": 330,
+          "aspect_intervention": 344,
+          "aspect_outcome": 339,
+          "aspect_participants": 339,
+          "dense": 343,
+          "lexical": 324,
+          "union": 377,
+          "identifier": 15
+        },
+        "100": {
+          "aspect_condition": 348,
+          "aspect_intervention": 358,
+          "aspect_outcome": 360,
+          "aspect_participants": 357,
+          "dense": 361,
+          "lexical": 336,
+          "union": 391,
+          "identifier": 15
+        }
+      },
+      "dense_vs_aspect_top5_mean_jaccard": 0.6011631944444444
+    },
+    "validation": {
+      "existing_queries": 100,
+      "recall_counts": {
+        "1": {
+          "aspect_condition": 58,
+          "aspect_intervention": 57,
+          "aspect_outcome": 58,
+          "aspect_participants": 60,
+          "dense": 66,
+          "lexical": 59,
+          "union": 72,
+          "identifier": 6
+        },
+        "5": {
+          "aspect_condition": 76,
+          "aspect_intervention": 79,
+          "aspect_outcome": 80,
+          "aspect_participants": 78,
+          "dense": 81,
+          "lexical": 73,
+          "union": 88,
+          "identifier": 6
+        },
+        "10": {
+          "aspect_condition": 79,
+          "aspect_intervention": 82,
+          "aspect_outcome": 83,
+          "aspect_participants": 81,
+          "dense": 86,
+          "lexical": 77,
+          "union": 90,
+          "identifier": 6
+        },
+        "20": {
+          "aspect_condition": 84,
+          "aspect_intervention": 86,
+          "aspect_outcome": 87,
+          "aspect_participants": 85,
+          "dense": 89,
+          "lexical": 80,
+          "union": 92,
+          "identifier": 6
+        },
+        "50": {
+          "aspect_condition": 91,
+          "aspect_intervention": 93,
+          "aspect_outcome": 92,
+          "aspect_participants": 91,
+          "dense": 94,
+          "lexical": 83,
+          "union": 99,
+          "identifier": 6
+        },
+        "100": {
+          "aspect_condition": 94,
+          "aspect_intervention": 97,
+          "aspect_outcome": 98,
+          "aspect_participants": 96,
+          "dense": 95,
+          "lexical": 87,
+          "union": 99,
+          "identifier": 6
+        }
+      },
+      "dense_vs_aspect_top5_mean_jaccard": 0.6166269841269841
+    }
+  },
+  "duplicate_titles_across_studies": [
+    {
+      "title": "personal communication",
+      "publication_ids": [
+        "bibliographic_report:10922",
+        "bibliographic_report:16997",
+        "bibliographic_report:16998",
+        "bibliographic_report:17446",
+        "bibliographic_report:18245",
+        "bibliographic_report:19013",
+        "bibliographic_report:19016",
+        "bibliographic_report:19143",
+        "bibliographic_report:19144",
+        "bibliographic_report:23666",
+        "bibliographic_report:23677",
+        "bibliographic_report:23779"
+      ],
+      "study_count": 12
+    },
+    {
+      "title": "a clinical trial of weight reduction in schizophrenia",
+      "publication_ids": [
+        "bibliographic_report:14639",
+        "bibliographic_report:14694"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "efficacy of lu 31 130 in patients with schizophrenia",
+      "publication_ids": [
+        "bibliographic_report:16953",
+        "bibliographic_report:17363"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "erratum",
+      "publication_ids": [
+        "bibliographic_report:18577",
+        "bibliographic_report:35305",
+        "bibliographic_report:36348"
+      ],
+      "study_count": 3
+    },
+    {
+      "title": "d cycloserine augmentation of cognitive remediation in schizophrenia",
+      "publication_ids": [
+        "bibliographic_report:18759",
+        "bibliographic_report:29162"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "treatment of hallucinated voices with repetitive transcranial magnetic stimulation mechanism and efficacy",
+      "publication_ids": [
+        "bibliographic_report:20511",
+        "bibliographic_report:44530"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment google translate",
+      "publication_ids": [
+        "bibliographic_report:26740",
+        "bibliographic_report:27281"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "oxytocin for schizophrenia a randomized controlled trial",
+      "publication_ids": [
+        "bibliographic_report:29716",
+        "bibliographic_report:33447"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "add on to antipsychotics in the treatment of schizophrenia",
+      "publication_ids": [
+        "bibliographic_report:40251",
+        "bibliographic_report:40252"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "a study to evaluate the efficacy of fixed doses of sep 363856 compared with placebo in acutely psychotic subjects with schizophrenia",
+      "publication_ids": [
+        "bibliographic_report:40265",
+        "bibliographic_report:40266"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "a health economic evaluation of quetiapine compared with risperidone a supplemental analysis of the quest trial",
+      "publication_ids": [
+        "bibliographic_report:4857",
+        "bibliographic_report:7610"
+      ],
+      "study_count": 2
+    },
+    {
+      "title": "oxilapine versus trifluoperazine",
+      "publication_ids": [
+        "bibliographic_report:8840",
+        "bibliographic_report:8845"
+      ],
+      "study_count": 2
+    }
+  ],
+  "schema": "gepa-bottleneck-offline-audit-v1",
+  "analysis_date": "2026-10-08",
+  "run_id": "alessandro-hard-mix-1k-dual-replay-v4",
+  "live_calls_made": 0,
+  "method_notes": [
+    "Retrieval recall counts are oracle unions over saved route ranks, not measured end-to-end accuracy.",
+    "Reflection packets are the selected parents' 32 training cases in each of 25 saved proposal inputs.",
+    "Missing abstract counts include null/empty values, not textual placeholders.",
+    "Author-ID counterfactual updates copied profiles and exact lookup only; stored datasets and indexes are unchanged.",
+    "Top-five Jaccard averages each existing query against each of four aspect routes.",
+    "Failure causes are automatic classifications, not manually adjudicated causal explanations."
+  ],
+  "identifier_counterfactual": {
+    "train": [
+      {
+        "mode": "original",
+        "target_retrieved": 15,
+        "queries_with_any_hit": 17,
+        "new_queries_with_any_hit": 0
+      },
+      {
+        "mode": "include_author_ids",
+        "target_retrieved": 63,
+        "queries_with_any_hit": 63,
+        "new_queries_with_any_hit": 0
+      }
+    ],
+    "validation": [
+      {
+        "mode": "original",
+        "target_retrieved": 6,
+        "queries_with_any_hit": 6,
+        "new_queries_with_any_hit": 0
+      },
+      {
+        "mode": "include_author_ids",
+        "target_retrieved": 15,
+        "queries_with_any_hit": 15,
+        "new_queries_with_any_hit": 0
+      }
+    ],
+    "newly_reachable_validation_queries_failing_c3": [
+      "query:bibliographic_report:39766",
+      "query:bibliographic_report:40237",
+      "query:bibliographic_report:38827",
+      "query:bibliographic_report:40929",
+      "query:bibliographic_report:39127",
+      "query:bibliographic_report:41075"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+BACKGROUND
+A biomedical study can produce multiple publications. An incoming publication may belong to an existing study,
+or it may be the first publication observed for a study that is not represented yet.
+
+GOAL
+Return match_existing with one existing study ID when the incoming publication belongs to that study. Otherwise,
+return create_new. To make this decision, prioritize strong support in core dimensions (e.g., intervention, condition, outcomes) over 'conflict' judgments in non-essential dimensions (e.g., sample size, population, design, authors, or dates); if core dimensions are supported, you must select a best_study_id even if the comparison tool returns 'null' due to non-essential conflicts. When inspecting candidates, do not stop at the first mismatch; continue through the search result list to satisfy minimum inspection requirements and identify potential matches. Include concise reason codes and the visible publication IDs that support the decision.
+
+TOOLS
+You have access to the tools supplied with this request. Their tool and parameter descriptions define the
+available evidence and constraints.

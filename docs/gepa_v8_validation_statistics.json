@@ -1,0 +1,48 @@
+{
+  "run_id": "alessandro-manager-analyst-v8-20261011-171318",
+  "analysis_date": "2026-10-12",
+  "scope": "Retrospective exploratory selected-candidate versus seed comparison on optimization-validation; not independent confirmation or compare-runs CLI output.",
+  "seed_candidate_sha256": "d564e87d3392c28b8f17e12ba3ebac86954af766b3b68d56d5226721190336b3",
+  "best_candidate_sha256": "c9470e7b814f714139e4aa7215d2ea385d8b6e7aeddecca7b337e55496440c7c",
+  "paired_studies": 200,
+  "fixed_query_ids": [
+    "query:bibliographic_report:13125",
+    "query:bibliographic_report:28610",
+    "query:bibliographic_report:5210",
+    "query:bibliographic_report:8761",
+    "query:bibliographic_report:9860"
+  ],
+  "regressed_query_ids": [
+    "query:bibliographic_report:10620",
+    "query:bibliographic_report:13146",
+    "query:bibliographic_report:24113"
+  ],
+  "fixed_count": 5,
+  "regressed_count": 3,
+  "accuracy_difference": 0.01,
+  "utility_difference": 0.025,
+  "accuracy_95_interval": [
+    -0.015,
+    0.04
+  ],
+  "utility_95_interval": [
+    -0.03,
+    0.08
+  ],
+  "mcnemar_exact_two_sided_p": 0.7265625,
+  "bootstrap": {
+    "method": "Paired percentile bootstrap; separately sample 100 existing and 100 new studies with replacement; fixed class sizes; same paired indices for both candidates",
+    "resamples": 20000,
+    "numpy_rng": "default_rng",
+    "seed": 20261012
+  },
+  "source": "metric_evaluations.jsonl; exactly 200 unique validation queries per selected hash, with identical query IDs",
+  "seed_resources": {
+    "mean_latency_seconds": 27.399968975,
+    "total_tokens": 20242542
+  },
+  "best_resources": {
+    "mean_latency_seconds": 26.50647628,
+    "total_tokens": 20326673
+  }
+}

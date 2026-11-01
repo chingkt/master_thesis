@@ -1,0 +1,133 @@
+{
+  "off": {
+    "attempts": 91,
+    "flagged": [
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 19,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 22,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 2,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 43,
+        "reasons": [
+          "copula_tense_only"
+        ],
+        "token_similarity": 0.9986357435197817
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 46,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 47,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 50,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 63,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 65,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      },
+      {
+        "changed_tokens": 0,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 74,
+        "reasons": [
+          "identical_or_whitespace_only"
+        ],
+        "token_similarity": 1.0
+      }
+    ],
+    "rejection_reasons": {
+      "copula_tense_only": 1,
+      "identical_or_whitespace_only": 8
+    }
+  },
+  "on": {
+    "attempts": 92,
+    "flagged": [
+      {
+        "changed_tokens": 321,
+        "copied_identifiers": [
+          "BP1",
+          "S1"
+        ],
+        "passed": false,
+        "proposal": 1,
+        "reasons": [
+          "copied_case_identifiers"
+        ],
+        "token_similarity": 0.800991940483571
+      },
+      {
+        "changed_tokens": 150,
+        "copied_identifiers": [],
+        "passed": false,
+        "proposal": 92,
+        "reasons": [
+          "invalid_decision_name"
+        ],
+        "token_similarity": 0.8952513966480447
+      }
+    ],
+    "rejection_reasons": {
+      "copied_case_identifiers": 1,
+      "invalid_decision_name": 1
+    }
+  }
+}

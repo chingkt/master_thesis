@@ -1,0 +1,50 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam rectangleBorderColor #64748B
+top to bottom direction
+title GEPA: generation, evaluation, replay and selection
+rectangle "Frozen inputs and provenance\ntrain / validation files; seed prompt; config\nStable split-prefixed IDs + source/packet hashes" as datasets #eff6ff
+rectangle "Evaluate seed on all validation cases\nInitial selection score; 200 cases\nValidation case feedback is not sent to optimizer LLMs" as initial #fffbeb
+rectangle "GEPA candidate state\nSelect a parent branch, not always the last proposal\nMaintain scores; check iteration/metric/budget limits" as state #f0fdf4
+rectangle "Evaluate parent on training minibatch\nUsually 32 cases; eligible cached results may be reused\nPerfect minibatch may skip revision" as parent #f0fdf4
+rectangle "Optional failure ANALYST\nObserved training cases for exact parent only\nInvestigate evidence and controls; supply supported findings" as analyst #faf5ff
+rectangle "REFLECTOR proposes replacement prompt\nParent + objective/schema + minibatch feedback\n+ optional filtered analyst findings; one coherent change" as reflector #faf5ff
+rectangle "Proposal format and quality gate\nParse JSON; reject wrong schema, copied case IDs\nunchanged/cosmetic/repeated or undeployable instructions" as quality #fff7ed
+rectangle "Evaluate child on SAME training minibatch\nTask call uses only prompt + actual task input\nScore valid answers, errors and citations" as child #f0fdf4
+rectangle "Strict minibatch improvement?\nSum(child utility) > sum(parent utility)\nThis is an optimization gate, not a significance test" as mini #fff7ed
+rectangle "Fresh parent/child training replay\nUsually 32 other training cases\nPrioritize previous fixes/successes and balance classes" as replay #f0fdf4
+rectangle "Replay acceptance\nChild utility >= parent AND zero newly incorrect cases\nReject if replay/validation budget cannot fit" as replaygate #fff7ed
+rectangle "Full validation for admitted candidate\nEvaluate all 200 selection cases\nCan still score worse than seed or other candidates" as validation #fffbeb
+rectangle "Next iteration / branch selection\nReplay rejection is saved; not a complete cumulative\nrejection-history dossier supplied to next reflector" as next #f0fdf4
+rectangle "Selected prompt artifact\nbest_prompt.txt + optimization_summary.json\nA seed may remain selected; acceptance is not promotion" as winner #eff6ff
+rectangle "Separate complete-matcher evaluation\nExplicit later script; matching fresh baseline + challenger\nFour-arm selected prompts did NOT receive this test" as external #f8fafc
+datasets --> initial
+initial --> state
+datasets ..> parent : training examples
+state --> parent
+parent ..> next : all perfect: skip
+parent --> analyst
+parent --> reflector : minibatch feedback
+analyst --> reflector : filtered findings
+reflector --> quality
+quality --> next : invalid / unchanged
+quality --> child : eligible
+child --> mini
+mini --> next : no
+mini --> replay : yes
+replay --> replaygate
+replaygate --> next : reject
+replaygate --> validation : pass
+validation --> state : selection score updates state
+next --> state : continue
+state --> winner : search completed
+winner ..> external : manual experimental follow-up
+@enduml

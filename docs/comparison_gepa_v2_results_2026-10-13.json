@@ -1,0 +1,1576 @@
+{
+  "date": "2026-10-13",
+  "method": "Retrospective saved validation outputs; 20,000 class-stratified paired study bootstrap resamples; RNG 20261013; exact McNemar on valid decisions. Selection data, unadjusted exploratory intervals; not fresh inference or independent testing.",
+  "analyst_on_seed_to_selected": {
+    "cases": 200,
+    "fixed": 15,
+    "regressed": 11,
+    "mcnemar_exact_two_sided_p": 0.557197093963623,
+    "metrics": {
+      "valid_decision_accuracy": {
+        "difference": 0.02,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.03,
+          0.07
+        ]
+      },
+      "utility": {
+        "difference": 0.04,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.06,
+          0.14
+        ]
+      },
+      "exact_selection_accuracy": {
+        "difference": -0.005,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.035,
+          0.025
+        ]
+      }
+    },
+    "changed_cases": [
+      {
+        "example_id": "validation:query:bibliographic_report:11245",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "06780709da94d52474019ac2b109271c46252097c6d6fddab0a30dbcff0813c5"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "06780709da94d52474019ac2b109271c46252097c6d6fddab0a30dbcff0813c5"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:12706",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5cd50466e67c68211def6fb290d6c25a915e3a166be652e96f1fd1721906c9b9"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5cd50466e67c68211def6fb290d6c25a915e3a166be652e96f1fd1721906c9b9"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:12866",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "f519f2e85e6fe55f3ffb4489b2658cc218938c3227b75480bb5b6c1616d650c8"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "f519f2e85e6fe55f3ffb4489b2658cc218938c3227b75480bb5b6c1616d650c8"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:13125",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S3",
+          "packet_sha256": "d012acaa4c5beb02526e4a2099a85374c1231d9019557808012428dd8ce0d6a9"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S3",
+          "packet_sha256": "d012acaa4c5beb02526e4a2099a85374c1231d9019557808012428dd8ce0d6a9"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:14110",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "97a8c3d6c344748928044d688054e012f5265599b438d7e3a2359dfa71ee3d53"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "97a8c3d6c344748928044d688054e012f5265599b438d7e3a2359dfa71ee3d53"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:16688",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "16d3b49ca3b7e12243bf65ddc63423ce0d6e93a86e8ededc628f5b5f52fd605f"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "16d3b49ca3b7e12243bf65ddc63423ce0d6e93a86e8ededc628f5b5f52fd605f"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:16925",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "084bcbd15b806123044d45af23d6ce6ee65716e00ddc697f54e54d9111b20e3e"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S4",
+          "packet_sha256": "084bcbd15b806123044d45af23d6ce6ee65716e00ddc697f54e54d9111b20e3e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:2218",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "461094baf513868e41c271ce973742f0b07565a2e5e238c318f5a6872e5c4eeb"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "461094baf513868e41c271ce973742f0b07565a2e5e238c318f5a6872e5c4eeb"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:22386",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "71a7400e29374f5e7d8b5957709df4586a1bd00257a4a2365b93aaf98436aff6"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "71a7400e29374f5e7d8b5957709df4586a1bd00257a4a2365b93aaf98436aff6"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:2315",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "6b61ed8a62f5e4d068abdee4c35c61bea104a80551d0380bbf76942fe1b71007"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "6b61ed8a62f5e4d068abdee4c35c61bea104a80551d0380bbf76942fe1b71007"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:26758",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5a787b8fa557ee2e06996ba34db5bd4374cb533335177fe635d2916c8e869b78"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5a787b8fa557ee2e06996ba34db5bd4374cb533335177fe635d2916c8e869b78"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:26974",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "08cc324b924fb4f85c722b57201673f35aaf4f34d8cd9aec4b0a1892298b1926"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "08cc324b924fb4f85c722b57201673f35aaf4f34d8cd9aec4b0a1892298b1926"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:29679",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "8281210638d10a3a8d0b299907463efde76407ec58e62f0d2b9b2e34523c68d2"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "8281210638d10a3a8d0b299907463efde76407ec58e62f0d2b9b2e34523c68d2"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:31516",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "9a8e8596adbf8c45136d1471eb8e1ea4cc7d8c2ddc58b045d85f4d0936f6e25d"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "9a8e8596adbf8c45136d1471eb8e1ea4cc7d8c2ddc58b045d85f4d0936f6e25d"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:33708",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S3",
+          "packet_sha256": "7b73f512c74ef9c7dfd5400e843eb9d98eeb21a16f4543c1d80e6231c1efa17e"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S3",
+          "packet_sha256": "7b73f512c74ef9c7dfd5400e843eb9d98eeb21a16f4543c1d80e6231c1efa17e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:33770",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "7d1135df156da5cf822fd19932be943a8bef55df92900ecbd78304bb12ccbcd5"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "7d1135df156da5cf822fd19932be943a8bef55df92900ecbd78304bb12ccbcd5"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:33861",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "20ff252a666536215497ad1148206292189157c29e3921a267a5e2dbfdc04988"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "20ff252a666536215497ad1148206292189157c29e3921a267a5e2dbfdc04988"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34744",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "58c5f64014253d7eb29ca4539da0460f9e734e5cb2c97c4c6d5828c430a02e10"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "58c5f64014253d7eb29ca4539da0460f9e734e5cb2c97c4c6d5828c430a02e10"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34997",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5fd5dbdafc80a310d7515e704e099de58d33f0e8939db49f97f1aceaf1175f66"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5fd5dbdafc80a310d7515e704e099de58d33f0e8939db49f97f1aceaf1175f66"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36106",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S5",
+          "packet_sha256": "1b06e1ad6b8d741a6923cc86e19f79168677f120ba8931c462df741deb0ee157"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "1b06e1ad6b8d741a6923cc86e19f79168677f120ba8931c462df741deb0ee157"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36740",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "b183e4fcf50b10561469f2f03824767af7c9e3424e5e1b4c06740756c38f6d3e"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "b183e4fcf50b10561469f2f03824767af7c9e3424e5e1b4c06740756c38f6d3e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36852",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5aeae5eb794703fbf012b0829bac7551585a87d00113175d85ad5b1cc6751d9b"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5aeae5eb794703fbf012b0829bac7551585a87d00113175d85ad5b1cc6751d9b"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36918",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "e715375a211824b8670517033cc50e93ea7cb88190ebf887be5953fcf2faca5c"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "e715375a211824b8670517033cc50e93ea7cb88190ebf887be5953fcf2faca5c"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:37407",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "45738a0909035bb9bdcfbe930d278987cd87d04b40102ff52ecc35bbf253e214"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "45738a0909035bb9bdcfbe930d278987cd87d04b40102ff52ecc35bbf253e214"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:38433",
+        "before": {
+          "score": -1.0,
+          "outcome": "false_support",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "144657b83dfa5d8385992c8e20ae12c88199f9c289acd2e14133d9ab8fd1d34d"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "144657b83dfa5d8385992c8e20ae12c88199f9c289acd2e14133d9ab8fd1d34d"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:38661",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "48351b7d45c5f9a173ccf1936d1652debdc48ed172dad886d6a98eecfde020c2"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "48351b7d45c5f9a173ccf1936d1652debdc48ed172dad886d6a98eecfde020c2"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:39079",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "b4af44545ee3188872e0be1859ffd7f45c84bd7eb24e4825e0d64ab11ecc7965"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "b4af44545ee3188872e0be1859ffd7f45c84bd7eb24e4825e0d64ab11ecc7965"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:39965",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S1",
+          "packet_sha256": "7339fef4b6b7a3ff24a8a326583b8637e487df30e2ec342cae71642d20887618"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S1",
+          "packet_sha256": "7339fef4b6b7a3ff24a8a326583b8637e487df30e2ec342cae71642d20887618"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:40080",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "7a39957ec98979b350b3e037d8cb9b743328fbfc2ad8592c7556354a9e61d322"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "7a39957ec98979b350b3e037d8cb9b743328fbfc2ad8592c7556354a9e61d322"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:40398",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "29b6cda297e4e591ca62f88074d13f06b617fd44d04e3bf5ae32f2e372812c1f"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "29b6cda297e4e591ca62f88074d13f06b617fd44d04e3bf5ae32f2e372812c1f"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42214",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S4",
+          "packet_sha256": "104e0ee2dbcb19eeff945ae5c60280e9c9d75a366f995e897eef395d1608633a"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "104e0ee2dbcb19eeff945ae5c60280e9c9d75a366f995e897eef395d1608633a"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:8741",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S2",
+          "packet_sha256": "06d45661ec1ff0ac49ddb10a468650ce66c7ad094cd12818fde3a34333c440bb"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S2",
+          "packet_sha256": "06d45661ec1ff0ac49ddb10a468650ce66c7ad094cd12818fde3a34333c440bb"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:9349",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "823fef5f8bcde7b28d77bd63c78e2353c25027f08cfc21d63b3eff1a804cfdfe"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "823fef5f8bcde7b28d77bd63c78e2353c25027f08cfc21d63b3eff1a804cfdfe"
+        }
+      }
+    ]
+  },
+  "same_seed_off_to_on": {
+    "cases": 200,
+    "fixed": 8,
+    "regressed": 12,
+    "mcnemar_exact_two_sided_p": 0.5034446716308594,
+    "metrics": {
+      "valid_decision_accuracy": {
+        "difference": -0.02,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.065,
+          0.025
+        ]
+      },
+      "utility": {
+        "difference": -0.04,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.125,
+          0.045
+        ]
+      },
+      "exact_selection_accuracy": {
+        "difference": 0.005,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.02,
+          0.03
+        ]
+      }
+    },
+    "changed_cases": [
+      {
+        "example_id": "validation:query:bibliographic_report:11245",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "06780709da94d52474019ac2b109271c46252097c6d6fddab0a30dbcff0813c5"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "06780709da94d52474019ac2b109271c46252097c6d6fddab0a30dbcff0813c5"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:12706",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "5cd50466e67c68211def6fb290d6c25a915e3a166be652e96f1fd1721906c9b9"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5cd50466e67c68211def6fb290d6c25a915e3a166be652e96f1fd1721906c9b9"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:12866",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "f519f2e85e6fe55f3ffb4489b2658cc218938c3227b75480bb5b6c1616d650c8"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "f519f2e85e6fe55f3ffb4489b2658cc218938c3227b75480bb5b6c1616d650c8"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:14110",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "97a8c3d6c344748928044d688054e012f5265599b438d7e3a2359dfa71ee3d53"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "97a8c3d6c344748928044d688054e012f5265599b438d7e3a2359dfa71ee3d53"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:22386",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "71a7400e29374f5e7d8b5957709df4586a1bd00257a4a2365b93aaf98436aff6"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "71a7400e29374f5e7d8b5957709df4586a1bd00257a4a2365b93aaf98436aff6"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:2315",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "6b61ed8a62f5e4d068abdee4c35c61bea104a80551d0380bbf76942fe1b71007"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "6b61ed8a62f5e4d068abdee4c35c61bea104a80551d0380bbf76942fe1b71007"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:26974",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "08cc324b924fb4f85c722b57201673f35aaf4f34d8cd9aec4b0a1892298b1926"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "08cc324b924fb4f85c722b57201673f35aaf4f34d8cd9aec4b0a1892298b1926"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:31077",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d5917d8bb4a2aca18de96d4d430c1aaa616a77227be0044adc8aa6c47bb41966"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d5917d8bb4a2aca18de96d4d430c1aaa616a77227be0044adc8aa6c47bb41966"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:31626",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "ee503f6834d1beb1763877c8edc5371149bebbcbea073b6c4f41cdefd38ea727"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "ee503f6834d1beb1763877c8edc5371149bebbcbea073b6c4f41cdefd38ea727"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:33770",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "7d1135df156da5cf822fd19932be943a8bef55df92900ecbd78304bb12ccbcd5"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "7d1135df156da5cf822fd19932be943a8bef55df92900ecbd78304bb12ccbcd5"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34121",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d6d03fde997cf30a4c5168325f54b788d1509b65b55a8bff085482d8c5f69b66"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d6d03fde997cf30a4c5168325f54b788d1509b65b55a8bff085482d8c5f69b66"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34974",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "e849f6988c43d5ec363bc75d85c7c242107aeaac5d37efcaf2a03b2ce43a0832"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "e849f6988c43d5ec363bc75d85c7c242107aeaac5d37efcaf2a03b2ce43a0832"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34997",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5fd5dbdafc80a310d7515e704e099de58d33f0e8939db49f97f1aceaf1175f66"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5fd5dbdafc80a310d7515e704e099de58d33f0e8939db49f97f1aceaf1175f66"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36852",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5aeae5eb794703fbf012b0829bac7551585a87d00113175d85ad5b1cc6751d9b"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5aeae5eb794703fbf012b0829bac7551585a87d00113175d85ad5b1cc6751d9b"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:37407",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "45738a0909035bb9bdcfbe930d278987cd87d04b40102ff52ecc35bbf253e214"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "45738a0909035bb9bdcfbe930d278987cd87d04b40102ff52ecc35bbf253e214"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:39079",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "b4af44545ee3188872e0be1859ffd7f45c84bd7eb24e4825e0d64ab11ecc7965"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "b4af44545ee3188872e0be1859ffd7f45c84bd7eb24e4825e0d64ab11ecc7965"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:41109",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "5d53eeaa347b3d52792b9da42181cc37a7e35c9eb66030739c2764e94fb8d7e3"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S4",
+          "packet_sha256": "5d53eeaa347b3d52792b9da42181cc37a7e35c9eb66030739c2764e94fb8d7e3"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42162",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": false,
+          "expected_study_id": "S2",
+          "packet_sha256": "fe50a1446cb829cd56b933680fb05286909c1e8de130b8dfb69130824206ef71"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S2",
+          "packet_sha256": "fe50a1446cb829cd56b933680fb05286909c1e8de130b8dfb69130824206ef71"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42671",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a3de444a530b1c7dc882ed1e64e15d3e56dd90bac6e77d6b7e67051a627ecacb"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a3de444a530b1c7dc882ed1e64e15d3e56dd90bac6e77d6b7e67051a627ecacb"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42937",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S5",
+          "packet_sha256": "5388c0da88c05876c97d9770635e7a442e68777e5987d525f6ce5414f1c99e6e"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "5388c0da88c05876c97d9770635e7a442e68777e5987d525f6ce5414f1c99e6e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:44812",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a41cd331af8f85ebfcbf7ceec6520a2a8220fc05985b5ce68e4ecfcb7dc0f768"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a41cd331af8f85ebfcbf7ceec6520a2a8220fc05985b5ce68e4ecfcb7dc0f768"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:9085",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S1",
+          "packet_sha256": "ffb3dd94afe67ce39b191b01599a3c59779e116753c5d42c8ed9c0c2a3b210d3"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S1",
+          "packet_sha256": "ffb3dd94afe67ce39b191b01599a3c59779e116753c5d42c8ed9c0c2a3b210d3"
+        }
+      }
+    ]
+  },
+  "off_selected_to_on_selected": {
+    "cases": 200,
+    "fixed": 13,
+    "regressed": 13,
+    "mcnemar_exact_two_sided_p": 1.0,
+    "metrics": {
+      "valid_decision_accuracy": {
+        "difference": 0.0,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.05,
+          0.05
+        ]
+      },
+      "utility": {
+        "difference": 0.0,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.1,
+          0.1
+        ]
+      },
+      "exact_selection_accuracy": {
+        "difference": 0.0,
+        "paired_stratified_bootstrap_95_ci": [
+          -0.035,
+          0.035
+        ]
+      }
+    },
+    "changed_cases": [
+      {
+        "example_id": "validation:query:bibliographic_report:12706",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "5cd50466e67c68211def6fb290d6c25a915e3a166be652e96f1fd1721906c9b9"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5cd50466e67c68211def6fb290d6c25a915e3a166be652e96f1fd1721906c9b9"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:13125",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S3",
+          "packet_sha256": "d012acaa4c5beb02526e4a2099a85374c1231d9019557808012428dd8ce0d6a9"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S3",
+          "packet_sha256": "d012acaa4c5beb02526e4a2099a85374c1231d9019557808012428dd8ce0d6a9"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:16688",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "16d3b49ca3b7e12243bf65ddc63423ce0d6e93a86e8ededc628f5b5f52fd605f"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "16d3b49ca3b7e12243bf65ddc63423ce0d6e93a86e8ededc628f5b5f52fd605f"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:16925",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "084bcbd15b806123044d45af23d6ce6ee65716e00ddc697f54e54d9111b20e3e"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S4",
+          "packet_sha256": "084bcbd15b806123044d45af23d6ce6ee65716e00ddc697f54e54d9111b20e3e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:2218",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "461094baf513868e41c271ce973742f0b07565a2e5e238c318f5a6872e5c4eeb"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "461094baf513868e41c271ce973742f0b07565a2e5e238c318f5a6872e5c4eeb"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:26758",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5a787b8fa557ee2e06996ba34db5bd4374cb533335177fe635d2916c8e869b78"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "5a787b8fa557ee2e06996ba34db5bd4374cb533335177fe635d2916c8e869b78"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:29679",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "8281210638d10a3a8d0b299907463efde76407ec58e62f0d2b9b2e34523c68d2"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "8281210638d10a3a8d0b299907463efde76407ec58e62f0d2b9b2e34523c68d2"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:31077",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d5917d8bb4a2aca18de96d4d430c1aaa616a77227be0044adc8aa6c47bb41966"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d5917d8bb4a2aca18de96d4d430c1aaa616a77227be0044adc8aa6c47bb41966"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:31516",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "9a8e8596adbf8c45136d1471eb8e1ea4cc7d8c2ddc58b045d85f4d0936f6e25d"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "9a8e8596adbf8c45136d1471eb8e1ea4cc7d8c2ddc58b045d85f4d0936f6e25d"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:31626",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "ee503f6834d1beb1763877c8edc5371149bebbcbea073b6c4f41cdefd38ea727"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "ee503f6834d1beb1763877c8edc5371149bebbcbea073b6c4f41cdefd38ea727"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:33708",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S3",
+          "packet_sha256": "7b73f512c74ef9c7dfd5400e843eb9d98eeb21a16f4543c1d80e6231c1efa17e"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S3",
+          "packet_sha256": "7b73f512c74ef9c7dfd5400e843eb9d98eeb21a16f4543c1d80e6231c1efa17e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:33861",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "20ff252a666536215497ad1148206292189157c29e3921a267a5e2dbfdc04988"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "20ff252a666536215497ad1148206292189157c29e3921a267a5e2dbfdc04988"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34121",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d6d03fde997cf30a4c5168325f54b788d1509b65b55a8bff085482d8c5f69b66"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "d6d03fde997cf30a4c5168325f54b788d1509b65b55a8bff085482d8c5f69b66"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34744",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "58c5f64014253d7eb29ca4539da0460f9e734e5cb2c97c4c6d5828c430a02e10"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "58c5f64014253d7eb29ca4539da0460f9e734e5cb2c97c4c6d5828c430a02e10"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:34974",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "e849f6988c43d5ec363bc75d85c7c242107aeaac5d37efcaf2a03b2ce43a0832"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "e849f6988c43d5ec363bc75d85c7c242107aeaac5d37efcaf2a03b2ce43a0832"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36106",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S5",
+          "packet_sha256": "1b06e1ad6b8d741a6923cc86e19f79168677f120ba8931c462df741deb0ee157"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "1b06e1ad6b8d741a6923cc86e19f79168677f120ba8931c462df741deb0ee157"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36740",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "b183e4fcf50b10561469f2f03824767af7c9e3424e5e1b4c06740756c38f6d3e"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "b183e4fcf50b10561469f2f03824767af7c9e3424e5e1b4c06740756c38f6d3e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:36918",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "e715375a211824b8670517033cc50e93ea7cb88190ebf887be5953fcf2faca5c"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "e715375a211824b8670517033cc50e93ea7cb88190ebf887be5953fcf2faca5c"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:38433",
+        "before": {
+          "score": -1.0,
+          "outcome": "false_support",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "144657b83dfa5d8385992c8e20ae12c88199f9c289acd2e14133d9ab8fd1d34d"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "144657b83dfa5d8385992c8e20ae12c88199f9c289acd2e14133d9ab8fd1d34d"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:38661",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "48351b7d45c5f9a173ccf1936d1652debdc48ed172dad886d6a98eecfde020c2"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "48351b7d45c5f9a173ccf1936d1652debdc48ed172dad886d6a98eecfde020c2"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:39965",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S1",
+          "packet_sha256": "7339fef4b6b7a3ff24a8a326583b8637e487df30e2ec342cae71642d20887618"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S1",
+          "packet_sha256": "7339fef4b6b7a3ff24a8a326583b8637e487df30e2ec342cae71642d20887618"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:40080",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "7a39957ec98979b350b3e037d8cb9b743328fbfc2ad8592c7556354a9e61d322"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "7a39957ec98979b350b3e037d8cb9b743328fbfc2ad8592c7556354a9e61d322"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:40398",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "29b6cda297e4e591ca62f88074d13f06b617fd44d04e3bf5ae32f2e372812c1f"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": null,
+          "packet_sha256": "29b6cda297e4e591ca62f88074d13f06b617fd44d04e3bf5ae32f2e372812c1f"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:41109",
+        "before": {
+          "score": -1.0,
+          "outcome": "execution_failure",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "5d53eeaa347b3d52792b9da42181cc37a7e35c9eb66030739c2764e94fb8d7e3"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S4",
+          "packet_sha256": "5d53eeaa347b3d52792b9da42181cc37a7e35c9eb66030739c2764e94fb8d7e3"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42162",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": false,
+          "expected_study_id": "S2",
+          "packet_sha256": "fe50a1446cb829cd56b933680fb05286909c1e8de130b8dfb69130824206ef71"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S2",
+          "packet_sha256": "fe50a1446cb829cd56b933680fb05286909c1e8de130b8dfb69130824206ef71"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42214",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S4",
+          "packet_sha256": "104e0ee2dbcb19eeff945ae5c60280e9c9d75a366f995e897eef395d1608633a"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "104e0ee2dbcb19eeff945ae5c60280e9c9d75a366f995e897eef395d1608633a"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42671",
+        "before": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a3de444a530b1c7dc882ed1e64e15d3e56dd90bac6e77d6b7e67051a627ecacb"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a3de444a530b1c7dc882ed1e64e15d3e56dd90bac6e77d6b7e67051a627ecacb"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:42937",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S5",
+          "packet_sha256": "5388c0da88c05876c97d9770635e7a442e68777e5987d525f6ce5414f1c99e6e"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S5",
+          "packet_sha256": "5388c0da88c05876c97d9770635e7a442e68777e5987d525f6ce5414f1c99e6e"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:44812",
+        "before": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a41cd331af8f85ebfcbf7ceec6520a2a8220fc05985b5ce68e4ecfcb7dc0f768"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "invalid_output",
+          "selection_correct": true,
+          "expected_study_id": null,
+          "packet_sha256": "a41cd331af8f85ebfcbf7ceec6520a2a8220fc05985b5ce68e4ecfcb7dc0f768"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:8741",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S2",
+          "packet_sha256": "06d45661ec1ff0ac49ddb10a468650ce66c7ad094cd12818fde3a34333c440bb"
+        },
+        "after": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S2",
+          "packet_sha256": "06d45661ec1ff0ac49ddb10a468650ce66c7ad094cd12818fde3a34333c440bb"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:9085",
+        "before": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S1",
+          "packet_sha256": "ffb3dd94afe67ce39b191b01599a3c59779e116753c5d42c8ed9c0c2a3b210d3"
+        },
+        "after": {
+          "score": 1.0,
+          "outcome": "correct",
+          "selection_correct": true,
+          "expected_study_id": "S1",
+          "packet_sha256": "ffb3dd94afe67ce39b191b01599a3c59779e116753c5d42c8ed9c0c2a3b210d3"
+        }
+      },
+      {
+        "example_id": "validation:query:bibliographic_report:9349",
+        "before": {
+          "score": -1.0,
+          "outcome": "reference_candidate_rejected",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "823fef5f8bcde7b28d77bd63c78e2353c25027f08cfc21d63b3eff1a804cfdfe"
+        },
+        "after": {
+          "score": 0.0,
+          "outcome": "missed_match",
+          "selection_correct": false,
+          "expected_study_id": "S4",
+          "packet_sha256": "823fef5f8bcde7b28d77bd63c78e2353c25027f08cfc21d63b3eff1a804cfdfe"
+        }
+      }
+    ]
+  }
+}

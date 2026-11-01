@@ -1,0 +1,111 @@
+{
+  "arms": {
+    "binary": {
+      "analyst": "Gemma high",
+      "analyst_limits": {
+        "max_calls": 20,
+        "max_read_chars": 300000,
+        "page_chars": 24000
+      },
+      "config": "/Users/kei/master_thesis/matcher.alessandro-binary-fulltext-gepa.toml",
+      "coverage": {
+        "train": {
+          "cases_with_snippets": 701,
+          "statuses": {
+            "evidence_found": 2294,
+            "no_matching_text": 614,
+            "unavailable": 112
+          },
+          "studies": 800
+        },
+        "validation": {
+          "cases_with_snippets": 170,
+          "statuses": {
+            "evidence_found": 526,
+            "no_matching_text": 157,
+            "unavailable": 26
+          },
+          "studies": 200
+        }
+      },
+      "dataset": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/datasets/alessandro-pairwise-all-comparison-failures-1k-v3-fulltext-v1",
+      "dataset_manifest_sha256": "ba0c9ae78cd8a0b3cf409019a227218b141dc5e8c1920bc5410c499e5ba6d9fe",
+      "input_bytes": {
+        "max": 223465,
+        "median": 11815,
+        "p95": 48622
+      },
+      "reflection": "Gemma high",
+      "seed_prompt": "prompts/study_matcher/pairwise/verification_seed.txt",
+      "seed_sha256": "15a89d7f67507c354669aa80a85cafa2fa1fbf326b56736d463af73aa260ab88",
+      "task_model": "google/gemma-4-26B-A4B-it"
+    },
+    "original": {
+      "analyst": "Gemma high",
+      "analyst_limits": {
+        "max_calls": 20,
+        "max_read_chars": 300000,
+        "page_chars": 24000
+      },
+      "config": "/Users/kei/master_thesis/matcher.alessandro-original-fulltext-gepa.toml",
+      "coverage": {
+        "train": {
+          "cases_with_snippets": 785,
+          "statuses": {
+            "evidence_found": 11721,
+            "no_matching_text": 2650,
+            "unavailable": 441
+          },
+          "studies": 800
+        },
+        "validation": {
+          "cases_with_snippets": 199,
+          "statuses": {
+            "evidence_found": 2887,
+            "no_matching_text": 618,
+            "unavailable": 114
+          },
+          "studies": 200
+        }
+      },
+      "dataset": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/datasets/alessandro-comparison-1k-withheld76-v2-fulltext-v1",
+      "dataset_manifest_sha256": "389536b3df90a7f2034f108f25e0bb31073ffc53461af54a8de78ce73f9892ee",
+      "input_bytes": {
+        "max": 434124,
+        "median": 72089,
+        "p95": 227468
+      },
+      "reflection": "Gemma high",
+      "seed_prompt": "prompts/study_matcher/comparison_seed.txt",
+      "seed_sha256": "826ae3ba021d5ce66a6481ad7884b3bbb0e0891dde53959df149793dae8944ef",
+      "task_model": "google/gemma-4-26B-A4B-it"
+    }
+  },
+  "connectivity": {
+    "Gemma_models_http": 200,
+    "Qdrant_reachable": true,
+    "analyst_and_reflection_direct_compatible_transport": true,
+    "configured_model_advertised": true,
+    "inference_calls_for_readiness": 0
+  },
+  "limitations": [
+    "Each historical 800/200 cohort is retained; cohorts differ between setups, so this is not a controlled head-to-head architecture comparison.",
+    "Full-text results are frozen before GEPA; fixed-evidence tasks have no filesystem/PDF tools.",
+    "These are historical development cohorts, not new independent tests."
+  ],
+  "live_calls": 0,
+  "new_embedding_calls": 0,
+  "publication_extraction": {
+    "count": 4404,
+    "statuses": {
+      "evidence_found": 3384,
+      "no_matching_text": 870,
+      "unavailable": 150
+    },
+    "unavailable_reasons": {
+      "no_local_pdf": 149,
+      "pdf_parse_error": 1
+    }
+  },
+  "stage": "isolated comparison optimization; main-agent stage requires selected new comparison prompts"
+}

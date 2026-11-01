@@ -1,0 +1,29 @@
+{
+  "bootstrap_resamples": 20000,
+  "rng_seed": 20261021,
+  "method": "Paired query differences, stratified by expected existing/new class; utility +1 correct, 0 missed existing, -1 other failures; exploratory reused development data",
+  "results": {
+    "original": {
+      "seed_utility": 0.8165,
+      "selected_utility": 0.821,
+      "difference": 0.0044999999999999485,
+      "utility_95_paired_class_stratified_bootstrap": [
+        -0.009,
+        0.018000000000000002
+      ],
+      "baseline_run": "frozen-c4-c1-20261019T074854905555Z-sweep2000-baseline",
+      "challenger_run": "frozen-c4-c1-20261019T074854905555Z-sweep2000-frozen"
+    },
+    "binary": {
+      "seed_utility": 0.817,
+      "selected_utility": 0.797,
+      "difference": -0.019999999999999907,
+      "utility_95_paired_class_stratified_bootstrap": [
+        -0.037,
+        -0.0034999999999999996
+      ],
+      "baseline_run": "alessandro-pairwise-v3-seed-recheck",
+      "challenger_run": "alessandro-pairwise-v3-c3-sweep2000"
+    }
+  }
+}

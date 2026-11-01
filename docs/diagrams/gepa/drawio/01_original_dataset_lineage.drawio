@@ -1,0 +1,145 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="01_original_dataset_lineage" name="Original setup: how the datasets were built">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1654" pageHeight="2339" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="diagram_title" parent="1" vertex="1" value="Original setup: how the datasets were built&lt;br&gt;&lt;span style=&quot;font-size:12px&quot;&gt;Historical datasets; the initial and later 1,000-query samples are different.&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;whiteSpace=wrap;">
+          <mxGeometry x="40" y="10" width="2680" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="node_source" parent="1" vertex="1" value="&lt;b&gt;Normalized Alessandro snapshot&lt;/b&gt;&lt;br&gt;20,290 studies; 28,055 publications&lt;br&gt;Source membership provides reference labels" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="900" y="110" width="440" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="node_early" parent="1" vertex="1" value="&lt;b&gt;Early development samples&lt;/b&gt;&lt;br&gt;100-case MVP + initial 1,000 GEPA queries&lt;br&gt;Excluded from the later 2,000-query sweep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="220" y="350" width="440" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="node_sweep" parent="1" vertex="1" value="&lt;b&gt;Original seed sweep: 2,000 queries&lt;/b&gt;&lt;br&gt;1,000 existing-study + 1,000 new-study&lt;br&gt;Hide incoming publication from candidate records" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="900" y="350" width="440" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="node_failures" parent="1" vertex="1" value="&lt;b&gt;275 final failures&lt;/b&gt;&lt;br&gt;95 search; 76 comparison; 51 inspection&lt;br&gt;25 final decision; 24 retrieval; 4 execution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="500" y="650" width="420" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="node_success" parent="1" vertex="1" value="&lt;b&gt;1,725 successful queries&lt;/b&gt;&lt;br&gt;Select 725 controls for the development dataset&lt;br&gt;Historical success can change on rerun" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1250" y="650" width="420" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="node_hard" parent="1" vertex="1" value="&lt;b&gt;Development dataset: 1,000 queries&lt;/b&gt;&lt;br&gt;All 275 failures + 725 successes&lt;br&gt;Balanced 500 existing / 500 new" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="900" y="950" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="node_split" parent="1" vertex="1" value="&lt;b&gt;Training / validation split: 800 / 200&lt;/b&gt;&lt;br&gt;Train: 220 failures + 580 successes&lt;br&gt;Validation: 55 failures + 145 successes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="180" y="1250" width="440" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="node_withheld" parent="1" vertex="1" value="&lt;b&gt;Later reserved-76 replacement&lt;/b&gt;&lt;br&gt;Exclude 76 comparison-failure sources and evidence&lt;br&gt;Replace queries; keep 1,000 total: 199 failures + 801 controls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="1250" width="500" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_packets" parent="1" vertex="1" value="&lt;b&gt;Comparison-only GEPA: 800 train / 200 validation&lt;/b&gt;&lt;br&gt;Five candidates; correct study supplied in matching cases&lt;br&gt;Best: comparison C1 (200 selection cases)&lt;br&gt;Accuracy: 79% → 84%; utility: .600 → .725" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="1570" width="500" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="node_main" parent="1" vertex="1" value="&lt;b&gt;Main-agent GEPA: same 800 / 200 split&lt;/b&gt;&lt;br&gt;Complete matcher; comparison C1 frozen&lt;br&gt;Best: main-agent C4 (200 selection cases)&lt;br&gt;Accuracy: 82% → 86%; utility: .800 → .830" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1100" y="1930" width="500" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="node_corpus" parent="1" vertex="1" value="&lt;b&gt;Retrieval corpus is larger than query split&lt;/b&gt;&lt;br&gt;2,000 source studies; 4,564 publications&lt;br&gt;Each query masks its incoming publication" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="2100" y="1570" width="500" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="node_endtest" parent="1" vertex="1" value="&lt;b&gt;Complete matcher: 2,000-query regression check&lt;/b&gt;&lt;br&gt;Original seeds vs main C4 + comparison C1&lt;br&gt;Accuracy: 86.35% → 86.50%; utility: .8165 → .8210&lt;br&gt;Includes optimization cases; not an independent test&lt;br&gt;Gain not statistically conclusive" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#15803d;fontColor=#0f172a;fontSize=13;spacing=10;">
+          <mxGeometry x="1050" y="2260" width="600" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_0" parent="1" edge="1" source="node_source" target="node_early" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_1" parent="1" edge="1" source="node_source" target="node_sweep" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_2" parent="1" edge="1" source="node_early" target="node_sweep" value="exclude these query sources" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_3" parent="1" edge="1" source="node_sweep" target="node_failures" value="automatic primary diagnoses" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="575" />
+              <mxPoint x="710" y="575" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_4" parent="1" edge="1" source="node_sweep" target="node_success" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1230" y="575" />
+              <mxPoint x="1460" y="575" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_5" parent="1" edge="1" source="node_failures" target="node_hard" value="all 275" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.25;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="880" />
+              <mxPoint x="1010" y="880" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_6" parent="1" edge="1" source="node_success" target="node_hard" value="sample 725" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.75;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="880" />
+              <mxPoint x="1230" y="880" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_7" parent="1" edge="1" source="node_hard" target="node_split" value="early broad main-agent experiments" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.25;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1010" y="1180" />
+              <mxPoint x="400" y="1180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_8" parent="1" edge="1" source="node_hard" target="node_withheld" value="later component branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1230" y="1180" />
+              <mxPoint x="1350" y="1180" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_9" parent="1" edge="1" source="node_withheld" target="node_packets" value="rebuild 800 / 200 packets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_10" parent="1" edge="1" source="node_packets" target="node_main" value="Use the same training/validation datasets" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_11" parent="1" edge="1" source="node_sweep" target="node_corpus" value="background evidence" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=1;exitY=0.3;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2350" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_12" parent="1" edge="1" source="node_corpus" target="node_main" value="Serve as the retrieval corpus" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1850" y="1660" />
+              <mxPoint x="1850" y="2025" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_13" parent="1" edge="1" source="node_main" target="node_endtest" value="freeze prompts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_14" parent="1" edge="1" source="node_sweep" target="node_endtest" value="reuse 2,000 query identities" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeColor=#64748b;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;exitX=0;exitY=0.7;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="455" />
+              <mxPoint x="800" y="550" />
+              <mxPoint x="60" y="550" />
+              <mxPoint x="60" y="2380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

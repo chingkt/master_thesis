@@ -1,0 +1,46 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam rectangleBorderColor #64748B
+top to bottom direction
+title Binary optimization: exactly what crosses each interface
+rectangle "Dataset row: wrapper + task input\nWrapper: example_id, split, source/query IDs, expected label\ninput: identity_question, query_publication, candidate_study, excerpts" as row #eff6ff
+rectangle "Gemma task call\nONLY input + current comparison prompt + StudyVerification schema\nNo expected label, mining outcome, analyst or diagnostics" as task #faf5ff
+rectangle "PairwiseEvaluator / judge_pair\nOutput versus expected_same_study + citation ownership\nReturn numeric utility AND structured feedback" as score #f0fdf4
+rectangle "Observed records: exact parent + train only\nLatest recorded observation per example\nMay include earlier minibatches and replay; not all prior runs" as observed #eff6ff
+rectangle "Analyst initial request\nObjective, current prompt, schema, exact errors/diagnostics\nObserved counts + case index; select up to 4 failures + 2 successes" as analysis #faf5ff
+rectangle "Analyst read request JSON\naction=read; 1..4 requests\ncase=E#, section, study_id if candidate, offset / optional find" as read #eff6ff
+rectangle "Local evidence reader\nquery / candidate / input / output / errors\ndiagnostics / execution / reference; paginated with read receipts" as readserver #f0fdf4
+rectangle "Analyst finish JSON\nAssessments: observation, alternative_explanation, uncertainty\nrecommendation: cases, reason, change, test; control_comparison\nOr recommendation=null + no_change_reason" as finish #eff6ff
+rectangle "Evidence coverage and scope checks\nAttach technical facts + receipts; enforce complete relevant reads\nOnly findings with prompt_actionable=true are forwarded" as filter #fff7ed
+rectangle "Minibatch feedback: bounded excerpts\nOutcomes + output + exact errors + technical diagnostics\nReference boolean; query/candidate snippets; explicit truncation flags" as feedback #eff6ff
+rectangle "Reflector request sections\nOBJECTIVE; OUTPUT SCHEMA; ERROR DEFINITIONS\nCURRENT PROMPT; MINIBATCH COUNTS\nOPTIONAL TRAINING ANALYSIS; TRAINING FEEDBACK" as writer #faf5ff
+rectangle "Reflector output JSON\nfailure_pattern; proposed_change; expected_effect\nregression_risk; preserve; prompt = full replacement text" as proposal #eff6ff
+rectangle "Parse and validate proposal\nHypothesis saved for audit; only replacement prompt\nbecomes candidate task instructions after checks" as quality #fff7ed
+rectangle "Evidence-access boundary\nLabels help scoring and training diagnosis, not deployment evidence\nE# = analyst case handle; S# / P# = packet-local study/publication IDs" as boundary #fffbeb
+row --> task : row.input only
+row ..> score : expected label outside task
+task --> score : output + trace + usage
+score --> observed : save records
+score --> feedback : current training minibatch
+observed --> analysis
+analysis --> read
+read --> readserver
+readserver --> analysis : reads + errors + next_offset + coverage
+analysis --> finish : finish when ready
+finish --> filter
+filter ..> analysis : one repair opportunity if calls remain
+filter --> writer : eligible findings; raw assessments withheld
+feedback --> writer
+writer --> proposal
+proposal --> quality
+quality ..> task : eligible replacement used for new evaluations
+row ..> boundary : supervised training boundary
+@enduml

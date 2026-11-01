@@ -1,0 +1,12 @@
+{
+  "already_returned": false,
+  "error": null,
+  "has_more": true,
+  "next_page": 2,
+  "page": 1,
+  "page_size": 5,
+  "rank_end": 5,
+  "rank_start": 1,
+  "returned_study_count": 5,
+  "route": "lexical"
+}

@@ -1,0 +1,44 @@
+flowchart TB
+  datasets["Frozen inputs and provenance<br/>train / validation files; seed prompt; config<br/>Stable split-prefixed IDs + source/packet hashes"]:::data
+  initial["Evaluate seed on all validation cases<br/>Initial selection score; 200 cases<br/>Validation case feedback is not sent to optimizer LLMs"]:::reference
+  state["GEPA candidate state<br/>Select a parent branch, not always the last proposal<br/>Maintain scores; check iteration/metric/budget limits"]:::process
+  parent["Evaluate parent on training minibatch<br/>Usually 32 cases; eligible cached results may be reused<br/>Perfect minibatch may skip revision"]:::process
+  analyst["Optional failure ANALYST<br/>Observed training cases for exact parent only<br/>Investigate evidence and controls; supply supported findings"]:::model
+  reflector["REFLECTOR proposes replacement prompt<br/>Parent + objective/schema + minibatch feedback<br/>+ optional filtered analyst findings; one coherent change"]:::model
+  quality{"Proposal format and quality gate<br/>Parse JSON; reject wrong schema, copied case IDs<br/>unchanged/cosmetic/repeated or undeployable instructions"}:::gate
+  child["Evaluate child on SAME training minibatch<br/>Task call uses only prompt + actual task input<br/>Score valid answers, errors and citations"]:::process
+  mini{"Strict minibatch improvement?<br/>Sum(child utility) &gt; sum(parent utility)<br/>This is an optimization gate, not a significance test"}:::gate
+  replay["Fresh parent/child training replay<br/>Usually 32 other training cases<br/>Prioritize previous fixes/successes and balance classes"]:::process
+  replaygate{"Replay acceptance<br/>Child utility &gt;= parent AND zero newly incorrect cases<br/>Reject if replay/validation budget cannot fit"}:::gate
+  validation["Full validation for admitted candidate<br/>Evaluate all 200 selection cases<br/>Can still score worse than seed or other candidates"]:::reference
+  next["Next iteration / branch selection<br/>Replay rejection is saved; not a complete cumulative<br/>rejection-history dossier supplied to next reflector"]:::process
+  winner["Selected prompt artifact<br/>best_prompt.txt + optimization_summary.json<br/>A seed may remain selected; acceptance is not promotion"]:::data
+  external["Separate complete-matcher evaluation<br/>Explicit later script; matching fresh baseline + challenger<br/>Four-arm selected prompts did NOT receive this test"]:::note
+  datasets --> initial
+  initial --> state
+  datasets -.->|"training examples"| parent
+  state --> parent
+  parent -.->|"all perfect: skip"| next
+  parent --> analyst
+  parent -->|"minibatch feedback"| reflector
+  analyst -->|"filtered findings"| reflector
+  reflector --> quality
+  quality -->|"invalid / unchanged"| next
+  quality -->|"eligible"| child
+  child --> mini
+  mini -->|"no"| next
+  mini -->|"yes"| replay
+  replay --> replaygate
+  replaygate -->|"reject"| next
+  replaygate -->|"pass"| validation
+  validation -->|"selection score updates state"| state
+  next -->|"continue"| state
+  state -->|"search completed"| winner
+  winner -.->|"manual experimental follow-up"| external
+  classDef data fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px
+  classDef process fill:#f0fdf4,stroke:#15803d,color:#0f172a,stroke-width:1.5px
+  classDef model fill:#faf5ff,stroke:#9333ea,color:#0f172a,stroke-width:1.5px
+  classDef gate fill:#fff7ed,stroke:#c2410c,color:#0f172a,stroke-width:1.5px
+  classDef reference fill:#fffbeb,stroke:#a16207,color:#0f172a,stroke-width:1.5px
+  classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px
+  classDef upcoming fill:#fff1f2,stroke:#be123c,color:#0f172a,stroke-width:1.5px

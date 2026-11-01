@@ -1,0 +1,3 @@
+```json
+{"action":"read","requests":[{"case":"E17","section":"input","offset":0,"find":"Aripiprazole"}, {"case":"E17","section":"output","offset":0,"find":"{\"best_study_id\""}, {"case":"E115","section":"input","offset":0,"find":"{\"characteristics\""}, {"case":"E115","section":"output","offset":0,"find":"{\"best_study_id\""}]}
+```

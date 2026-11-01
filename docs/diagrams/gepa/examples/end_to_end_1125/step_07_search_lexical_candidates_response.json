@@ -1,0 +1,12 @@
+{
+  "already_returned": true,
+  "error": "page 1 was already returned for route lexical",
+  "has_more": true,
+  "next_page": 2,
+  "page": 1,
+  "page_size": 5,
+  "rank_end": null,
+  "rank_start": null,
+  "route": "lexical",
+  "candidates": []
+}

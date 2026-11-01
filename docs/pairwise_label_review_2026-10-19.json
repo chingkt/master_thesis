@@ -1,0 +1,617 @@
+{
+  "counts": {
+    "confirmed_label_conflict": 3,
+    "likely_label_conflict": 5,
+    "supported_negative": 10,
+    "unresolved": 3
+  },
+  "dataset": ".cache/study_matcher/comparison_optimization/datasets/alessandro-pairwise-hard-1k-withheld-v2",
+  "dataset_modified": false,
+  "decision": "User elected to proceed with exploratory GEPA on the unchanged source labels after preliminary findings.",
+  "limitations": [
+    "Single research review, not independent dual expert adjudication.",
+    "Likely conflicts are reasoned inferences rather than verified cohort linkage.",
+    "Review selected 21 flagged negatives, not an audit establishing the truth of all 1000 labels.",
+    "Training/validation source-ID disjointness does not prove underlying clinical-study disjointness when source groups duplicate or split trials."
+  ],
+  "new_model_calls": 0,
+  "records": [
+    {
+      "candidate_names": [
+        "EUCTR2020-000437-41"
+      ],
+      "candidate_source_study_id": "study:7cff9bf50c9114b923e577ea",
+      "closest_candidate_title": "A clinical study to determine safety, tolerability and efficacy of drug called Evenamide which is taken orally, in patients with treatment resistant schizophrenia with inadequate benefit from their current antipsychotic medication",
+      "confidence": "high",
+      "evidence_and_reasoning": "Different designs: incoming is 28-day placebo-controlled evenamide 7.5/15 mg BID; candidate is six-week rater-blinded three-dose 7.5/15/30 mg BID TRS study. Similar long titles do not identify one trial.",
+      "example_id": "train:query:bibliographic_report:40181",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:40181",
+      "query_title": "A clinical study to determine safety, tolerability and efficacy of drug called Evenamide which is taken orally, in patients with long standing schizophrenia getting inadequate benefit from their current antipsychotic medication",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.9059,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Chai 2013"
+      ],
+      "candidate_source_study_id": "study:ab69ecc50f9e9a4a7675b9ea",
+      "closest_candidate_title": "Control study of women with schizophrenia aripiprazole and risperidone treatment [Google Translate]",
+      "confidence": "moderate",
+      "evidence_and_reasoning": "Incoming: 56 women, eight weeks, Yang/Zhang team in 2012. Candidate: 78 women, eight weeks, Chai/Duan team in 2013. Generic translated titles conceal independently described samples/authors; no unique linking evidence.",
+      "example_id": "train:query:bibliographic_report:26790",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:26790",
+      "query_title": "Control study of female patients with schizophrenia aripiprazole and risperidone treatment [Google Translate]",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.9327,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Kong 2015"
+      ],
+      "candidate_source_study_id": "study:46bfbbf3bb0049d828bea171",
+      "closest_candidate_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响",
+      "confidence": "moderate",
+      "evidence_and_reasoning": "Incoming Zhao 2016 describes 98 participants (49/49). Candidate Kong 2015 describes 87 participants recruited in 2013–2014, with different authors. Shared generic CBT outcomes and six-month duration do not establish common participants.",
+      "example_id": "train:query:bibliographic_report:36707",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:36707",
+      "query_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响观察",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.9643,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Gallant 1971b"
+      ],
+      "candidate_source_study_id": "study:778a1f7f885a74220634bc90",
+      "closest_candidate_title": "Oxilapine versus trifluoperazine",
+      "confidence": "low",
+      "evidence_and_reasoning": "Both records contain only No abstract available, same title and different author/year labels (Denber 1970 versus Bishop/Gallant 1971). Source counts 40 versus 24 are not enough to independently establish identity or difference. Retrieve original reports.",
+      "example_id": "train:query:bibliographic_report:8840",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:8840",
+      "query_title": "Oxilapine versus trifluoperazine",
+      "recommended_future_action": "quarantine pending grouping decision",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 1.0,
+      "verdict": "unresolved"
+    },
+    {
+      "candidate_names": [
+        "Chen 2016k"
+      ],
+      "candidate_source_study_id": "study:19dbece63ec04a63d6da89a9",
+      "closest_candidate_title": "氨磺必利与利培酮治疗首发精神分裂症的疗效对照",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming 2014 Xu/Li/Lu report: 80 first-episode participants, eight weeks. Candidate Chen/Xu/Zhao report recruits May 2014–September 2015 and reports in 2016, with different efficacy results. Temporal and author evidence support separate studies despite same drugs and nominal sample size.",
+      "example_id": "train:query:bibliographic_report:31134",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:31134",
+      "query_title": "国产氨磺必利与利培酮治疗首发精神分裂症的对照研究",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.8696,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Yan 2013c"
+      ],
+      "candidate_source_study_id": "study:760a17183bad9e83863d0c62",
+      "closest_candidate_title": "Control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment [Google Translate]",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming Ouyang-group report recruits June 2009–June 2011. Candidate Yan/Liu/Zhang report recruits June 2011–June 2012 (80 participants). Distinct recruitment windows/teams; identical machine-translated titles are insufficient.",
+      "example_id": "train:query:bibliographic_report:26740",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:26740",
+      "query_title": "Control study of schizophrenia with paliperidone extended release tablets of olanzapine treatment [Google Translate]",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 1.0,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Sun 2008"
+      ],
+      "candidate_source_study_id": "study:3169ec4f2c7cdd880774d8f5",
+      "closest_candidate_title": "A comparative study of quetiapine and risperidone in the treatment of old - men schizophrenia",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming Zhang 2003: 80 first-admission patients, six weeks. Candidate Sun 2008: 68 men over 60, eight weeks, different investigators. Specific population and design differences support separate cohorts.",
+      "example_id": "train:query:bibliographic_report:10731",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:10731",
+      "query_title": "A comparative study between quetiapine and risperidone in the treatment of schizophrenia",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.895,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Zhao 2016d"
+      ],
+      "candidate_source_study_id": "study:f2f8bf38a53b421e1096c818",
+      "closest_candidate_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响观察",
+      "confidence": "moderate",
+      "evidence_and_reasoning": "Reciprocal Kong/Zhao comparison: incoming 2015 trial has 87 participants; candidate 2016 report has 98 with different authors. Similar Chinese title and standard CBT scales are insufficient. Separate metadata issue: Kong aggregate profile says 67 while its abstract says 87.",
+      "example_id": "train:query:bibliographic_report:34208",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:34208",
+      "query_title": "认知行为治疗对精神分裂症患者自我效能感及生活质量的影响",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.9643,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "NCT03055338"
+      ],
+      "candidate_source_study_id": "study:6ba5de68bbb51db3e8c40afb",
+      "closest_candidate_title": "Effects of PDE10A inhibitor MK-8189 in people with an acute episode of schizophrenia: A randomized proof-of-concept clinical trial",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming explicitly reports phase 2a NCT03055338: 90 MK-8189, 89 placebo, 45 risperidone, four weeks, and matching PANSS differences. Candidate article reports these same counts/results and registration. Incoming is grouped under NCT04624243, mentioned only as an underway phase 2b trial in its conclusion. Reassigning a publication is needed; do not merge phase 2a and phase 2b trials.",
+      "example_id": "train:query:bibliographic_report:42526",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:42526",
+      "query_title": "Initial Assessment of the Clinical Profile of the PDE10A Inhibitor MK-8189 in Patients With an Acute Episode of Schizophrenia",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "shared_explicit_registration_on_negative",
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [
+        "shared_explicit_registration_on_negative"
+      ],
+      "shared_registration_ids": [
+        "NCT03055338"
+      ],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/38851166/"
+      ],
+      "split": "train",
+      "title_similarity": 0.5882,
+      "verdict": "confirmed_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "NCT00768326"
+      ],
+      "candidate_source_study_id": "study:90a1ca9686909bbd0deb70f4",
+      "closest_candidate_title": "Efficacy of Lu 31-130 in patients with schizophrenia",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming NCT00770744: Lu 31-130 versus olanzapine, planned N=120, start September 2008. Candidate NCT00768326: three Lu dose arms plus placebo, N=210, start March 2007. These are distinct designs, not just two registration strings.",
+      "example_id": "validation:query:bibliographic_report:16953",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:16953",
+      "query_title": "Efficacy of lu 31-130 in patients with schizophrenia",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "validation",
+      "title_similarity": 1.0,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Denber 1970"
+      ],
+      "candidate_source_study_id": "study:7a6741fc584d37eac853bcdb",
+      "closest_candidate_title": "Oxilapine versus trifluoperazine",
+      "confidence": "low",
+      "evidence_and_reasoning": "Reciprocal Denber/Bishop-Gallant pair; both abstracts are missing placeholders. Same title is insufficient to merge, and different source study names/counts alone are insufficient independent adjudication.",
+      "example_id": "validation:query:bibliographic_report:8845",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "highest_ranked_eligible_distractor",
+      "query_id": "query:bibliographic_report:8845",
+      "query_title": "Oxilapine versus trifluoperazine",
+      "recommended_future_action": "quarantine pending grouping decision",
+      "review_reasons": [
+        "high_title_similarity_on_negative"
+      ],
+      "screening_flags": [
+        "high_title_similarity_on_negative"
+      ],
+      "shared_registration_ids": [],
+      "source_outcome": "correct",
+      "sources": [],
+      "split": "validation",
+      "title_similarity": 1.0,
+      "verdict": "unresolved"
+    },
+    {
+      "candidate_names": [
+        "NCT01136772"
+      ],
+      "candidate_source_study_id": "study:97f88e12fdf07df3d1f7bdb1",
+      "closest_candidate_title": "Cost-Effectiveness of Long-Acting Injectable Paliperidone Palmitate Versus Haloperidol Decanoate in Maintenance Treatment of Schizophrenia",
+      "confidence": "high",
+      "evidence_and_reasoning": "The full primary article identifies the paliperidone data as phase I NCT00073320, indirectly compared with another published depot-pain study. Candidate is ACLAIMS NCT01136772 (N=311, long-term haloperidol versus paliperidone). These are not the same cohort. The saved incoming abstract was too short to establish this without the full article.",
+      "example_id": "train:query:bibliographic_report:33043",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:33043",
+      "query_title": "Comparing Injection Site Pain with Paliperidone Palmitate Versus First-Generation Depot Antipsychotics in Subjects with Schizophrenia",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC4479357/"
+      ],
+      "split": "train",
+      "title_similarity": 0.5683,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Daniel 1999"
+      ],
+      "candidate_source_study_id": "study:5165daa9f187200ed3212296",
+      "closest_candidate_title": "Switching from olanzapine to ziprasidone: an interim analysis of a 6-week study",
+      "confidence": "moderate",
+      "evidence_and_reasoning": "Incoming explicitly pools three 52-week extension cohorts after three six-week switch trials. Candidate group itself includes reports pooling three six-week trials and an olanzapine interim subset. There is plausible overlapping provenance, but a single binary reference cannot cleanly encode pooled parent/extension relationships without a grouping policy. Do not confidently force a negative or merge every parent trial.",
+      "example_id": "train:query:bibliographic_report:16425",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:16425",
+      "query_title": "Long-term changes in weight and plasma lipids during maintenance treatment with ziprasidone",
+      "recommended_future_action": "quarantine pending grouping decision",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/17637612/"
+      ],
+      "split": "train",
+      "title_similarity": 0.3059,
+      "verdict": "unresolved"
+    },
+    {
+      "candidate_names": [
+        "NCT03161249"
+      ],
+      "candidate_source_study_id": "study:262c41314bd14ea038f4ac3e",
+      "closest_candidate_title": "Mobile App-Based Intervention for Adolescents With First-Episode Psychosis: Study Protocol for a Pilot Randomized Controlled Trial",
+      "confidence": "high",
+      "evidence_and_reasoning": "Calvo 2020 group and candidate NCT03161249 describe the same Madrid adolescents aged 14–19, five-module app, treatment-as-usual control and three-month assessments, with overlapping investigators. Protocol gives NCT03161249. No evidence of a separately randomized cohort is supplied. Candidate also includes a PIENSA face-to-face psychoeducation follow-up, which appears to be separate study content and needs independent cleaning.",
+      "example_id": "train:query:bibliographic_report:41929",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:41929",
+      "query_title": "Effectiveness study of a mobile app-based intervention for adolescents with first-episode psychosis: a randomized control trial",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/30804818/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7234476/"
+      ],
+      "split": "train",
+      "title_similarity": 0.7938,
+      "verdict": "likely_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "Calvo 2020"
+      ],
+      "candidate_source_study_id": "study:97a708ae1d9daa3e7efd3bf6",
+      "closest_candidate_title": "Randomized Control Trial of a Mobile App-Based Intervention for Adolescents with First-Episode Psychosis: The Think App",
+      "confidence": "high",
+      "evidence_and_reasoning": "Reciprocal Think App pair. Incoming 2019 app-development/pilot report and candidate 2020 abstracts describe the same five-module intervention and Madrid adolescent pilot. The registered protocol links this program to NCT03161249. Separate source groups are not evidence of distinct trials.",
+      "example_id": "train:query:bibliographic_report:39565",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:39565",
+      "query_title": "Think app: A mobile app-based intervention for adolescents with first-episode psychosis",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/30804818/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7234476/"
+      ],
+      "split": "train",
+      "title_similarity": 0.7767,
+      "verdict": "likely_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "NCT01585493"
+      ],
+      "candidate_source_study_id": "study:5146e768fe9a8e12648439c0",
+      "closest_candidate_title": "CHANGE a randomized clinical trial investigating the effect of a lifestyle coaching intervention on cardiovascular risk in people with schizophrenia and overweight",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming group named CHANGE and candidate NCT01585493 both describe 450 participants, the same three lifestyle-coaching/care-coordination/usual-care arms, same investigators, one-year intervention and one/two-year assessment. The linked published protocol explicitly registers NCT01585493. This looks like conference/protocol/results reports split across source groups.",
+      "example_id": "train:query:bibliographic_report:29605",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:29605",
+      "query_title": "Project change: It is about life. A randomised clinical trial investigating the effect of a systematic intervention for improving the physical health of patients with schizophrenia",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://researchprofiles.ku.dk/en/publications/protocol-for-change-a-randomized-clinical-trial-assessing-lifesty/"
+      ],
+      "split": "train",
+      "title_similarity": 0.6531,
+      "verdict": "likely_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "NCT00177905"
+      ],
+      "candidate_source_study_id": "study:891c50dc6f96369b85b08c6a",
+      "closest_candidate_title": "Physical activity in overweight and obese adults with schizophrenia and schizoaffective disorders",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming and candidate explicitly analyse WAIST baseline activity with matching investigators, measures and highly specific 81%/17%/2% activity distribution. More decisively, the official current NCT00158366 registry record lists candidate NCT00177905 as an obsolete identifier. The source groups distinguish an obsolete/canonical registry alias.",
+      "example_id": "train:query:bibliographic_report:33232",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:33232",
+      "query_title": "Physical activity and sedentary behavior measured objectively and subjectively in overweight and obese adults with schizophrenia or schizoaffective disorders",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00158366",
+        "https://clinicaltrials.gov/study/NCT00177905",
+        "https://pubmed.ncbi.nlm.nih.gov/26528650/"
+      ],
+      "split": "train",
+      "title_similarity": 0.7402,
+      "verdict": "confirmed_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "Lavedan 2008"
+      ],
+      "candidate_source_study_id": "study:1e8d663d3f472f4824f4292f",
+      "closest_candidate_title": "Specificity of genetic markers associated with iloperidone enhanced efficacy response in patients with schizophrenia",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming six-marker iloperidone analysis is registered NCT00254202. Candidate includes the same 28-day iloperidone/ziprasidone/placebo phase III pharmacogenetic program, same investigators, six-marker response patterns and closely matching odds ratios. Different genotyped subset sizes and OCR-damaged doses are not persuasive grounds for a separate trial.",
+      "example_id": "train:query:bibliographic_report:18657",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:18657",
+      "query_title": "Applicability of a genetic signature for enhanced iloperidone efficacy in the treatment of schizophrenia",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/19573479/"
+      ],
+      "split": "train",
+      "title_similarity": 0.6273,
+      "verdict": "likely_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "Mullen 1998"
+      ],
+      "candidate_source_study_id": "study:e143c1c87066a4255df1cfeb",
+      "closest_candidate_title": "Health economic evaluation of quetiapine and risperidone in the QUEST trial",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming explicitly calls itself a supplemental analysis of QUEST at two/four months. Candidate Mullen group contains the primary four-month quetiapine/risperidone QUEST trial and other secondary analyses. N=554 complete PANSS data can be a subset of the larger trial; distinct analysis name/source group does not establish new randomization.",
+      "example_id": "train:query:bibliographic_report:27912",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:27912",
+      "query_title": "Supplemental analysis of the quetiapine experience with safety and tolerability (quest) study",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [],
+      "split": "train",
+      "title_similarity": 0.4881,
+      "verdict": "likely_label_conflict"
+    },
+    {
+      "candidate_names": [
+        "ISRCTN88275061"
+      ],
+      "candidate_source_study_id": "study:9a1453a9e820bc893b8560df",
+      "closest_candidate_title": "Therapeutic alliance in psychological therapy for people with recent onset psychosis who use cannabis",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming belongs to MIDAS/ISRCTN14404480: 327 participants, two arms, up to 26 sessions over one year and 12/24-month outcomes. Candidate ReCAP/ISRCTN88275061: 110 participants, three arms (brief/long/standard), recent-onset psychosis and cannabis, 4.5/9/18-month assessments. Same research team and MI-CBT topic do not identify the same trial.",
+      "example_id": "train:query:bibliographic_report:29829",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:29829",
+      "query_title": "Therapist-client relationships in a psychological therapy trial for psychosis and substance misuse",
+      "recommended_future_action": "retain negative",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://www.sciencedirect.com/science/article/pii/S037687161500201X"
+      ],
+      "split": "train",
+      "title_similarity": 0.5528,
+      "verdict": "supported_negative"
+    },
+    {
+      "candidate_names": [
+        "Fenton 1999"
+      ],
+      "candidate_source_study_id": "study:cffcf9587b8221f0e125fe71",
+      "closest_candidate_title": "Cost-effectiveness of hospital and crisis residential care",
+      "confidence": "high",
+      "evidence_and_reasoning": "Incoming Fenton 2002 economic report and candidate Fenton 1999 conference report both analyse 119 voluntary Montgomery County participants randomized between general hospital and residential crisis care, with six-month costs/symptoms/community tenure. Conference report gives hospital=50 and residential=69. This is a report-level split (source Fenton 2000 versus Fenton 1999), not evidence of independent trials.",
+      "example_id": "train:query:bibliographic_report:8761",
+      "expected_same_study": false,
+      "local_evidence": "Complete prepared packet and original source-study/publication profiles; packet hash remains in frozen dataset.",
+      "mining_rule": "observed_false_positive_training_only",
+      "query_id": "query:bibliographic_report:8761",
+      "query_title": "Cost and cost-effectiveness of hospital vs residential crisis care for patients who have serious mental illness",
+      "recommended_future_action": "correct source association or exclude from binary negative training; do not auto-merge all source studies",
+      "review_reasons": [
+        "mined_negative_requires_source_group_review"
+      ],
+      "screening_flags": [],
+      "shared_registration_ids": [],
+      "source_outcome": "wrong_study_assignment",
+      "sources": [
+        "https://jamanetwork.com/journals/jamapsychiatry/fullarticle/206200"
+      ],
+      "split": "train",
+      "title_similarity": 0.5799,
+      "verdict": "confirmed_label_conflict"
+    }
+  ],
+  "review_date": "2026-10-19",
+  "reviewed_pairs": 21
+}

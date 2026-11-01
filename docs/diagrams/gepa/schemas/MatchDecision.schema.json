@@ -1,0 +1,73 @@
+{
+  "$defs": {
+    "CreateNewDecision": {
+      "description": "Conclude that the publication requires creation of a new study.",
+      "properties": {
+        "decision": {
+          "const": "create_new",
+          "default": "create_new",
+          "title": "Decision",
+          "type": "string"
+        },
+        "evidence_publication_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Publication Ids",
+          "type": "array"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        }
+      },
+      "title": "CreateNewDecision",
+      "type": "object"
+    },
+    "MatchExistingDecision": {
+      "description": "Conclude that the publication belongs to one discovered study.",
+      "properties": {
+        "decision": {
+          "const": "match_existing",
+          "default": "match_existing",
+          "title": "Decision",
+          "type": "string"
+        },
+        "matched_study_id": {
+          "title": "Matched Study Id",
+          "type": "string"
+        },
+        "evidence_publication_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Publication Ids",
+          "type": "array"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "matched_study_id"
+      ],
+      "title": "MatchExistingDecision",
+      "type": "object"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/MatchExistingDecision"
+    },
+    {
+      "$ref": "#/$defs/CreateNewDecision"
+    }
+  ]
+}

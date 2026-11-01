@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study matcher & GEPA · system map</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#14283e;background:#f4f7fb;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}header{padding:23px 30px;background:#11263e;color:white;display:flex;justify-content:space-between;gap:25px;align-items:center}
+h1{font-size:25px;letter-spacing:-.5px;margin:5px 0 8px}header p{color:#c9d7e7;font-size:13px;margin:0;max-width:800px;line-height:1.5}.eyebrow{font-size:11px;color:#8ec8ff;letter-spacing:1.6px;text-transform:uppercase}
+header a{color:#d7e9fc;white-space:nowrap;font-size:13px}main{display:grid;grid-template-columns:265px 1fr;height:calc(100vh - 127px);min-height:650px}aside{border-right:1px solid #d9e2ed;background:white;padding:23px 15px;overflow:auto}
+.navtitle{font-size:11px;letter-spacing:1px;color:#64748b;text-transform:uppercase;padding:0 11px 13px}nav button{width:100%;text-align:left;padding:13px 11px;border:0;background:transparent;border-radius:8px;margin:2px 0;color:#334155;cursor:pointer;font-size:13px;line-height:1.4;display:flex;gap:11px}nav button b{font-size:12px;color:#7c8fa7}nav button.active{background:#eaf3ff;color:#1556a2}nav button.active b{color:#1556a2}nav button:hover{background:#f1f5f9}
+.asidefoot{border-top:1px solid #e2e8f0;margin-top:25px;padding:19px 11px;font-size:12px;line-height:1.7;color:#64748b}.asidefoot a{color:#1d4ed8}.work{min-width:0;display:flex;flex-direction:column;padding:22px 25px 16px;gap:13px}.heading h2{font-size:20px;margin:0 0 6px}.heading p{font-size:12px;color:#64748b;line-height:1.5;margin:0}
+.toolbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap}.controls{display:flex;align-items:center;gap:7px}.controls button,.controls a{border:1px solid #cfdae7;background:white;border-radius:6px;padding:8px 11px;font-size:12px;color:#254469;text-decoration:none;cursor:pointer}#zoomLabel{font-size:11px;color:#64748b;min-width:35px;text-align:center}
+#viewport{overflow:auto;flex:1;min-height:380px;background:white;border:1px solid #d7e0eb;border-radius:10px;position:relative}#diagram{display:block;margin:24px;max-width:none;transform-origin:top left}#loading{position:absolute;top:25px;left:25px;color:#64748b;font-size:13px}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:#64748b}.legend span:before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:5px}.foot{display:flex;justify-content:space-between;color:#64748b;font-size:11px;gap:15px;line-height:1.4}.foot a{color:#1d4ed8}
+@media(max-width:850px){header{padding:18px}header a{display:none}main{grid-template-columns:180px 1fr}aside{padding:15px 6px}.work{padding:16px 12px}h1{font-size:20px}.controls{gap:4px}.controls button,.controls a{padding:7px}}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">Master thesis · visual debugging guide</div><h1>Study matcher & GEPA: follow the data</h1><p>Six views of dataset construction, execution and optimization. Draw.io diagrams with editable source downloads. Content snapshot: 26 October 2026.</p></div><a href="README.md">Read contracts & debugging guide ↗</a></header>
+<main><aside><div class="navtitle">Choose a question</div><nav id="nav"></nav><div class="asidefoot"><strong>Start here</strong><br>Views 1–2: where cases come from.<br>Views 3–5: what each component sees.<br>View 6: find the evidence.<br><br><a href="examples/end_to_end_1125/index.html">Follow one case, end to end ↗</a><br><a href="drawio/gepa_system_map.drawio" download>All six draw.io pages ↓</a><br><a href="examples/actual_training_case.json">Binary task input/output</a><br><a href="examples/reflector_input.txt">Binary reflector request</a></div></aside>
+<section class="work"><div class="heading"><h2 id="title"></h2><p id="subtitle"></p></div><div class="toolbar"><div class="controls"><button id="smaller" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="bigger" aria-label="Zoom in">+</button><button id="fit">Fit width</button><a id="svg" target="_blank">Open SVG ↗</a><a id="source" download>Edit in draw.io ↓</a></div></div><div id="viewport"><div id="loading">Loading local diagram…</div><img id="diagram" alt=""></div><div class="legend"><span style="--c:#2563eb">Dataset</span><span style="--c:#15803d">Process / evaluation</span><span style="--c:#be123c">Upcoming</span></div><div class="foot"><span>Draw.io preview · editable XML source available above.</span><a href="README.md">Field contracts, glossary & source pointers ↗</a></div></section></main>
+<script>
+const views=[
+ {id:'01_original_dataset_lineage',short:'Original dataset lineage',title:'1 · Original setup: dataset lineage',subtitle:'From Alessandro to the 2,000-query sweep, development dataset, reserved-76 replacement and original component/main-agent experiments.'},
+ {id:'02_binary_dataset_lineage',short:'Binary data & four-arm subset',title:'2 · Binary setup: what was selected and omitted?',subtitle:'316 total failures → select 166 comparison failures and add 834 controls. Split within yes/no and failure/control groups; four-arm training uses 200 of 800.'},
+ {id:'03_matcher_runtime',short:'Matcher: tools & comparison',title:'3 · Complete matcher: two comparison interfaces',subtitle:'The main agent searches and decides. Original comparison sees multiple candidates; binary comparison sees one. PDF excerpts are optional and were off in four-arm runs.'},
+ {id:'04_gepa_optimization_loop',short:'GEPA generation & gates',title:'4 · GEPA: from parent to selected prompt',subtitle:'Parent minibatch → analyst/reflector → quality check → paired minibatch → replay → validation → candidate selection. Acceptance does not guarantee promotion.'},
+ {id:'05_analyst_reflector_interfaces',short:'Analyst & reflector payloads',title:'5 · Exactly what crosses each interface',subtitle:'Task input, labels, outputs, feedback, read requests, findings and prompt proposals are different objects. Gold labels stay outside the task call.'},
+ {id:'06_debug_artifact_map',short:'Find artifacts when debugging',title:'6 · Debugging: question → artifact → code',subtitle:'Start with immutable dataset/run receipts. Trace selection, model input, analysis reads, prompt proposals, replay decisions and final paired outcomes.'}
+];
+let current=0,zoom=1;
+const img=document.querySelector('#diagram'),vp=document.querySelector('#viewport');
+const datasetLegend=[['#2563eb','Dataset'],['#15803d','Process / evaluation'],['#be123c','Upcoming']];
+const detailedLegend=[['#2563eb','Data'],['#15803d','Process / tool'],['#9333ea','Model'],['#c2410c','Gate'],['#a16207','Reference / selection'],['#be123c','Upcoming']];
+views.forEach((v,i)=>{const b=document.createElement('button');b.innerHTML=`<b>0${i+1}</b><span>${v.short}</span>`;b.onclick=()=>{current=i;show()};document.querySelector('#nav').appendChild(b)});
+function resize(){img.style.width=Math.round(Math.max(200,vp.clientWidth-48)*zoom)+'px';document.querySelector('#zoomLabel').textContent=Math.round(zoom*100)+'%'}
+function show(){const v=views[current];document.querySelector('.legend').innerHTML=(current<2?datasetLegend:detailedLegend).map(([color,label])=>`<span style="--c:${color}">${label}</span>`).join('');document.querySelector('#title').textContent=v.title;document.querySelector('#subtitle').textContent=v.subtitle;
+ document.querySelectorAll('#nav button').forEach((b,i)=>b.classList.toggle('active',i===current));
+ const path=`previews/${v.id}.drawio.svg`;document.querySelector('#loading').style.display='block';img.alt=v.title+' — draw.io';img.src=path;document.querySelector('#svg').href=path;
+ document.querySelector('#source').href=`drawio/${v.id}.drawio`;zoom=1;resize();vp.scrollTo(0,0)}
+img.onload=()=>{document.querySelector('#loading').style.display='none';resize()};img.onerror=()=>{document.querySelector('#loading').textContent='Preview missing. Open the editable source or see render_receipt.json.'};
+document.querySelector('#smaller').onclick=()=>{zoom=Math.max(.2,zoom/1.25);resize()};document.querySelector('#bigger').onclick=()=>{zoom=Math.min(6,zoom*1.25);resize()};document.querySelector('#fit').onclick=()=>{zoom=1;resize();vp.scrollTo(0,0)};
+window.addEventListener('resize',resize);show();
+</script>
+</body></html>

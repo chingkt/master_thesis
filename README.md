@@ -12,6 +12,12 @@ Each publication point contains a general vector and independently searchable
 participants, intervention, condition, and outcome vectors. These searches can
 be enabled or removed separately for ablation experiments.
 
+For dataset lineage, agent interfaces and GEPA debugging, start with the
+[visual system map](docs/diagrams/gepa/index.html) and its
+[reading guide](docs/diagrams/gepa/README.md). Six diagrams are available in
+Mermaid, PlantUML and editable draw.io formats, with actual saved analyst and
+reflector input/output examples.
+
 The current manager and comparison subagent use the chair-hosted Gemma model
 through LangChain's OpenAI-compatible Chat Completions transport. Set
 `GEMMA_API_KEY`, `GEMMA_BASE_URL`, `MATCHER_LLM_PROVIDER=openai_compatible`, and
@@ -48,24 +54,38 @@ study. Repeated occurrences of one report within the same study are deduplicated
 These choices preserve the matcher's one-publication-to-one-study benchmark
 contract; all exclusions remain available in deterministic audit files.
 
-The manager prompt can be optimized directly with GEPA while keeping the tools,
-comparison subagent, response schema, and 100-study test benchmark fixed. Install
-the optional optimizer dependencies and configure `GEPA_REFLECTION_MODEL` in the
-ignored `.env` before the live optimization command:
+The manager prompt can be optimized directly with GEPA on Alessandro while
+keeping the tools, comparison subagent, and response schema fixed. The
+Alessandro configuration selects 1,000 studies (800 training, 200 validation)
+apart from its existing 100-study MVP sample. Validation balances
+existing-study and new-study cases so a
+prompt that always says `create_new` cannot win on class prevalence alone. The
+sample size is controlled by `optimization_studies` in
+`matcher.alessandro.toml`. Install
+the optional optimizer dependencies and configure
+`GEPA_REFLECTION_MODEL` in the ignored `.env` before the live optimization
+command:
 
 ```bash
 .venv/bin/pip install -r requirements-optimizer.txt
-.venv/bin/python matcher.py optimize-prepare --config matcher.toml
-.venv/bin/python matcher.py optimize-index --config matcher.toml
-.venv/bin/python matcher.py optimize-prompt --config matcher.toml --budget 300
-.venv/bin/python matcher.py optimize-evaluate --config matcher.toml \
-  --optimization-run latest
+.venv/bin/python matcher.py optimize-prepare --config matcher.alessandro.toml
+.venv/bin/python matcher.py optimize-index --config matcher.alessandro.toml
+.venv/bin/python matcher.py optimize-prompt --config matcher.alessandro.toml \
+  --run-id alessandro-manager-1k-v1 --budget 8000
+.venv/bin/python matcher.py optimize-evaluate --config matcher.alessandro.toml \
+  --optimization-run latest --prompt seed
+.venv/bin/python matcher.py optimize-evaluate --config matcher.alessandro.toml \
+  --optimization-run latest --prompt best
 ```
 
-The first command is offline. Indexing uses the embedding API, and optimization
+Preparation is offline. Indexing uses the embedding API, and optimization
 uses both the configured matcher model and the GEPA reflection model. The final
-command evaluates the winning prompt once on the held-out MVP test set and writes
-metrics, visualizations, provenance, token usage, and cost estimates.
+two evaluation commands compare the seed and winning prompts on the same MVP
+test queries and write metrics, visualizations, provenance, token usage, and
+cost estimates. See [the optimization workflow](docs/prompt_optimization.md)
+for the split design, scaling, interpretation, and full-corpus limitations.
+For the separate 2,000-study Alessandro seed sweep used to mine harder cases,
+see [the seed-sweep guide](docs/alessandro_seed_sweep.md).
 
 ## Quick Start
 

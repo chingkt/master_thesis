@@ -1,0 +1,74 @@
+{
+  "changed_source_sha256": {
+    "cli.py": "ac995bdec711980682fe31b2b4af154e2931d3f54ef91b9d094ce492b6eb8ac6",
+    "optimization_analysis.py": "ae187856314c90442bc1a95a283cb99275521933d0063223044627296179e1f1",
+    "optimization_strategy.py": "a77cd6cc50993b0e7cf7f749799570a14069129c458f7d009dce7282777e3726"
+  },
+  "comparison": "analyst disabled versus enabled; both use the repaired runtime",
+  "config": "/Users/kei/master_thesis/matcher.alessandro-manager-only.toml",
+  "config_sha256": "2c88408f96f68fa52243c88203bcd0d34c53bddc9cacbc0f4a36629fd0a1c59c",
+  "controls": {
+    "allowed_replay_regressions": 0,
+    "comparison_subagent": false,
+    "components": [
+      "manager"
+    ],
+    "full_text": false,
+    "iteration_cap": 100,
+    "max_workers": 8,
+    "metric_budget_ceiling": 26000,
+    "minibatch": 8,
+    "optimization_validation": 200,
+    "replay": 16,
+    "train": 800
+  },
+  "date": "2026-10-10",
+  "effective_seed_sha256": "34baa9f36aaa40560e45883edf55086a6c1b510120afc82a2c0ad0dbb9c002b3",
+  "input_sha256": {
+    "train/index_audit.jsonl": "1efefe311dac98fbb5642487366789b4712eba70e658ccfac2fa2729ce18bfbd",
+    "train/manifest.json": "c6c4ea7738b1ce03a3a707e4181aa837b118440ac8c0e6404b3a42b20ea039d7",
+    "train/optimization_examples.jsonl": "1b3533d81e44b3c0b7ae7b30c8bee1c884eb73537c5b6fca6afda567054ca512",
+    "train/publication_profiles.jsonl": "f7ed8570eebf02bf9c4bcbb096daf14ba922d1ec023584809383cb47f64592c1",
+    "train/retrieval_audit.jsonl": "0c18250c4d268b957130ea94acecae827ef817159e9ec6635b88795fd54b7560",
+    "train/study_profiles.jsonl": "31a6c7cb006fbab7a4587bc192b3b5927b1da00550ed1b4222f12bf8b4779e8d",
+    "validation/index_audit.jsonl": "a598dedefa57cdb060c37fd8ef3ce2e178fce2d708fb8b94bd4d9b6e5b4afe4b",
+    "validation/manifest.json": "48320f3434c8de0716619522d6e1ce1fed525de786ebbd1d7e77d68dac93d297",
+    "validation/optimization_examples.jsonl": "d56b308a940cea5cd4e24b5d3250306f1d46f5a83f2b347d289f2ff8dc259992",
+    "validation/publication_profiles.jsonl": "f7ed8570eebf02bf9c4bcbb096daf14ba922d1ec023584809383cb47f64592c1",
+    "validation/retrieval_audit.jsonl": "07711c45f23ccafae9a3ef7a652b520b37e289742030bdbc8a7ef947b1f4c052",
+    "validation/study_profiles.jsonl": "31a6c7cb006fbab7a4587bc192b3b5927b1da00550ed1b4222f12bf8b4779e8d"
+  },
+  "runs": [
+    {
+      "analysis_enabled": false,
+      "run_id": "alessandro-manager-c1-analyst-off-v7"
+    },
+    {
+      "analysis_enabled": true,
+      "run_id": "alessandro-manager-c1-analyst-on-v7"
+    }
+  ],
+  "scope": "Optimization-validation is reused for selection and provides exploratory results only. An independent, separately specified Alessandro evaluation is needed for promotion. Keep Cochrane reserved. A single on/off pair does not isolate stochastic variation.",
+  "seed_source": "/Users/kei/master_thesis/.cache/study_matcher/prompt_optimization/runs/alessandro-manager-direct-c8-analyst-v6/best_prompt.txt",
+  "seed_source_sha256": "e00a553e22ffbda04254d283a73f2de9ed2429dad9b4790a650c53dc02348d92",
+  "status": "prepared_not_launched",
+  "verification": {
+    "live_artifacts": ".cache/study_matcher/development_checks/artifact-analyst-v7-reliability",
+    "live_interface_errors": 0,
+    "live_llm_calls": [
+      3,
+      2
+    ],
+    "live_model_usage": {
+      "cost": 0.0,
+      "input_tokens": 98083,
+      "output_tokens": 1686
+    },
+    "live_reports_complete": 2,
+    "new_embeddings": 0,
+    "new_matcher_calls": 0,
+    "saved_analyst_reports_recovered": 36,
+    "saved_writer_responses_recovered": 14,
+    "tests_passed": 140
+  }
+}

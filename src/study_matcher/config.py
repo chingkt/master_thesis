@@ -60,6 +60,7 @@ class SampleConfig:
     seed: str
     multi_studies: int
     singleton_studies: int
+    exclusion_manifests: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -98,6 +99,8 @@ class AgentConfig:
     timeout_seconds: float
     max_retries: int
     evaluation_workers: int
+    comparison_enabled: bool = True
+    comparison_mode: str = "list"
 
 
 @dataclass(frozen=True)
@@ -132,6 +135,7 @@ class EvidenceConfig:
     minimum_create_new_search_depth: int
     minimum_candidates_to_inspect: int
     require_comparison_for_create_new: bool
+    full_text_enabled: bool
     full_text_max_snippets: int
     full_text_excerpt_chars: int
     full_text_max_pages: int
@@ -147,16 +151,37 @@ class FailureAnalysisConfig:
 class PromptOptimizationConfig:
     name: str
     seed: str
+    source_sample: str | None
+    source_run: str | None
     train_studies: int
     validation_studies: int
+    validation_existing_fraction: float | None
     reflection_model: str
     max_metric_calls: int
     max_candidate_proposals: int
     max_workers: int
     reflection_minibatch_size: int
+    require_full_train_coverage: bool
     skip_perfect_score: bool
     cache_evaluation: bool
     max_prompt_chars: int
+    feedback_mode: str = "evidence"
+    feedback_max_chars: int = 12000
+    reviewed_feedback_path: Path | None = None
+    regression_replay_size: int = 0
+    regression_max_regressions: int = 0
+    failure_analysis_enabled: bool = False
+    failure_analysis_max_calls: int = 6
+    failure_analysis_max_read_chars: int = 100000
+    failure_analysis_page_chars: int = 16000
+    reflection_reasoning_effort: str | None = None
+    reflection_max_output_tokens: int = 16384
+    analyst_reasoning_effort: str | None = None
+    analyst_max_output_tokens: int = 16384
+
+    @property
+    def total_studies(self) -> int:
+        return self.train_studies + self.validation_studies
 
 
 @dataclass(frozen=True)
@@ -237,6 +262,35 @@ def load_config(path: str | Path) -> MatcherConfig:
     evidence = raw.get("evidence") or {}
     failure_analysis = raw.get("failure_analysis") or {}
     prompt_optimization = raw.get("prompt_optimization") or {}
+    if "optimization_studies" in prompt_optimization:
+        if (
+            "train_studies" in prompt_optimization
+            or "validation_studies" in prompt_optimization
+        ):
+            raise ValueError(
+                "Set either optimization_studies with validation_fraction or "
+                "train_studies with validation_studies, not both"
+            )
+        total_studies = int(prompt_optimization["optimization_studies"])
+        validation_fraction = float(
+            prompt_optimization.get("validation_fraction", 0.2)
+        )
+        if total_studies < 2 or not 0 < validation_fraction < 1:
+            raise ValueError(
+                "Prompt optimization needs at least two studies and a "
+                "validation_fraction between 0 and 1"
+            )
+        validation_studies = int(total_studies * validation_fraction + 0.5)
+        if not 0 < validation_studies < total_studies:
+            raise ValueError(
+                "validation_fraction must allocate at least one study to each split"
+            )
+        train_studies = total_studies - validation_studies
+    else:
+        if "validation_fraction" in prompt_optimization:
+            raise ValueError("validation_fraction requires optimization_studies")
+        train_studies = int(prompt_optimization.get("train_studies", 120))
+        validation_studies = int(prompt_optimization.get("validation_studies", 30))
     cost = raw.get("cost") or {}
     pdf_value = _expand(paths.get("pdf_store_dir", "")).strip()
     dataset_input_value = _expand(dataset.get("input_path", "")).strip()
@@ -268,6 +322,10 @@ def load_config(path: str | Path) -> MatcherConfig:
             seed=str(sample.get("seed", "study-matcher-mvp-v1")),
             multi_studies=int(sample.get("multi_studies", 80)),
             singleton_studies=int(sample.get("singleton_studies", 20)),
+            exclusion_manifests=tuple(
+                _path(base, str(value))
+                for value in sample.get("exclusion_manifests", [])
+            ),
         ),
         embedding=EmbeddingConfig(
             provider=str(embedding.get("provider", "openai")),
@@ -308,6 +366,8 @@ def load_config(path: str | Path) -> MatcherConfig:
             timeout_seconds=float(agent.get("timeout_seconds", 120)),
             max_retries=int(agent.get("max_retries", 2)),
             evaluation_workers=int(agent.get("evaluation_workers", 1)),
+            comparison_enabled=bool(agent.get("comparison_enabled", True)),
+            comparison_mode=str(agent.get("comparison_mode", "list")),
         ),
         retrieval=RetrievalConfig(
             dense_enabled=bool(retrieval.get("dense_enabled", True)),
@@ -341,6 +401,7 @@ def load_config(path: str | Path) -> MatcherConfig:
             require_comparison_for_create_new=bool(
                 evidence.get("require_comparison_for_create_new", True)
             ),
+            full_text_enabled=bool(evidence.get("full_text_enabled", True)),
             full_text_max_snippets=int(evidence.get("full_text_max_snippets", 3)),
             full_text_excerpt_chars=int(
                 evidence.get("full_text_excerpt_chars", 1200)
@@ -358,9 +419,18 @@ def load_config(path: str | Path) -> MatcherConfig:
             seed=str(
                 prompt_optimization.get("seed", "study-matcher-prompt-opt-v1")
             ),
-            train_studies=int(prompt_optimization.get("train_studies", 120)),
-            validation_studies=int(
-                prompt_optimization.get("validation_studies", 30)
+            source_sample=str(prompt_optimization["source_sample"])
+            if prompt_optimization.get("source_sample")
+            else None,
+            source_run=str(prompt_optimization["source_run"])
+            if prompt_optimization.get("source_run")
+            else None,
+            train_studies=train_studies,
+            validation_studies=validation_studies,
+            validation_existing_fraction=(
+                float(prompt_optimization["validation_existing_fraction"])
+                if "validation_existing_fraction" in prompt_optimization
+                else None
             ),
             reflection_model=_expand(
                 prompt_optimization.get(
@@ -377,6 +447,9 @@ def load_config(path: str | Path) -> MatcherConfig:
             reflection_minibatch_size=int(
                 prompt_optimization.get("reflection_minibatch_size", 3)
             ),
+            require_full_train_coverage=bool(
+                prompt_optimization.get("require_full_train_coverage", False)
+            ),
             skip_perfect_score=bool(
                 prompt_optimization.get("skip_perfect_score", True)
             ),
@@ -386,6 +459,22 @@ def load_config(path: str | Path) -> MatcherConfig:
             max_prompt_chars=int(
                 prompt_optimization.get("max_prompt_chars", 16000)
             ),
+            feedback_mode=str(prompt_optimization.get("feedback_mode", "evidence")),
+            feedback_max_chars=int(prompt_optimization.get("feedback_max_chars", 12000)),
+            reviewed_feedback_path=(
+                (config_path.parent / _expand(prompt_optimization["reviewed_feedback_path"])).resolve()
+                if prompt_optimization.get("reviewed_feedback_path") else None
+            ),
+            regression_replay_size=int(prompt_optimization.get("regression_replay_size", 0)),
+            regression_max_regressions=int(prompt_optimization.get("regression_max_regressions", 0)),
+            failure_analysis_enabled=bool(prompt_optimization.get("failure_analysis_enabled", False)),
+            failure_analysis_max_calls=int(prompt_optimization.get("failure_analysis_max_calls", 6)),
+            failure_analysis_max_read_chars=int(prompt_optimization.get("failure_analysis_max_read_chars", 100000)),
+            failure_analysis_page_chars=int(prompt_optimization.get("failure_analysis_page_chars", 16000)),
+            reflection_reasoning_effort=prompt_optimization.get("reflection_reasoning_effort"),
+            reflection_max_output_tokens=int(prompt_optimization.get("reflection_max_output_tokens", 16384)),
+            analyst_reasoning_effort=prompt_optimization.get("analyst_reasoning_effort"),
+            analyst_max_output_tokens=int(prompt_optimization.get("analyst_max_output_tokens", 16384)),
         ),
         cost=CostConfig(
             currency=str(cost.get("currency", "USD")),
@@ -421,6 +510,8 @@ def load_config(path: str | Path) -> MatcherConfig:
         raise ValueError("Agent max_steps and default_top_k must be positive")
     if result.agent.comparison_max_attempts < 1:
         raise ValueError("agent.comparison_max_attempts must be positive")
+    if result.agent.comparison_mode not in {"list", "pairwise"}:
+        raise ValueError("agent.comparison_mode must be list or pairwise")
     if result.agent.provider.casefold() == "openai_compatible":
         if not result.agent.base_url:
             raise ValueError("OpenAI-compatible agents require agent.base_url")
@@ -479,6 +570,23 @@ def load_config(path: str | Path) -> MatcherConfig:
     )
     if any(value <= 0 for value in optimization_counts):
         raise ValueError("Prompt-optimization split counts must be positive")
+    if bool(result.prompt_optimization.source_sample) != bool(
+        result.prompt_optimization.source_run
+    ):
+        raise ValueError("source_sample and source_run must be configured together")
+    existing_fraction = result.prompt_optimization.validation_existing_fraction
+    if existing_fraction is not None:
+        existing_count = int(
+            result.prompt_optimization.validation_studies * existing_fraction + 0.5
+        )
+        if (
+            not 0 < existing_fraction < 1
+            or not 0 < existing_count < result.prompt_optimization.validation_studies
+        ):
+            raise ValueError(
+                "validation_existing_fraction must allocate at least one "
+                "existing and one new study to validation"
+            )
     if result.prompt_optimization.max_metric_calls <= 0:
         raise ValueError("Prompt-optimization max_metric_calls must be positive")
     if result.prompt_optimization.max_candidate_proposals <= 0:
@@ -489,6 +597,26 @@ def load_config(path: str | Path) -> MatcherConfig:
         raise ValueError("Prompt-optimization reflection_minibatch_size must be positive")
     if result.prompt_optimization.max_prompt_chars < 1000:
         raise ValueError("Prompt-optimization max_prompt_chars must be at least 1000")
+    if result.prompt_optimization.feedback_mode not in {"summary", "evidence"}:
+        raise ValueError("Prompt-optimization feedback_mode must be summary or evidence")
+    if result.prompt_optimization.feedback_max_chars < 2000:
+        raise ValueError("Prompt-optimization feedback_max_chars must be at least 2000")
+    if result.prompt_optimization.reflection_reasoning_effort not in {None, "none", "minimal", "low", "medium", "high"}:
+        raise ValueError("Invalid reflection_reasoning_effort")
+    if not 512 <= result.prompt_optimization.reflection_max_output_tokens <= 65536:
+        raise ValueError("reflection_max_output_tokens must be between 512 and 65536")
+    if result.prompt_optimization.analyst_reasoning_effort not in {None, "none", "minimal", "low", "medium", "high"}:
+        raise ValueError("Invalid analyst_reasoning_effort")
+    if not 512 <= result.prompt_optimization.analyst_max_output_tokens <= 65536:
+        raise ValueError("analyst_max_output_tokens must be between 512 and 65536")
+    if not 2 <= result.prompt_optimization.failure_analysis_max_calls <= 20:
+        raise ValueError("failure_analysis_max_calls must be between 2 and 20")
+    if not 2000 <= result.prompt_optimization.failure_analysis_page_chars <= result.prompt_optimization.failure_analysis_max_read_chars <= 500000:
+        raise ValueError("Require 2000 <= failure_analysis_page_chars <= failure_analysis_max_read_chars <= 500000")
+    if result.prompt_optimization.regression_replay_size < 0:
+        raise ValueError("Prompt-optimization regression_replay_size cannot be negative")
+    if not 0 <= result.prompt_optimization.regression_max_regressions <= result.prompt_optimization.regression_replay_size:
+        raise ValueError("regression_max_regressions must be between zero and regression_replay_size")
     rates = (
         result.cost.llm_input_usd_per_million,
         result.cost.llm_cached_input_usd_per_million,

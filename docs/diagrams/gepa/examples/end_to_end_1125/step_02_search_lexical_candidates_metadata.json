@@ -1,0 +1,20 @@
+{
+  "tool": "search_lexical_candidates",
+  "sequence": 2,
+  "request_producer": "Main-agent LLM supplies the tool arguments.",
+  "response_producer": "Program code: no LLM generates this response",
+  "response_provenance": "Tool response envelope reconstructed from saved result and diagnostics; audit-only returned_study_count is excluded. Not a provider HTTP response.",
+  "implicit_input": "The tool implementation already has the current query publication and runtime configuration; these are not repeated in the model-generated arguments.",
+  "diagnostics": {
+    "already_returned": false,
+    "error": null,
+    "has_more": true,
+    "next_page": 2,
+    "page": 1,
+    "page_size": 5,
+    "rank_end": 5,
+    "rank_start": 1,
+    "returned_study_count": 5,
+    "route": "lexical"
+  }
+}

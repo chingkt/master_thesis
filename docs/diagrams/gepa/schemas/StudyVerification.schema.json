@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "description": "One publication versus one study; false includes unsupported identity.",
+  "properties": {
+    "same_study": {
+      "title": "Same Study",
+      "type": "boolean"
+    },
+    "insufficient_evidence": {
+      "title": "Insufficient Evidence",
+      "type": "boolean"
+    },
+    "rationale": {
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "supporting_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supporting Evidence",
+      "type": "array"
+    },
+    "conflicting_evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Conflicting Evidence",
+      "type": "array"
+    },
+    "evidence_publication_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Publication Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "same_study",
+    "insufficient_evidence",
+    "rationale",
+    "supporting_evidence",
+    "conflicting_evidence",
+    "evidence_publication_ids"
+  ],
+  "title": "StudyVerification",
+  "type": "object"
+}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from functools import lru_cache
 from typing import Any, Callable
 
 from pypdf import PdfReader
@@ -32,7 +33,8 @@ def evidence_coverage_report(trace: Any, config: EvidenceConfig) -> dict[str, An
     inspected = set(getattr(trace, "inspected_study_ids", set())) & disclosed
     compared = set(getattr(trace, "compared_study_ids", set())) & disclosed
     required_inspections = min(config.minimum_candidates_to_inspect, len(disclosed))
-    comparison_required = config.require_comparison_for_create_new and bool(inspected)
+    comparison_enabled = getattr(trace, "comparison_enabled", True)
+    comparison_required = comparison_enabled and config.require_comparison_for_create_new and bool(inspected)
     checks = {
         "coverage_check_called": int(
             getattr(trace, "evidence_coverage_calls", 0)
@@ -50,6 +52,7 @@ def evidence_coverage_report(trace: Any, config: EvidenceConfig) -> dict[str, An
     }
     return {
         "schema_version": EVIDENCE_COVERAGE_SCHEMA_VERSION,
+        "comparison_mode": "subagent" if comparison_enabled else "manager_direct",
         "sufficient_for_create_new": all(checks.values()),
         "checks": checks,
         "maximum_search_depth": max(search_depths, default=0),
@@ -64,6 +67,16 @@ def evidence_coverage_report(trace: Any, config: EvidenceConfig) -> dict[str, An
             name for name, satisfied in checks.items() if not satisfied
         ),
     }
+
+
+@lru_cache(maxsize=4096)
+def _verified_file_digest(path: str, size: int, modified: int, changed: int) -> str:
+    # Stat values are part of the cache key so modified files are rechecked.
+    digest = sha256_file(Path(path))
+    current = Path(path).stat()
+    if (current.st_size, current.st_mtime_ns, current.st_ctime_ns) != (size, modified, changed):
+        raise OSError("PDF changed during integrity verification")
+    return digest
 
 
 def _resolve_pdf_path(
@@ -89,6 +102,15 @@ def _resolve_pdf_path(
     expected_size = local_pdf.get("size_bytes")
     if expected_size is not None and candidate.stat().st_size != int(expected_size):
         return None, local_pdf, "pdf_size_mismatch"
+    expected_hash = local_pdf.get("sha256")
+    if expected_hash:
+        try:
+            stat = candidate.stat()
+            actual = _verified_file_digest(str(candidate), stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+            if actual != expected_hash:
+                return None, local_pdf, "pdf_hash_mismatch"
+        except OSError:
+            return None, local_pdf, "pdf_read_error"
     return candidate, local_pdf, None
 
 

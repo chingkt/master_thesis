@@ -1,0 +1,64 @@
+{
+  "documentation_date": "2026-10-26",
+  "gallery_updated": "2026-11-01",
+  "gallery_format": "drawio",
+  "views": 6,
+  "gallery_views_checked": 6,
+  "markdown_links_checked": 89,
+  "source_snapshot_matches": true,
+  "dataset_counts_match_manifests": true,
+  "actual_training_example_hash_matches": true,
+  "analyst_forwarding_filter_verified": true,
+  "native_shapes_and_edges_verified": true,
+  "binary_layout": {
+    "nodes_including_title": 17,
+    "arrows": 20,
+    "box_overlaps": 0,
+    "arrow_box_collisions": 0,
+    "arrow_crossings": 0,
+    "label_collisions": 0
+  },
+  "original_layout": {
+    "nodes_including_title": 13,
+    "arrows": 15,
+    "box_overlaps": 0,
+    "arrow_box_collisions": 0,
+    "arrow_crossings": 0,
+    "label_collisions": 0
+  },
+  "matcher_layout": {
+    "nodes_including_title": 14,
+    "arrows": 20,
+    "box_overlaps": 0,
+    "arrow_box_collisions": 0,
+    "arrow_crossings": 0,
+    "label_collisions": 0
+  },
+  "optimization_layout": {
+    "nodes_including_title": 16,
+    "arrows": 21,
+    "box_overlaps": 0,
+    "arrow_box_collisions": 0,
+    "arrow_crossings": 0,
+    "label_collisions": 0
+  },
+  "interfaces_layout": {
+    "nodes_including_title": 15,
+    "arrows": 18,
+    "box_overlaps": 0,
+    "arrow_box_collisions": 0,
+    "arrow_crossings": 0,
+    "label_collisions": 0
+  },
+  "debug_layout": {
+    "nodes_including_title": 11,
+    "arrows": 11,
+    "box_overlaps": 0,
+    "arrow_box_collisions": 0,
+    "arrow_crossings": 0,
+    "label_collisions": 0
+  },
+  "new_model_calls": 0,
+  "new_embedding_calls": 0,
+  "runtime_or_dataset_changes": false
+}

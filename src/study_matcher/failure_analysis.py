@@ -12,7 +12,7 @@ from .retrieval import merge_independent_rankings
 from .vector_store import StudyVectorStore, collection_name
 
 
-FAILURE_ANALYSIS_SCHEMA_VERSION = "1.3"
+FAILURE_ANALYSIS_SCHEMA_VERSION = "1.4"
 
 
 def _by_id(rows: Iterable[dict[str, Any]], key: str) -> dict[str, dict[str, Any]]:
@@ -263,10 +263,15 @@ def normalize_trace(
                 inspected.setdefault(study_id, []).append(sequence)
                 for publication in (details.get("result") or {}).get("publications") or []:
                     disclosed_publications.add(str(publication.get("publication_id")))
-        elif tool == "compare_candidate_studies":
+        elif tool in {"compare_candidate_studies", "verify_candidate_study"}:
             arguments = details.get("arguments") or {}
             result = details.get("result") if isinstance(details.get("result"), dict) else {}
-            for candidate in (details.get("input") or {}).get("candidate_studies") or []:
+            from .pairwise_contract import packet_studies, legacy_diagnostic_result
+            if tool == "verify_candidate_study":
+                sid = arguments.get("study_id")
+                arguments = {**arguments, "study_ids": [sid] if sid else []}
+                result = legacy_diagnostic_result(result, sid)
+            for candidate in packet_studies(details.get("input") or {}):
                 study_id = str(candidate.get("study_id"))
                 inspected.setdefault(study_id, []).append(sequence)
                 for publication in candidate.get("publications") or []:
@@ -298,6 +303,13 @@ def normalize_trace(
         value for value in target_comparison_attempts if value["available"]
     ]
     target_comparison = target_comparisons[-1] if target_comparisons else None
+    searched_route_depths: dict[str, int] = {}
+    for search in search_events:
+        if search["route"]:
+            route = str(search["route"])
+            searched_route_depths[route] = max(
+                searched_route_depths.get(route, 0), search["requested_depth"]
+            )
     target_comparison_error = (
         (target_comparison_attempts[-1].get("result") or {}).get("error_type")
         if target_comparison_attempts and not target_comparison_attempts[-1]["available"]
@@ -323,6 +335,7 @@ def normalize_trace(
         "maximum_requested_rank": max(
             (value["requested_depth"] for value in search_events), default=0
         ),
+        "searched_route_depths": searched_route_depths,
         "search_sequences": [value["sequence"] for value in search_events],
         "disclosed_study_ids": sorted(disclosed_studies),
         "target_disclosed": expected in disclosed_studies if expected is not None else None,
@@ -431,7 +444,20 @@ def classify_case(
     query_id = str(query["query_id"])
     expected_study_id = query.get("expected_study_id")
     normalized = normalize_trace(trace, expected_study_id=expected_study_id)
+    target_candidate = next(
+        (
+            candidate
+            for candidate in retrieval_record.get("ranked_candidates") or []
+            if str(candidate.get("study_id")) == str(expected_study_id)
+        ),
+        None,
+    )
+    target_route_ranks = {
+        str(route): int(rank)
+        for route, rank in ((target_candidate or {}).get("route_ranks") or {}).items()
+    }
     outcome = _outcome(query, prediction)
+    comparison_enabled = (prediction.get("tool_usage") or {}).get("comparison_enabled", True)
     decision = prediction.get("decision") or {}
     evidence_ids = [str(value) for value in decision.get("evidence_publication_ids") or []]
     invalid_evidence_ids = sorted(
@@ -500,15 +526,37 @@ def classify_case(
             elif normalized["search_call_count"] == 0:
                 primary_cause = "search_orchestration_failure"
                 subtype = "manager_did_not_search"
-            elif normalized["maximum_requested_rank"] < int(target_rank):
-                primary_cause = "search_orchestration_failure"
-                subtype = "insufficient_search_depth"
             elif not normalized["target_disclosed"]:
-                primary_cause = "retrieval_failure"
-                subtype = "target_disclosure_inconsistency"
+                searched_depths = normalized["searched_route_depths"]
+                if target_route_ranks:
+                    if any(
+                        searched_depths.get(route, 0) >= rank
+                        for route, rank in target_route_ranks.items()
+                        if route in searched_depths
+                    ):
+                        primary_cause = "retrieval_failure"
+                        subtype = "target_disclosure_inconsistency"
+                    elif any(
+                        route not in searched_depths and rank <= agent_max_search_depth
+                        for route, rank in target_route_ranks.items()
+                    ):
+                        primary_cause = "search_orchestration_failure"
+                        subtype = "relevant_search_route_not_called"
+                    else:
+                        primary_cause = "search_orchestration_failure"
+                        subtype = "insufficient_search_depth"
+                elif normalized["maximum_requested_rank"] < int(target_rank):
+                    primary_cause = "search_orchestration_failure"
+                    subtype = "insufficient_search_depth"
+                else:
+                    primary_cause = "retrieval_failure"
+                    subtype = "target_disclosure_inconsistency"
             elif not normalized["target_inspected"]:
                 primary_cause = "candidate_inspection_failure"
                 subtype = "target_not_inspected"
+            elif not comparison_enabled:
+                primary_cause = "final_decision_failure"
+                subtype = "manager_direct_identity_error"
             elif normalized["target_comparison_error_type"]:
                 primary_cause = "comparison_failure"
                 subtype = normalized["target_comparison_error_type"]
@@ -540,6 +588,9 @@ def classify_case(
                 if not inspected:
                     primary_cause = "final_decision_failure"
                     subtype = "premature_false_match"
+                elif comparison is None and not comparison_enabled:
+                    primary_cause = "final_decision_failure"
+                    subtype = "manager_direct_false_match"
                 elif comparison is None:
                     primary_cause = "candidate_inspection_failure"
                     subtype = "insufficient_verification"
@@ -592,9 +643,11 @@ def classify_case(
         "evidence": {
             "target_indexed_companion_ids": index_record.get("indexed_companion_ids") or [],
             "target_rank": retrieval_record.get("target_rank"),
+            "target_route_ranks": target_route_ranks,
             "target_score": retrieval_record.get("target_score"),
             "maximum_requested_top_k": normalized["maximum_requested_top_k"],
             "maximum_requested_rank": normalized["maximum_requested_rank"],
+            "searched_route_depths": normalized["searched_route_depths"],
             "target_disclosed": normalized["target_disclosed"],
             "target_inspected": normalized["target_inspected"],
             "target_compared": normalized["target_compared"],
@@ -721,8 +774,57 @@ def diagnose_run(
     retrieval_records = audit_retrieval(
         queries, publications, store, audit_top_k=depth
     )
+    return _write_diagnosis(
+        config, run_dir, queries, predictions, traces, index_records,
+        retrieval_records, depth=depth, audit_source="fresh",
+    )
+
+
+def reclassify_saved_audits(config: MatcherConfig, run_dir: Path) -> dict[str, Any]:
+    """Apply current classification rules to saved audits without contacting Qdrant."""
+    queries = list(read_jsonl(config.sample_dir / "benchmark_queries.jsonl"))
+    manifest_path = run_dir / "run_manifest.json"
+    if manifest_path.is_file():
+        selected_ids = {str(value) for value in read_json(manifest_path).get("query_ids") or []}
+        if selected_ids:
+            queries = [row for row in queries if str(row["query_id"]) in selected_ids]
+    predictions = _by_id(read_jsonl(run_dir / "predictions.jsonl"), "query_id")
+    trace_path = run_dir / "traces.jsonl"
+    traces = _by_id(read_jsonl(trace_path), "query_id") if trace_path.is_file() else predictions
+    index_records = list(read_jsonl(run_dir / "index_audit.jsonl"))
+    retrieval_records = list(read_jsonl(run_dir / "retrieval_audit.jsonl"))
+    depth = int(retrieval_records[0]["audit_top_k"])
+    if any(int(record["audit_top_k"]) != depth for record in retrieval_records):
+        raise ValueError("Saved retrieval audit has inconsistent depths")
+    return _write_diagnosis(
+        config, run_dir, queries, predictions, traces, index_records,
+        retrieval_records, depth=depth, audit_source="saved",
+    )
+
+
+def _write_diagnosis(
+    config: MatcherConfig,
+    run_dir: Path,
+    queries: Sequence[dict[str, Any]],
+    predictions: dict[str, dict[str, Any]],
+    traces: dict[str, dict[str, Any]],
+    index_records: list[dict[str, Any]],
+    retrieval_records: list[dict[str, Any]],
+    *,
+    depth: int,
+    audit_source: str,
+) -> dict[str, Any]:
     index_by_query = _by_id(index_records, "query_id")
     retrieval_by_query = _by_id(retrieval_records, "query_id")
+    expected_ids = {str(query["query_id"]) for query in queries}
+    for label, rows in (
+        ("predictions", predictions),
+        ("index audit", index_by_query),
+        ("retrieval audit", retrieval_by_query),
+    ):
+        missing = expected_ids - rows.keys()
+        if missing:
+            raise ValueError(f"Missing {label} for {len(missing)} queries")
     cases = [
         classify_case(
             query,
@@ -759,8 +861,15 @@ def diagnose_run(
     adjudication_template_path = run_dir / "manual_adjudication_template.jsonl"
     write_jsonl(adjudication_template_path, adjudication_rows)
     adjudication_path = run_dir / "manual_adjudication.jsonl"
-    if not adjudication_path.exists():
-        write_jsonl(adjudication_path, adjudication_rows)
+    if adjudication_path.exists():
+        existing_adjudications = _by_id(read_jsonl(adjudication_path), "query_id")
+        adjudication_rows = [
+            {**row, **existing_adjudications.get(row["query_id"], {}),
+             "automatic_primary_cause": row["automatic_primary_cause"],
+             "automatic_subtype": row["automatic_subtype"]}
+            for row in adjudication_rows
+        ]
+    write_jsonl(adjudication_path, adjudication_rows)
     input_paths = [
         config.sample_dir / "benchmark_queries.jsonl",
         config.sample_dir / "study_profiles.jsonl",
@@ -792,6 +901,7 @@ def diagnose_run(
         "config_hash": config.config_hash,
         "qdrant_collection": collection_name(config),
         "audit_top_k": depth,
+        "audit_source": audit_source,
         "input_sha256": {
             stable_path(path): sha256_file(path) for path in input_paths if path.is_file()
         },

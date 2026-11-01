@@ -1,0 +1,8 @@
+{
+  "tool": "check_evidence_coverage",
+  "sequence": 11,
+  "request_producer": "Main-agent LLM supplies the tool arguments.",
+  "response_producer": "Program code: no LLM generates this response",
+  "response_provenance": "Extracted directly from the saved tool result.",
+  "implicit_input": "The tool implementation already has the current query publication and runtime configuration; these are not repeated in the model-generated arguments."
+}

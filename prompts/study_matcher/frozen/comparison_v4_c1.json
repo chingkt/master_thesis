@@ -1,0 +1,10 @@
+{
+  "frozen_on": "2026-10-15",
+  "source_run": "alessandro-comparison-v4-both-high-20261014-221321",
+  "source_proposal": 5,
+  "candidate": "C1",
+  "sha256": "cd2148fe45b98b9e7d4a71ccc8f3e082b1d9d1af972337bff4f400174b5d5a7a",
+  "validation_accuracy": 0.84,
+  "validation_utility": 0.725,
+  "status": "frozen experimental component; not independently validated"
+}

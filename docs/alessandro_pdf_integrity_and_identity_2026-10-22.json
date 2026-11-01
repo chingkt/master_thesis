@@ -1,0 +1,41 @@
+{
+  "complete": true,
+  "current_pdf_files": 30166,
+  "expected": 31054,
+  "invalid_files": {
+    "29047": "PDF body contains HTTP-style chunk framing; existing reader returns pdf_parse_error",
+    "29057": "PDF body contains HTTP-style chunk framing; existing reader returns pdf_parse_error",
+    "35925": "ZIP container containing an RTF manuscript, not a PDF",
+    "4022": "HTML, not a PDF",
+    "922": "HTML, not a PDF"
+  },
+  "inventory_matches_frozen_mapping": true,
+  "manual_review": {
+    "184": {
+      "finding": "The expected pipotiazine article title and author appear in the lower half of the first page, below another abstract. Automated title-token matching undercounted the title.",
+      "pdf_path": "/Users/kei/master_thesis/.cache/pdf_stores/alessandro_pdfs/184.pdf",
+      "publication_id": "bibliographic_report:184",
+      "sha256": "24b54142a26b4ae92ed74b0eab1ec9054b5d24d7900b3508ab87b507bf366021",
+      "status": "visually_supported"
+    },
+    "633": {
+      "finding": "First page is a Spanish translation; its Part II heading concerns ventricular enlargement, clinical relationships and treatment results, and authors match the dataset. Automated English-title matching is insufficient here; no mismatch established.",
+      "pdf_path": "/Users/kei/master_thesis/.cache/pdf_stores/alessandro_pdfs/633.pdf",
+      "publication_id": "bibliographic_report:633",
+      "sha256": "65913d9a70850adb1cb859445431eb3f148914db74648f864fc59879e9231b92",
+      "status": "visually_supported_translation"
+    }
+  },
+  "mapping_manifest_sha256": "fcf8791baf4bc901455743c0db14919f4cbe8e560f47cf1da7c329681e5a0deb",
+  "records": 31054,
+  "scope": "SHA-256 all files; first two pages native text only. Conservative title support is not adjudicated identity; ambiguous/scanned/non-English files require review.",
+  "script_sha256": "43664843190c07afaefc2a00a17c857ad5ea7cca6c354a3fd16c2f34e3291649",
+  "source_sha256": "36b6f342a5cca9ee30f01669772b3a623b3f75cbe60bcf769a8b2cd2af6706b7",
+  "statuses": {
+    "identity_review_needed": 6187,
+    "insufficient_native_text": 5118,
+    "invalid_pdf_header": 5,
+    "no_file": 888,
+    "title_supported": 18856
+  }
+}

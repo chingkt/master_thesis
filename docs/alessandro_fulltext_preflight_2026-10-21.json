@@ -1,0 +1,512 @@
+{
+  "date": "2026-10-21",
+  "existing_profiles_with_local_pdf": 0,
+  "next": "Construct a separate verified PDF mapping and versioned full-text profiles, then a small paired end-to-end evaluation; preserve all existing frozen artifacts.",
+  "pdf_filenames_matching_source_ids": 30166,
+  "pdf_filenames_without_source_ids": [],
+  "pdf_files": 30166,
+  "pdf_store": "/Volumes/master_thesis/alessandro_pdf_store",
+  "pilot_pdf_filename_coverage": {
+    "train": {
+      "any_candidate_pdf": 198,
+      "any_pdf": 200,
+      "both_query_and_candidate_pdf": 190,
+      "query_pdf": 192
+    },
+    "validation": {
+      "any_candidate_pdf": 198,
+      "any_pdf": 200,
+      "both_query_and_candidate_pdf": 190,
+      "query_pdf": 192
+    }
+  },
+  "query_pdf_filename_matches": 1941,
+  "sample_checks": [
+    {
+      "first_three_pages_text_chars": [
+        4452,
+        4171,
+        3255
+      ],
+      "metadata_title": "Serum neuroleptic and anticholinergic activity in relationship to cognitive toxicity of antiparkinsonian agents in schizophrenic patients",
+      "pages": 5,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/1007.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:1007",
+      "role": "query",
+      "sha256": "05ee3af6e3ed12bf0bc5113e992e09ae24b31081065991d78aca88119acac64e",
+      "size_bytes": 517028,
+      "stratum": "negative:correct",
+      "title_token_recall_in_first_three_pages": 1.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 5,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "05ee3af6e3ed12bf0bc5113e992e09ae24b31081065991d78aca88119acac64e",
+        "publication_id": "bibliographic_report:1007",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "1007.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [
+          {
+            "excerpt": "34 study protocol, they continued for 7 days to receive the same dose and the same type of neuroleptic drug as they did prior to enrollment. The initial I week of neuroleptic therapy representing the baseline. was fol­ lowed by random division of the patients into three groups of 5 patients. Each group started receiving, concomitantly to their neuroleptic medication, the antiparkinsonian medication in the following way: Group 1 received 6 mg of benztropine; Group 2, 10 mg of trihexyphenidyl; Group 3, 200 mg of amanta­ dine. Patients in their respective groups were main­ tained on this regimen for I4 days, and blood samples were obtained I2 hours after ingestion of the respec­ tive antiparkinsonian drug on Day I, Day 7, and Day I4 following the initiations of the drug combination regimen. On Day I5, patients receiving benztropine and trihexyphenidyl were crossed over to amantadine, and the amantadine group was crossed over to benz­ tropine. Patients were maintained on this regimen for I4 days, and blood samples were obtained 12 hours after the antiparkinsonian drug intake on Day I, Day 7, and Day 14, following the initiation of the crossover of medications. SNA was tested by radiore...",
+            "matched_terms": [
+              "patients",
+              "sample",
+              "study",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 2,
+            "term_coverage": 0.5555555555555556
+          },
+          {
+            "excerpt": "...of benztropine than with trihexyphenidyl. This difference in the increase of SAA may explain the previously reported higher clinical effectiveness of benztropine than trihexyphenidyl in alleviating drug-induced EPS (DiMascio et al. 1976; Tune & Coyle 1980). In relationship to the cognitive effects of antipark­ insonian agents, it has been previously shown that the observed cognitive impairment in patients treated with anti-ACh drugs was directly correlated to the SAA (Katz et al. 1985; Tune & Coyle 1980; Tune et al. 1982). This study's data confirmed these findings by indicating that the lowest number of words recalled was found during the anti-ACh treatment phase which was the phase associated with highest levels of SAA. Amantadine did not cause any impairment in the per­ formance on the verbal recall. In contrast to the anti­ ACh agents, amantadine had a tendency to enhance this memory measure, as indicated by a nonsignificant increase over the baseline in recall scores. The long­ term storage scores, on the other hand, were not af­ fected by the anti-ACh drugs, but they were increased significantly over the baseline during the amantadine treatment phase in 7 out of 10 patients t...",
+            "matched_terms": [
+              "patients",
+              "study",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 4,
+            "term_coverage": 0.4444444444444444
+          },
+          {
+            "excerpt": "23, NO. 1, 1987 ler~ll'n Neuroleptic and' Anticholinergic Activity in Relationship to Cognitive Toxicity of Antiparkinsonian Agents in Schizophrenic Patients 1 Ana 1Hitri1 Ph.D./ Robert B. Craft, Ph.D.,2 Joseph Fallon, Ph.D.,2 Ranjit Sethi, M.D./ and Dharmbeer Sinha, M.D.2 Introduction Acute extrapyramidal symptoms (EPS) of neuro- . leptic drugs are believed to be related to the disturb­ ances in balance between the striatal dopaminergic (DA) and cholinergic (ACh) systems. The treatment regimens for these side effects are aimed toward the ··restoration of balance either by reducing the ACh tone or by increasing the DA tone. Currently, acute EPS . are most often treated with centrally acting an­ . ticholinergic (anti-ACh) drugs and with some ·· '·· prodopaminergic drugs, which can restore the balance ··in the striatum without interfering with the antipsy­ chotic actions of neuroleptics. The central nervous sys­ tem (CNS) effects of neuroleptic and anti parkinsonian age~ts, however, may be compromised by the penpheral interactions of these drugs. Anti-ACh an­ tiparkinsonian drugs are known to decrease intestinal and thereby interfere with the gastrointesti- absorption of the orally a...",
+            "matched_terms": [
+              "patients",
+              "study",
+              "treatment"
+            ],
+            "page_number": 1,
+            "term_coverage": 0.3333333333333333
+          }
+        ],
+        "status": "evidence_found"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        2131,
+        218,
+        218
+      ],
+      "metadata_title": "Increased serum bdnf induced by cognitive training in schizophrenia is negatively associated with baseline SAA",
+      "pages": 3,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/20594.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:20594",
+      "role": "candidate",
+      "sha256": "b1a3c42e70d3c1035c200348a80f2365d85824697997657c6d6c603059a1862b",
+      "size_bytes": 732772,
+      "stratum": "negative:correct",
+      "title_token_recall_in_first_three_pages": 1.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 3,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "b1a3c42e70d3c1035c200348a80f2365d85824697997657c6d6c603059a1862b",
+        "publication_id": "bibliographic_report:20594",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "20594.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [
+          {
+            "excerpt": "...dence suggests that schizophrenia may be related to decreased BDNF functioning. Additionally, schizophrenia is treated using medications that raise serum anticholinergic activity (SAA), known to adversely affect cognition. In this study we examined the relationship between BDNF, SAA, cognitive performance, and the response to a neuroplasticity-based targeted cognitive training program (TCT) in outpatients with schizophrenia. Methods: Fifty-nine adult chronic schizophrenia patientswere assessed at baseline onmeasures of BDNF, SAA, and neurocognitive performance, and randomized into either TCT, or a computer games control group (CG). Patients were reassessed after 8 weeks (40 hours) of training. Results: Schizophrenia patients (N=59) demonstrated significantly lower-than-normal BDNF levels at baseline. After 40 hours of training, TCT subjects (N=34) showed a significant increase in BDNF, while the CG group (N=25) showed no significant change. In the TCT group, SAA levels showed a significant negative correlation with change in Global Cognition (r=-.46, p=.03), and with change in BDNF (r=-.41, p=.05). Discussion: Our results indicate that neuroplasticity-based cognitive training has a...",
+            "matched_terms": [
+              "patients",
+              "randomized",
+              "study",
+              "treatment"
+            ],
+            "page_number": 1,
+            "term_coverage": 0.4444444444444444
+          }
+        ],
+        "status": "evidence_found"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        2492,
+        2929,
+        3067
+      ],
+      "metadata_title": "A double-blind comparison trial of l-stepholidine and perphenazine in treatment of schizophrenia",
+      "pages": 6,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/10627.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:10627",
+      "role": "query",
+      "sha256": "4a804e83e8060e89a5c56aba05c9d7a9abb073b7f21dd38c5341e43242ba2251",
+      "size_bytes": 115021,
+      "stratum": "negative:false_support",
+      "title_token_recall_in_first_three_pages": 0.375,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 6,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "4a804e83e8060e89a5c56aba05c9d7a9abb073b7f21dd38c5341e43242ba2251",
+        "publication_id": "bibliographic_report:10627",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "10627.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [
+          {
+            "excerpt": "...em y of Sciences , S HA N G2 HA I 200031 , Chi na) [ KE Y WOR DS ] schizophrenia ; double 2blind method ; l2stepholidine ; perphenazine ; do pamine re 2 ceptor ; D 12agonistic and D 22anta gonistic dual action [ ABSTRACT] A IM : To investi gate clinical effects of l2stepholidine ( SPD) with dual D 12agonistic and D22anta gonistic actions in the treatment of schizophrenia. M ETHODS : Sixt y2one in patients were randoml y divided into SPD group (31 patients ) and perphenazine group ( 30 patients ) which were treated with SPD 225 ～ 625 m g ·d - 1 and per2 phenazine 16 ～44 m g·d - 1 , for 8 wk. The clinical ef 2 ficacy was measured with the Brief Ps ychotic Ratin g Scale(BPRS ) , the Scale for Assessment of Postitve Symptoms (SAPS) , the Scale for Assessment of Ne g2 ative S ymptoms (SANS) , and the Clinical G lobal Im 2 pression ( CGI ) . The adverse reactions were deter 2 mined b y the Treatment Emer gent S ymptom Scale ( TESS ) and the Ratin g Scale for Extra pyramidal Side Effects ( RSESE ) . RESUL TS : In the SPD group , 71 % in pateints (22/ 31) completel y relieved , 10 % (3/ 31) markedl y improved , 81 % was effective in total. In the perphenazine group , 50 % (15/ 30 ) complet...",
+            "matched_terms": [
+              "patients",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 5,
+            "term_coverage": 0.3333333333333333
+          },
+          {
+            "excerpt": "drugs [ A ] . Wan g YM , SU DF. Advances in Pharmacolo gy (2000) . 1st ed[ M ] . Beijing :Science Press (in Chinese) ,2000. 129. [ 2 ] L E WD , ZHOU XD , WAN G W J , et al . Clinical stud y of l2 SPD , a new do pamine rece ptors blocker , on vascular headache [J ] . Chin J Intern Med (in Chinese ) 1987 ,26 (12) :6812684. [ 3 ] DON G LL , CAI N. l2Stepholidine thera py in 20 patients with neurasthenia: a double 2blind trial [J ] . New Dru gs Clin Rem (in Chinese) ,1990 ,9 (2) :83285. [ 4 ] ZHU ZT , FU Y , HU GY , et al . Electro physiological stud y on biphasic firin g activity elicited by D1 agonstic2D2 antagonistic action of ( - )2stepholidine in necleus accumbens[J ] . Acta Ph ysiol Sin(in Chinese) 2000 ,52 (2) :1232130. [ 5 ] - [ 8 ] See above [ 9 ] J IN GZ. Biomedical as pects of do pamine in brain[ M ] . Shan ghai : Shanghai Scientific and Technical Publishers (in Chinese ) , 1998. 1812195. [ 10 ] - [ 12 ] See above 中国新药与临床杂志 (Chin J New Dru gs Clin Rem ) , 2003 年 3 月 ,22 (3) :1602163. 滋补肝肾通络解毒中药对帕金森病大鼠模型氧化应激反应的影响 何建成1 ,袁灿兴2 ,李亚明3 ,卫洪昌1 ,陈汝兴2 (1. 上海中医药大学 ,上海 200032 ;2. 上海中医药大学附属龙华医院 ,上海 200032 ;3. 上 海华东医院 ,上海 200040 ) [收稿日期 ] 2002208213 [接受日期 ] 2002212216 [基金项目 ] 上海市教委课题基金资助 (...",
+            "matched_terms": [
+              "patients",
+              "trial"
+            ],
+            "page_number": 6,
+            "term_coverage": 0.2222222222222222
+          }
+        ],
+        "status": "evidence_found"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        2423,
+        532
+      ],
+      "metadata_title": "A double-blind comparison trial of 1-stepholidine and perphenazine in treatment of schizophrenia",
+      "pages": 2,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/7625.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:7625",
+      "role": "candidate",
+      "sha256": "c3cb2023afa2216c77266e9f0654608f60c7b282ddf64f16c7a6fe80537a3065",
+      "size_bytes": 15231,
+      "stratum": "negative:false_support",
+      "title_token_recall_in_first_three_pages": 1.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 2,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "c3cb2023afa2216c77266e9f0654608f60c7b282ddf64f16c7a6fe80537a3065",
+        "publication_id": "bibliographic_report:7625",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "7625.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [
+          {
+            "excerpt": "...a Journal 7th World Congress of Biological Psychiatry; 2001 Jul 1-6; Berlin, Germany Year 2001 Volume 2 Issue Suppl. 1 Pages Abstract Objective - The purpose of this study was to investigate the clinical efficacy and the side effects of l-Stepholidine (SPD) - a type of domestic drug with D1-agonist and D2-antagonist bilateral reaction - in the treatment of schizophrenia. Methods - A total of 61 inpatients who met ICD-10 and CCMD-2-R criteria for schizophrenia were assigned RANDOMly into SPD group (31 cases) and perphenazine group (30 cases) for 8 week treatment. The clinical efficacy were measured with the Brief Psychotic Rating Scale (BPRS), the Scale for Assessment of Positive Symptoms (SAPS), the Scale for Assessment of Negative Symptoms (SAPS),and the Clinical Global Impression (CGI). The side-effects were determined by the Treatment Emergent Symptom Scale (TESS) and the Rating Scale for Extrapyramidal Side Effects (RSESE). Results - At the end of 2 and the 4 week, the decrease rates of BPRS score were significantly higher in SPD group (46.7+34.2%, 66.3+30.5%) than that in perphenazine group (30.2+29.8%, 41.5+34.2%, t=2.44, P<0.05, t=2.63, P<0.01). At the end of 4 and 6 week, t...",
+            "matched_terms": [
+              "patients",
+              "study",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 1,
+            "term_coverage": 0.4444444444444444
+          },
+          {
+            "excerpt": "extrapyramidal symptoms. Conclusion: SPD showed affirmative effect on the treatment of positive and was superior on the treatment of negative symptoms in schizophrenia. SPD have no obvious sedative, hypnotic effects and have no extrapyramidal side effects, it's main side effects were leucocytopenia,with fever and slight gastrointestinal reaction. Key words: Schizophrenia, l-Stepholidine, Perphenazine, Dopamine receptor, D1-agonist and D2-antagonist bilateral reaction PDF created with pdfFactory trial version www.pdffactory.com",
+            "matched_terms": [
+              "treatment",
+              "trial"
+            ],
+            "page_number": 2,
+            "term_coverage": 0.2222222222222222
+          }
+        ],
+        "status": "evidence_found"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        73,
+        73,
+        73
+      ],
+      "metadata_title": "Modified morita therapy for rehabilitation of schizophrenia in comparison with rehabilitation therapy",
+      "pages": 4,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/10550.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:10550",
+      "role": "query",
+      "sha256": "886fc376d0ff701e14b1bf247587b0829ac95c9c3cfa861d8d93e357ecad3a2d",
+      "size_bytes": 337587,
+      "stratum": "positive:correct",
+      "title_token_recall_in_first_three_pages": 0.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 4,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "886fc376d0ff701e14b1bf247587b0829ac95c9c3cfa861d8d93e357ecad3a2d",
+        "publication_id": "bibliographic_report:10550",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "10550.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [],
+        "status": "no_matching_text"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        1186
+      ],
+      "metadata_title": "Modified morita therapy on schizophrenic patients",
+      "pages": 1,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/8619.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:8619",
+      "role": "candidate",
+      "sha256": "13de16a0f0d4c22623733cc0172ae1d6d145c7bf7f1e066893085738de525abe",
+      "size_bytes": 11377,
+      "stratum": "positive:correct",
+      "title_token_recall_in_first_three_pages": 1.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 1,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "13de16a0f0d4c22623733cc0172ae1d6d145c7bf7f1e066893085738de525abe",
+        "publication_id": "bibliographic_report:8619",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "8619.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [
+          {
+            "excerpt": "Notes CSG No: 6662 Authors Tang W//Wang Z Title Modified morita therapy on schizophrenic patients Journal XIIth World Congress of Psychiatry; 2002 Aug 24-29; Yokohama, Japan Year 2002 Volume Issue Pages Abstract Objective: to compare the efficacy of modified morita therapy and that of rehabilitation therapy on schizophrenics methods: 182 schizophrenic patients were randomly and equally divided into 2 groups, one for modified morita therapy (mmt), and one for rehabilitation therapy (rt). Mmt patients took part in the activities according to the basic procedure of mmt, and the rt patients participated all the activities that were assumed to improve social functions. After 6 weeks, two groups of patients were rated with inpatient psychiatric rehabilitation outcome scale (ipros) and bprs. Results: before and after treatment, mmt group got significantly better performance than rt group (p<0.01). After treatment, mmt group showed more reduction of anxiety / depression scores of bprs, as well as insight improvement. Conclusion: mmt appeared to have better efficacy on schizophrenics rehabilitation, compared with rt. PDF created with pdfFactory trial version www.pdffactory.com",
+            "matched_terms": [
+              "patients",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 1,
+            "term_coverage": 0.3333333333333333
+          }
+        ],
+        "status": "evidence_found"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        3301,
+        2460,
+        3629
+      ],
+      "metadata_title": "An international double-blind clinical evaluation of pimozide",
+      "pages": 8,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/1154.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:1154",
+      "role": "query",
+      "sha256": "5bb73ade2df9a2cafc75a4a9bd15c4c81127b167896615d7055ef99f99246d4c",
+      "size_bytes": 631349,
+      "stratum": "positive:missed_match",
+      "title_token_recall_in_first_three_pages": 1.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 8,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "5bb73ade2df9a2cafc75a4a9bd15c4c81127b167896615d7055ef99f99246d4c",
+        "publication_id": "bibliographic_report:1154",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "1154.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [
+          {
+            "excerpt": "...ificance of the difference hetween group A :llld group B pa­ t~<mts, Kolmogorov-Smirnov two-sample test. ;;; rion or heeanf>e or insufficient hypo­ :dnesin. Thus, neuroleptic maintenance treat­ ment should he selected as a function of the rc~sponsc to neuroleptic drugs and the therapeutic aim. 8 Pimozide is l'ikt'ly to be the drug of choice for the !on~·-term maintenance treatment of psy­ ,.!wtic patients who are responsiye to the ~iweifi,~ antipsychotic and socializing· pJfrcts or neuroleptics, if the aim is to maintain the patients out of mental hoR­ pitals and to promote soeial integration. will benPfit from the anti­ and socialbling aetion of pimo­ :d!le \\vithout being hiwlered by the secla­ ti\\·e and neurologic effeets eommon to most ;wnrolepties. The,\\~ will be less indinecl to \\'\\'ade therapy hec:nuse psychic compensa­ tion will not be associated with loss of fine motor dexterity and drowsineRs and herause will need only one daily dose of: the drug. Schizophrenia afflicts about 1 per cent or the world's population; high relapse t'ntes form the crucial problem of current treatment methods of sehizophrenia. ::\\Iore patients are di;;;chargod from the mental hospitals after shor...",
+            "matched_terms": [
+              "patients",
+              "sample",
+              "study",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 7,
+            "term_coverage": 0.5555555555555556
+          },
+          {
+            "excerpt": "...ss: Totnl 109 71 ii2 :J2 17 9 B Probability A=B 0.990* r:1nge O,'lOOt IUCtlian ~ 13-50 6-;30 10-·!0 21 20 21 Age (yrs) at initiation of :'<l111ly: D-65 13-61 20-62 36 36 ;H¥..J range nll'<linn 0.270t ~[edian number of previous psy­ ehiatric hospitalizations: ~[edian dose (mgjday) of pimoziue in stage IV: •· Chi -square test. t Kolmogorov·Smimov test. 3 6 The aim of the international double­ blind study was to determine ivhether continuous pimozide treatment prcYents relapses in remitted chronic schizo­ phrenics and, in addition, to attempt to define the pt'eferential indications of the drug. Materials and Methods A 6-:1:-page record book, including in­ formation on patient selection, methods and design of the study, rating scales, medication, and vital signs record forms, was provided fo1· each indi,-idual patient. Patient 8Plection. Criteria Eor inclusion in the study were chronic schizophrenia of at least 18 months duration, the pres­ ence +Jr history of productiYe symptoms and bizarre and disorganized thought content, treatment with the same neuro­ leptic regimen during the previous month, and suspected relapse within one month after discontinuation of treatment. Pa- 3 4 0.880t ...",
+            "matched_terms": [
+              "study",
+              "treatment",
+              "trial"
+            ],
+            "page_number": 2,
+            "term_coverage": 0.3333333333333333
+          },
+          {
+            "excerpt": "...s t'tJJ¥etet l. Thcmpcl>tic _L.,scssment. The anti­ psyelwtie ancl neurologic effects or treat­ nwnt, together with the effects on warJ l;cariug and behavior, were assessed ac­ ,•ot•tliug to a psychiatric evaluation qnes­ tit>mmirt), ~·l completed at the end of stages I, U, III, and IV. Results Ouerall Statistical Results. Completed aml statistically assessable record books were received from 180 patients studied in 36 psychiatric institutions in .Argen­ tine (12), Belgium (47), Canada (35), 1:crmany (12), Italy (12), South-Africa (S), Sweden (36) and the United King­ dom ( 18) .'~ Basic information on these patients is presented in Table II. The o~-erall results of the pimozide and Jonble-blind stages are given in Table III. Thirteen patients were discharged in stage IV since conspicuous improvement tlicl not ethically warrant further hos­ pitalization. Twenty-six patients dropped out in stage IY'\" because oE inadequate thera petttic results, aggressiveness, or de­ terioration. One hundred and forty-one patients completed stage V, in SJ of them relapse was stt.'!pccted and treatment dis­ continued \\vithin the prescribed four weeks of the cessation of pimozide treat­ ment, in 19 af...",
+            "matched_terms": [
+              "patients",
+              "study",
+              "treatment"
+            ],
+            "page_number": 3,
+            "term_coverage": 0.3333333333333333
+          }
+        ],
+        "status": "evidence_found"
+      }
+    },
+    {
+      "first_three_pages_text_chars": [
+        0,
+        0,
+        0
+      ],
+      "metadata_title": "A multicentric clinical evaluation of pimozide. Preliminary report",
+      "pages": 7,
+      "path": "/Volumes/master_thesis/alessandro_pdf_store/402.pdf",
+      "pdf_header_valid": true,
+      "publication_id": "bibliographic_report:402",
+      "role": "candidate",
+      "sha256": "6bea2cd7875a08ee3a55a819c7fae0718b7f6785a7b3d8fe8eacbf8593182cd4",
+      "size_bytes": 250593,
+      "stratum": "positive:missed_match",
+      "title_token_recall_in_first_three_pages": 0.0,
+      "tool_result": {
+        "extraction_method": "pypdf_text",
+        "max_snippets": 3,
+        "pages_examined": 7,
+        "pdf_hash_source": "verified_file_manifest",
+        "pdf_sha256": "6bea2cd7875a08ee3a55a819c7fae0718b7f6785a7b3d8fe8eacbf8593182cd4",
+        "publication_id": "bibliographic_report:402",
+        "query_terms": [
+          "participants",
+          "patients",
+          "randomized",
+          "recruitment",
+          "registration",
+          "sample",
+          "study",
+          "treatment",
+          "trial"
+        ],
+        "question": "study trial participants patients treatment randomized recruitment sample registration",
+        "relative_path": "402.pdf",
+        "schema_version": "study-matcher-full-text-evidence-v1",
+        "snippets": [],
+        "status": "no_matching_text"
+      }
+    }
+  ],
+  "scope": "Read-only external drive. Filename coverage for entire store; PDF header, hash, parsing/text and actual evidence-tool checks on eight training PDFs only. No global verification, OCR or LLM evaluation.",
+  "settings": "Existing config remains full_text_enabled=false. Test config/profile changes in memory only.",
+  "source_report_ids_without_pdf_count": 888,
+  "source_studies": 20848,
+  "source_unique_report_ids": 31054,
+  "sweep_publication_pdf_filename_matches": 4413,
+  "sweep_publications": 4564,
+  "sweep_queries": 2000,
+  "sample_summary": {
+    "files_checked": 8,
+    "evidence_found": 6,
+    "no_matching_text": 2,
+    "visual_checks": [
+      {
+        "report_id": "10550",
+        "finding": "First page is a scanned bilingual Chinese/English article; corresponding title is visually present. Native extraction contains only short repeated boilerplate. OCR needed."
+      },
+      {
+        "report_id": "402",
+        "finding": "First page is a rotated scan; corresponding title is visually present. Native extraction is empty. File has one page; article completeness needs separate review."
+      }
+    ],
+    "representativeness": "Four training-only strata, query plus available candidate per stratum; eight selected files are not a representative estimate of OCR prevalence."
+  },
+  "implementation_gaps": [
+    "All current sweep publication local_pdf fields remain empty; a versioned mapping is required.",
+    "Current read_full_text_evidence uses pypdf text only, without OCR.",
+    "PDF resolver checks file existence and recorded size; a supplied hash is reported as manifest-derived rather than recomputed on each read. A verified manifest/immutability policy is needed.",
+    "Old fixed-evidence GEPA packets contain no full-text excerpts; enabling the tool flag does not populate them."
+  ]
+}

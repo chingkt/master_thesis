@@ -1,0 +1,1106 @@
+{
+  "analyst": [
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 1,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 2,
+      "status": "valid"
+    },
+    {
+      "error": "Each finding needs at most twelve evidence citations",
+      "previous_status": "unavailable",
+      "proposal": 3,
+      "status": "rejected"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 4,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 5,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 6,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 7,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 8,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "unavailable",
+      "proposal": 9,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 10,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 11,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 12,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 13,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 14,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 15,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 16,
+      "status": "valid"
+    },
+    {
+      "findings": 0,
+      "previous_status": "complete",
+      "proposal": 17,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 18,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 19,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 20,
+      "status": "valid"
+    },
+    {
+      "findings": 0,
+      "previous_status": "complete",
+      "proposal": 21,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 22,
+      "status": "valid"
+    },
+    {
+      "findings": 1,
+      "previous_status": "complete",
+      "proposal": 23,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 24,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 25,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 26,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 27,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 28,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 29,
+      "status": "valid"
+    },
+    {
+      "error": "suggested_change must be 1..1500 characters of text. An actionable finding needs a nonempty suggested_change; do not use null or omit it.",
+      "previous_status": "unavailable",
+      "proposal": 30,
+      "status": "rejected"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 31,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 32,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 33,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 34,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 35,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 36,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 37,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 38,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 39,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "unavailable",
+      "proposal": 40,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 41,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 42,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 43,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 44,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 45,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 46,
+      "status": "valid"
+    },
+    {
+      "findings": 0,
+      "previous_status": "complete",
+      "proposal": 47,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 48,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 49,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "unavailable",
+      "proposal": 50,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 51,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 52,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 53,
+      "status": "valid"
+    },
+    {
+      "findings": 0,
+      "previous_status": "complete",
+      "proposal": 54,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 55,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 56,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 57,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 58,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 59,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "unavailable",
+      "proposal": 60,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 61,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 62,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 63,
+      "status": "valid"
+    },
+    {
+      "findings": 1,
+      "previous_status": "complete",
+      "proposal": 64,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 65,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 66,
+      "status": "valid"
+    },
+    {
+      "error": "suggested_change must be 1..1500 characters of text. An actionable finding needs a nonempty suggested_change; do not use null or omit it.",
+      "previous_status": "unavailable",
+      "proposal": 67,
+      "status": "rejected"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 68,
+      "status": "valid"
+    },
+    {
+      "findings": 0,
+      "previous_status": "complete",
+      "proposal": 69,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 70,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 71,
+      "status": "valid"
+    },
+    {
+      "findings": 1,
+      "previous_status": "complete",
+      "proposal": 72,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 73,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "complete",
+      "proposal": 74,
+      "status": "valid"
+    },
+    {
+      "findings": 2,
+      "previous_status": "complete",
+      "proposal": 75,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 76,
+      "status": "valid"
+    },
+    {
+      "error": "suggested_change must be 1..1500 characters of text. An actionable finding needs a nonempty suggested_change; do not use null or omit it.",
+      "previous_status": "unavailable",
+      "proposal": 77,
+      "status": "rejected"
+    },
+    {
+      "findings": 2,
+      "previous_status": "unavailable",
+      "proposal": 78,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 79,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 80,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 81,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "unavailable",
+      "proposal": 82,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 83,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "complete",
+      "proposal": 84,
+      "status": "valid"
+    },
+    {
+      "findings": 3,
+      "previous_status": "unavailable",
+      "proposal": 85,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "unavailable",
+      "proposal": 86,
+      "status": "valid"
+    },
+    {
+      "findings": 4,
+      "previous_status": "unavailable",
+      "proposal": 87,
+      "status": "valid"
+    },
+    {
+      "error": "suggested_change must be 1..1500 characters of text. An actionable finding needs a nonempty suggested_change; do not use null or omit it.",
+      "previous_status": "unavailable",
+      "proposal": 88,
+      "status": "rejected"
+    }
+  ],
+  "source_hashes": {
+    "optimization_analysis.py": "ae187856314c90442bc1a95a283cb99275521933d0063223044627296179e1f1",
+    "optimization_strategy.py": "a77cd6cc50993b0e7cf7f749799570a14069129c458f7d009dce7282777e3726"
+  },
+  "source_run": "alessandro-manager-direct-c8-analyst-v6",
+  "summary": {
+    "analyst": {
+      "rejected": 5,
+      "valid": 83
+    },
+    "analyst_recovered": 36,
+    "writer": {
+      "valid": 88
+    },
+    "writer_recovered": 14
+  },
+  "writer": [
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 1,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 2,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 3,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 4,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 5,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 6,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 7,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 8,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 9,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 10,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 11,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 12,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 13,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 14,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 15,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 16,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 17,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 18,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 19,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 20,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 21,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 22,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 23,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 24,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 25,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 26,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 27,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 28,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 29,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 30,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 31,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 32,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 33,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 34,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 35,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 36,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 37,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 38,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 39,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 40,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 41,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 42,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 43,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 44,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 45,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 46,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 47,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 48,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 49,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 50,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 51,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 52,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 53,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 54,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 55,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 56,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 57,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 58,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 59,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 60,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 61,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 62,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 63,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 64,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 65,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 66,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 67,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 68,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 69,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 70,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 71,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 72,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 73,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 74,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 75,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 76,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 77,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 78,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 79,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 80,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 81,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 82,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 83,
+      "status": "valid"
+    },
+    {
+      "normalizations": [
+        "preserve_list_to_text"
+      ],
+      "previous_status": "invalid_reflection_output",
+      "proposal": 84,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 85,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 86,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 87,
+      "status": "valid"
+    },
+    {
+      "normalizations": [],
+      "previous_status": "proposed",
+      "proposal": 88,
+      "status": "valid"
+    }
+  ]
+}

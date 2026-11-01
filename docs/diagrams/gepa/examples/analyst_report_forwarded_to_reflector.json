@@ -1,0 +1,596 @@
+{
+  "actionable_findings": 1,
+  "analysis": {
+    "control_comparison": {
+      "failure_case": "E30",
+      "observed_difference": "In E1, the model successfully synthesized how one publication (P1) could relate to multiple others (P2, P3) by matching content. In E30, the model failed to recognize that a 'Preliminary report' (P2) and a later, more complete report (P1) are different stages of the same study, instead treating the metadata differences as evidence of distinct studies.",
+      "preserve": "The ability to identify when a single publication summarizes or combines findings from multiple related publications of the same study.",
+      "read_ids": [
+        "AUTO_7",
+        "AUTO_8",
+        "AUTO_9",
+        "AUTO_13",
+        "AUTO_14",
+        "AUTO_15",
+        "AUTO_23",
+        "AUTO_24"
+      ],
+      "success_case": "E1"
+    },
+    "findings": [
+      {
+        "case_checks": [
+          {
+            "alternative_explanation": "The incoming publication (P1) is likely a different paper from the same clinical trial, specifically reporting on the 'confirmatory Region of Interest analysis' mentioned in the candidate study, which explicitly uses 21 participants, matching the query's sample size.",
+            "candidate_ids": [
+              "S1"
+            ],
+            "case": "E23",
+            "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+            "diagnostic_codes": [],
+            "observation": "The model incorrectly identified the studies as different (missed_match) because of differences in brain regions (DLPFC vs hippocampus), cognitive tasks (emotional inhibition vs probabilistic learning), and sample sizes (21 vs 19).",
+            "observed_errors": []
+          },
+          {
+            "alternative_explanation": "The two publications are likely different reports of the same 48-week trial (N=30, same author), where one paper focuses on the initial admission phase and the other on the long-term chronic phase or a different study arm.",
+            "candidate_ids": [
+              "S1"
+            ],
+            "case": "E26",
+            "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+            "diagnostic_codes": [],
+            "observation": "The model rejected the match (missed_match) because the query described 'chronic' patients and a three-arm design, while the candidate described 'newly admitted' patients and a placebo-controlled design.",
+            "observed_errors": []
+          },
+          {
+            "alternative_explanation": "P1 is almost certainly the final, comprehensive report of the study that was initially introduced via the 1968 preliminary report (P2).",
+            "candidate_ids": [
+              "S1"
+            ],
+            "case": "E30",
+            "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+            "diagnostic_codes": [],
+            "observation": "The model rejected the match (missed_match) because P1 (1972) had more authors and a different title than P2 (1968), which was labeled a 'Preliminary report'.",
+            "observed_errors": []
+          },
+          {
+            "alternative_explanation": "Both publications are 'protocols' (Research protocol vs Protocol adding a qualitative study) related to the same multi-stage Phase 2 research program.",
+            "candidate_ids": [
+              "S1"
+            ],
+            "case": "E32",
+            "change_test": "Test on cases containing a 'Protocol' and a 'Results' paper, or a 'Preliminary report' and a 'Final report' from the same study, to ensure they are now identified as the same study without increasing false matches on unrelated papers with similar topics.",
+            "diagnostic_codes": [],
+            "observation": "The model rejected the match (missed_match) due to a 10-year difference in publication dates (1994 vs 2004) and different titles.",
+            "observed_errors": []
+          }
+        ],
+        "case_handles": [
+          "E23",
+          "E26",
+          "E30",
+          "E32"
+        ],
+        "evidence_coverage": [
+          {
+            "case": "E23",
+            "complete": true,
+            "section": "output",
+            "study_id": null,
+            "total_chars": 1361,
+            "unread_ranges": []
+          },
+          {
+            "case": "E23",
+            "complete": true,
+            "section": "errors",
+            "study_id": null,
+            "total_chars": 2,
+            "unread_ranges": []
+          },
+          {
+            "case": "E23",
+            "complete": true,
+            "section": "diagnostics",
+            "study_id": null,
+            "total_chars": 422,
+            "unread_ranges": []
+          },
+          {
+            "case": "E26",
+            "complete": true,
+            "section": "output",
+            "study_id": null,
+            "total_chars": 1573,
+            "unread_ranges": []
+          },
+          {
+            "case": "E26",
+            "complete": true,
+            "section": "errors",
+            "study_id": null,
+            "total_chars": 2,
+            "unread_ranges": []
+          },
+          {
+            "case": "E26",
+            "complete": true,
+            "section": "diagnostics",
+            "study_id": null,
+            "total_chars": 417,
+            "unread_ranges": []
+          },
+          {
+            "case": "E30",
+            "complete": true,
+            "section": "output",
+            "study_id": null,
+            "total_chars": 3065,
+            "unread_ranges": []
+          },
+          {
+            "case": "E30",
+            "complete": true,
+            "section": "errors",
+            "study_id": null,
+            "total_chars": 2,
+            "unread_ranges": []
+          },
+          {
+            "case": "E30",
+            "complete": true,
+            "section": "diagnostics",
+            "study_id": null,
+            "total_chars": 417,
+            "unread_ranges": []
+          },
+          {
+            "case": "E32",
+            "complete": true,
+            "section": "output",
+            "study_id": null,
+            "total_chars": 1103,
+            "unread_ranges": []
+          },
+          {
+            "case": "E32",
+            "complete": true,
+            "section": "errors",
+            "study_id": null,
+            "total_chars": 2,
+            "unread_ranges": []
+          },
+          {
+            "case": "E32",
+            "complete": true,
+            "section": "diagnostics",
+            "study_id": null,
+            "total_chars": 417,
+            "unread_ranges": []
+          },
+          {
+            "case": "E23",
+            "complete": true,
+            "section": "query",
+            "study_id": null,
+            "total_chars": 2688,
+            "unread_ranges": []
+          },
+          {
+            "case": "E23",
+            "complete": true,
+            "section": "candidate",
+            "study_id": "S1",
+            "total_chars": 4735,
+            "unread_ranges": []
+          },
+          {
+            "case": "E26",
+            "complete": true,
+            "section": "query",
+            "study_id": null,
+            "total_chars": 1536,
+            "unread_ranges": []
+          },
+          {
+            "case": "E26",
+            "complete": true,
+            "section": "candidate",
+            "study_id": "S1",
+            "total_chars": 1462,
+            "unread_ranges": []
+          },
+          {
+            "case": "E30",
+            "complete": true,
+            "section": "query",
+            "study_id": null,
+            "total_chars": 342,
+            "unread_ranges": []
+          },
+          {
+            "case": "E30",
+            "complete": true,
+            "section": "candidate",
+            "study_id": "S1",
+            "total_chars": 1169,
+            "unread_ranges": []
+          },
+          {
+            "case": "E32",
+            "complete": true,
+            "section": "query",
+            "study_id": null,
+            "total_chars": 242,
+            "unread_ranges": []
+          },
+          {
+            "case": "E32",
+            "complete": true,
+            "section": "candidate",
+            "study_id": "S1",
+            "total_chars": 1616,
+            "unread_ranges": []
+          }
+        ],
+        "evidence_status": "sufficient",
+        "explanation": "The model consistently fails by applying a 'difference = different study' heuristic to metadata discrepancies (year, N, title, population subtype) that are actually characteristic of different reports from the same trial (e.g., protocol vs results, preliminary vs final, or primary vs secondary analysis).",
+        "investigation_gaps": [],
+        "kind": "identity",
+        "prompt_actionable": true,
+        "read_ids": [
+          "AUTO_1",
+          "AUTO_2",
+          "AUTO_3",
+          "AUTO_4",
+          "AUTO_5",
+          "AUTO_6",
+          "AUTO_7",
+          "AUTO_8",
+          "AUTO_9",
+          "AUTO_10",
+          "AUTO_11",
+          "AUTO_12",
+          "AUTO_19",
+          "AUTO_20",
+          "AUTO_21",
+          "AUTO_22",
+          "AUTO_23",
+          "AUTO_24",
+          "AUTO_25",
+          "AUTO_26"
+        ],
+        "suggested_change": "Instruct the model to evaluate whether discrepancies in publication year, sample size, or population description could represent different reporting stages or subsets of the same underlying clinical trial (such as a protocol, a preliminary report, or a secondary analysis), and to avoid using these as automatic vetoes if core identifiers (authors, interventions, and core design) align.",
+        "supporting_case_count": 4,
+        "technical_facts": {
+          "E23": {
+            "candidate_publication_ids": {
+              "S1": [
+                "P2",
+                "P3"
+              ]
+            },
+            "citation_violations": [],
+            "error_definitions": {
+              "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+              "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+            },
+            "errors": [],
+            "query_publication_id": "P1",
+            "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+          },
+          "E26": {
+            "candidate_publication_ids": {
+              "S1": [
+                "P2"
+              ]
+            },
+            "citation_violations": [],
+            "error_definitions": {
+              "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+              "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+            },
+            "errors": [],
+            "query_publication_id": "P1",
+            "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+          },
+          "E30": {
+            "candidate_publication_ids": {
+              "S1": [
+                "P2"
+              ]
+            },
+            "citation_violations": [],
+            "error_definitions": {
+              "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+              "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+            },
+            "errors": [],
+            "query_publication_id": "P1",
+            "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+          },
+          "E32": {
+            "candidate_publication_ids": {
+              "S1": [
+                "P2"
+              ]
+            },
+            "citation_violations": [],
+            "error_definitions": {
+              "citation_outside_candidate_evidence": "Citations must belong to the query or the single supplied study.",
+              "schema_invalid": "Output violates StudyVerification: inspect the exact schema and recorded error."
+            },
+            "errors": [],
+            "query_publication_id": "P1",
+            "scope": "Technical facts only; insufficient_evidence has no gold reference label."
+          }
+        },
+        "uncertainty": {
+          "E23": "The provided excerpts are partial, but the specific match of the number '21' between the query and the candidate's sub-analysis is strong evidence of identity.",
+          "E26": "While the population descriptions differ, the identical sample size (30) and lead author (Ananth JV) suggest they are parts of the same research program.",
+          "E30": "The difference in author lists and years is a common feature of moving from a preliminary report to a full publication, but the model treated them as disqualifying.",
+          "E32": "The shared 'protocol' designation and focus on 'phase 2' suggest they are different documents within the same longitudinal study architecture."
+        },
+        "withheld_reasons": []
+      }
+    ],
+    "investigation_complete": true,
+    "investigation_gaps": [],
+    "no_change_reason": "",
+    "preserve": [],
+    "uncertainties": []
+  },
+  "counts": {
+    "correct": 177,
+    "false_support": 3,
+    "missed_match": 20
+  },
+  "error": null,
+  "investigation_complete": true,
+  "limitations": "Findings are hypotheses. Read receipts verify access and scope, not every clinical assertion. Latest observation per query; exact prompt only.",
+  "llm_calls": 1,
+  "model_usage": {
+    "total_reasoning_tokens": 3682,
+    "total_tokens_in": 25024,
+    "total_tokens_out": 5007
+  },
+  "non_actionable_findings_withheld": 0,
+  "observed_cases": 200,
+  "per_call_model_usage": [
+    {
+      "finish_reason": "stop",
+      "latency_seconds": 42.66791816591285,
+      "reasoning_effort": "high",
+      "usage": {
+        "completion_tokens": 5007,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 3682,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens": 25024,
+        "prompt_tokens_details": null,
+        "total_tokens": 30031
+      }
+    }
+  ],
+  "protocol_version": "comparison-evidence-audit-v5",
+  "read_call_progress": [],
+  "read_chars": 25603,
+  "read_coverage": [
+    {
+      "case": "E23",
+      "complete": true,
+      "section": "output",
+      "study_id": null,
+      "total_chars": 1361,
+      "unread_ranges": []
+    },
+    {
+      "case": "E23",
+      "complete": true,
+      "section": "errors",
+      "study_id": null,
+      "total_chars": 2,
+      "unread_ranges": []
+    },
+    {
+      "case": "E23",
+      "complete": true,
+      "section": "diagnostics",
+      "study_id": null,
+      "total_chars": 422,
+      "unread_ranges": []
+    },
+    {
+      "case": "E26",
+      "complete": true,
+      "section": "output",
+      "study_id": null,
+      "total_chars": 1573,
+      "unread_ranges": []
+    },
+    {
+      "case": "E26",
+      "complete": true,
+      "section": "errors",
+      "study_id": null,
+      "total_chars": 2,
+      "unread_ranges": []
+    },
+    {
+      "case": "E26",
+      "complete": true,
+      "section": "diagnostics",
+      "study_id": null,
+      "total_chars": 417,
+      "unread_ranges": []
+    },
+    {
+      "case": "E30",
+      "complete": true,
+      "section": "output",
+      "study_id": null,
+      "total_chars": 3065,
+      "unread_ranges": []
+    },
+    {
+      "case": "E30",
+      "complete": true,
+      "section": "errors",
+      "study_id": null,
+      "total_chars": 2,
+      "unread_ranges": []
+    },
+    {
+      "case": "E30",
+      "complete": true,
+      "section": "diagnostics",
+      "study_id": null,
+      "total_chars": 417,
+      "unread_ranges": []
+    },
+    {
+      "case": "E32",
+      "complete": true,
+      "section": "output",
+      "study_id": null,
+      "total_chars": 1103,
+      "unread_ranges": []
+    },
+    {
+      "case": "E32",
+      "complete": true,
+      "section": "errors",
+      "study_id": null,
+      "total_chars": 2,
+      "unread_ranges": []
+    },
+    {
+      "case": "E32",
+      "complete": true,
+      "section": "diagnostics",
+      "study_id": null,
+      "total_chars": 417,
+      "unread_ranges": []
+    },
+    {
+      "case": "E1",
+      "complete": true,
+      "section": "output",
+      "study_id": null,
+      "total_chars": 1173,
+      "unread_ranges": []
+    },
+    {
+      "case": "E1",
+      "complete": true,
+      "section": "errors",
+      "study_id": null,
+      "total_chars": 2,
+      "unread_ranges": []
+    },
+    {
+      "case": "E1",
+      "complete": true,
+      "section": "diagnostics",
+      "study_id": null,
+      "total_chars": 422,
+      "unread_ranges": []
+    },
+    {
+      "case": "E2",
+      "complete": true,
+      "section": "output",
+      "study_id": null,
+      "total_chars": 1004,
+      "unread_ranges": []
+    },
+    {
+      "case": "E2",
+      "complete": true,
+      "section": "errors",
+      "study_id": null,
+      "total_chars": 2,
+      "unread_ranges": []
+    },
+    {
+      "case": "E2",
+      "complete": true,
+      "section": "diagnostics",
+      "study_id": null,
+      "total_chars": 427,
+      "unread_ranges": []
+    },
+    {
+      "case": "E23",
+      "complete": true,
+      "section": "query",
+      "study_id": null,
+      "total_chars": 2688,
+      "unread_ranges": []
+    },
+    {
+      "case": "E23",
+      "complete": true,
+      "section": "candidate",
+      "study_id": "S1",
+      "total_chars": 4735,
+      "unread_ranges": []
+    },
+    {
+      "case": "E26",
+      "complete": true,
+      "section": "query",
+      "study_id": null,
+      "total_chars": 1536,
+      "unread_ranges": []
+    },
+    {
+      "case": "E26",
+      "complete": true,
+      "section": "candidate",
+      "study_id": "S1",
+      "total_chars": 1462,
+      "unread_ranges": []
+    },
+    {
+      "case": "E30",
+      "complete": true,
+      "section": "query",
+      "study_id": null,
+      "total_chars": 342,
+      "unread_ranges": []
+    },
+    {
+      "case": "E30",
+      "complete": true,
+      "section": "candidate",
+      "study_id": "S1",
+      "total_chars": 1169,
+      "unread_ranges": []
+    },
+    {
+      "case": "E32",
+      "complete": true,
+      "section": "query",
+      "study_id": null,
+      "total_chars": 242,
+      "unread_ranges": []
+    },
+    {
+      "case": "E32",
+      "complete": true,
+      "section": "candidate",
+      "study_id": "S1",
+      "total_chars": 1616,
+      "unread_ranges": []
+    }
+  ],
+  "request_chars": [
+    89244
+  ],
+  "request_failures": [],
+  "status": "complete"
+}

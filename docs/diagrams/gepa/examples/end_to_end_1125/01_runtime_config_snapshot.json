@@ -1,0 +1,6 @@
+{
+  "comparison_enabled": true,
+  "maximum_agent_steps": 24,
+  "maximum_comparison_model_attempts": 3,
+  "maximum_search_depth_per_route": 50
+}

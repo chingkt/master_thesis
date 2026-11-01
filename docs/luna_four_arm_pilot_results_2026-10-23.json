@@ -1,0 +1,122 @@
+{
+  "runs": {
+    "A": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/runs/binary-arm-a-luna-factorial-20261023T060810291761Z",
+    "B": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/runs/binary-arm-b-luna-factorial-20261023T060810291761Z",
+    "C": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/runs/binary-arm-c-luna-20261022T222933Z",
+    "D": "/Users/kei/master_thesis/.cache/study_matcher/comparison_optimization/runs/binary-arm-d-luna-factorial-20261023T060810291761Z"
+  },
+  "within_run": {
+    "A": {
+      "fixes": 9,
+      "regressions": 4,
+      "accuracy_delta": 0.025,
+      "accuracy95": [
+        -0.01,
+        0.06
+      ],
+      "utility_delta": 0.025,
+      "utility95": [
+        -0.025,
+        0.075
+      ],
+      "mcnemar_p": 0.266845703125
+    },
+    "B": {
+      "fixes": 0,
+      "regressions": 0,
+      "accuracy_delta": 0.0,
+      "accuracy95": [
+        0.0,
+        0.0
+      ],
+      "utility_delta": 0.0,
+      "utility95": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_p": 1
+    },
+    "C": {
+      "fixes": 13,
+      "regressions": 6,
+      "accuracy_delta": 0.035,
+      "accuracy95": [
+        -0.005,
+        0.075
+      ],
+      "utility_delta": 0.03,
+      "utility95": [
+        -0.03,
+        0.085
+      ],
+      "mcnemar_p": 0.1670684814453125
+    },
+    "D": {
+      "fixes": 14,
+      "regressions": 6,
+      "accuracy_delta": 0.04,
+      "accuracy95": [
+        -0.005,
+        0.085
+      ],
+      "utility_delta": 0.03,
+      "utility95": [
+        -0.025,
+        0.085
+      ],
+      "mcnemar_p": 0.11531829833984375
+    }
+  },
+  "versus_A_selected": {
+    "B": {
+      "fixes": 2,
+      "regressions": 10,
+      "accuracy_delta": -0.04,
+      "accuracy95": [
+        -0.075,
+        -0.01
+      ],
+      "utility_delta": -0.04,
+      "utility95": [
+        -0.085,
+        0.0
+      ],
+      "mcnemar_p": 0.03857421875
+    },
+    "C": {
+      "fixes": 5,
+      "regressions": 7,
+      "accuracy_delta": -0.01,
+      "accuracy95": [
+        -0.045,
+        0.025
+      ],
+      "utility_delta": -0.025,
+      "utility95": [
+        -0.07,
+        0.02
+      ],
+      "mcnemar_p": 0.7744140625
+    },
+    "D": {
+      "fixes": 8,
+      "regressions": 9,
+      "accuracy_delta": -0.005,
+      "accuracy95": [
+        -0.045,
+        0.035
+      ],
+      "utility_delta": -0.025,
+      "utility95": [
+        -0.08,
+        0.025
+      ],
+      "mcnemar_p": 1
+    }
+  },
+  "limitations": [
+    "One optimization replicate per arm; reused development validation selects winners; intervals exploratory and unadjusted for selection/multiple comparisons.",
+    "Same seed prompt scores differ across runs, showing evaluation variability.",
+    "No end-to-end or independent-test evaluation."
+  ]
+}

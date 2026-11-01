@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam ArrowColor #64748B
+skinparam nodesep 45
+skinparam ranksep 50
+skinparam rectangleBorderColor #64748B
+left to right direction
+title Debugging map: question to artifact to code
+rectangle "Why was this case selected?\nDataset manifest.json + selection.json / mining_records.jsonl\ntrain.jsonl / validation.jsonl include wrapper + exact input" as dataset #eff6ff
+rectangle "What configuration actually ran?\nRun provenance_manifest.json + paid_arm_plan.json\nPrompt/model/config/source/input hashes; usage and budget ledger" as provenance #eff6ff
+rectangle "What happened on this case?\nmetric_evaluations.jsonl: split, prompt hash, packet hash\noutput, outcome, errors, utility, trace events and tokens" as evaluation #eff6ff
+rectangle "What did the component analyst read?\nanalysis/NNN.json: history, reads, case_sources\nresult.analysis, investigation_complete, withheld findings" as analysis #eff6ff
+rectangle "What did the main-agent analyst read?\nfailure_analysis/NNN/report.json + snapshot.json\ntranscript.json and read/visibility evidence" as mainanalysis #eff6ff
+rectangle "What exactly reached the reflector?\nproposals/NNN.json: reflection_input + raw_response\nproposed_prompt + hypothesis + quality/error + role usage" as proposal #eff6ff
+rectangle "Why was a proposal rejected?\nproposal_decisions.jsonl: parent/candidate scores\nminibatch IDs; replay cases; regressions; reason" as gate #eff6ff
+rectangle "What does the selected score mean?\noptimization_summary.json + best_prompt.txt\nSelection validation, not independent/end-to-end performance" as summary #eff6ff
+rectangle "Did the complete matcher improve?\nruns/ID: predictions + traces + diagnostic_cases\ncomparisons/ID: report.md + summary.json + paired cases" as whole #eff6ff
+rectangle "Locate the mechanism in source\nDataset builders -> agent.py / models.py -> evaluator\ncomparison_feedback.py -> comparison_optimization.py\nMain-agent path uses optimization_analysis / optimization_strategy" as logic #f0fdf4
+dataset --> evaluation : input and reference
+provenance --> evaluation : same hashes?
+evaluation --> analysis : component path: train + exact parent
+evaluation --> mainanalysis : full-matcher optimization path
+analysis --> proposal : filtered findings
+mainanalysis --> proposal : main-agent findings
+proposal --> gate : actual proposed prompt
+gate --> summary : admitted candidates
+summary ..> whole : separate end-to-end evaluation if executed
+whole --> logic : outcome / diagnosis / behavior
+gate ..> logic : acceptance rules
+@enduml

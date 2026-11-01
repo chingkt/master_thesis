@@ -1,0 +1,3 @@
+{
+  "content": "```json\n{\"action\":\"read\",\"requests\":[{\"case\":\"C1\",\"section\":\"full_trace\"},{\"case\":\"C1\",\"section\":\"query\"},{\"case\":\"C4\",\"section\":\"full_trace\"},{\"case\":\"C4\",\"section\":\"query\"}]}\n```"
+}

@@ -1,0 +1,7 @@
+{
+  "baseline_config_hash": "0e752997f613ba440c68ce977b0e8d07f3856bc155220e0c87760be2076141ca",
+  "baseline_run": "alessandro-gepa-v3-mvp-seed",
+  "challenger_config_hash": "0e752997f613ba440c68ce977b0e8d07f3856bc155220e0c87760be2076141ca",
+  "challenger_run": "alessandro-gepa-v3-mvp-best",
+  "summary": "The baseline uses the saved GEPA manager seed prompt. The challenger uses candidate C8 from iteration 12 of alessandro-hard-mix-1k-evidence-v3. C8 adds a staged search plan: start with identifier, lexical and semantic routes; when retrieved studies are incompatible, try enabled aspect-specific routes; stop a route at its reported end or configured depth, or stop searching after a candidate is verified. It also requires inspection of a plausible candidate with get_candidate_study before rejecting it or choosing create_new. The decision schema, comparison prompt, retrieval configuration, tools, model, sample and index are unchanged. C8 additionally says not to put case identifiers or case-specific facts into reasoning/output; that wording may conflict with the required visible publication evidence IDs and should be reviewed separately."
+}

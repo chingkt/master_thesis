@@ -1,0 +1,64 @@
+{
+  "proposal_number": 50,
+  "engine_iteration": 49,
+  "accepted_candidate_index": 4,
+  "best_idx": 4,
+  "parent_case_score": 0.0,
+  "child_case_score": 0.0,
+  "parent_decision": {
+    "decision": "create_new",
+    "evidence_publication_ids": [
+      "bibliographic_report:1125"
+    ],
+    "reason_codes": [
+      "different_population",
+      "different_study_phase",
+      "different_sample_size"
+    ]
+  },
+  "child_decision": {
+    "decision": "create_new",
+    "evidence_publication_ids": [
+      "bibliographic_report:1125"
+    ],
+    "reason_codes": [
+      "population_conflict",
+      "sample_size_conflict",
+      "design_conflict"
+    ]
+  },
+  "minibatch_parent_sum_utility": 28.0,
+  "minibatch_child_sum_utility": 29.0,
+  "minibatch_fixed_ids": [
+    "train:query:bibliographic_report:33024"
+  ],
+  "minibatch_regressed_ids": [],
+  "replay_parent_sum_utility": 24.0,
+  "replay_child_sum_utility": 27.0,
+  "all_candidate_validation_utilities": [
+    0.8,
+    0.82,
+    0.81,
+    0.825,
+    0.83
+  ],
+  "selected_validation_metrics": {
+    "balanced_exact_accuracy": 0.86,
+    "exact_assignment_accuracy": 0.86,
+    "execution_failure_count": 0,
+    "existing_study_accuracy": 0.72,
+    "existing_study_count": 100,
+    "false_match_count": 0,
+    "false_match_rate_among_new": 0.0,
+    "missed_existing_study_count": 22,
+    "new_study_accuracy": 1.0,
+    "new_study_count": 100,
+    "outcomes": {
+      "correct": 172,
+      "missed_existing_study": 22,
+      "wrong_study_assignment": 6
+    },
+    "wrong_study_assignment_count": 6
+  },
+  "interpretation": "Proposal 050 was admitted and selected overall, but this specific training case remained wrong. Selection validation is development data, not independent test evidence."
+}

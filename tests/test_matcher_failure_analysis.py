@@ -8,7 +8,11 @@ import pytest
 from qdrant_client import QdrantClient
 
 from study_matcher.config import load_config
-from study_matcher.failure_analysis import classify_case, diagnose_run
+from study_matcher.failure_analysis import (
+    classify_case,
+    diagnose_run,
+    reclassify_saved_audits,
+)
 from study_matcher.io import read_json, read_jsonl, write_json, write_jsonl
 from study_matcher.vector_store import StudyVectorStore, build_index
 
@@ -224,6 +228,58 @@ def test_classifies_data_and_retrieval_boundaries() -> None:
         "search_orchestration_failure",
         "insufficient_search_depth",
     )
+
+
+@pytest.mark.parametrize(
+    ("searched", "route_ranks", "expected_subtype"),
+    [
+        ({"lexical": 5}, {"lexical": 7, "dense": 2}, "relevant_search_route_not_called"),
+        ({"lexical": 5, "dense": 5}, {"lexical": 12, "dense": 58}, "insufficient_search_depth"),
+        ({"lexical": 5}, {"lexical": 2, "dense": 1}, "target_disclosure_inconsistency"),
+    ],
+)
+def test_disclosure_diagnosis_respects_search_routes(
+    searched: dict[str, int], route_ranks: dict[str, int], expected_subtype: str
+) -> None:
+    trace = _trace(target_rank=None, inspect=False)
+    trace["provenance"]["events"] = [
+        {
+            "sequence": index,
+            "actor": "manager",
+            "event_type": "tool_execution",
+            "details": {
+                "tool": "search_lexical_candidates" if route == "lexical" else "search_semantic_candidates",
+                "arguments": {"top_k": depth, "page": 1},
+                "diagnostics": {"route": route, "rank_end": depth},
+                "result": [],
+            },
+        }
+        for index, (route, depth) in enumerate(searched.items(), start=1)
+    ]
+    query = {
+        "query_id": "q",
+        "query_publication_id": "pmid:query",
+        "expected_decision": "match_existing",
+        "expected_study_id": "study:target",
+    }
+    index, retrieval = _records(target_rank=min(route_ranks.values()))
+    retrieval["ranked_candidates"] = [
+        {"study_id": "study:target", "route_ranks": route_ranks}
+    ]
+    prediction = _existing_prediction()
+    prediction["decision"]["evidence_publication_ids"] = ["pmid:query"]
+    result = classify_case(
+        query,
+        prediction,
+        trace,
+        index,
+        retrieval,
+        agent_max_search_depth=50,
+        manual_review_all_failures=True,
+    )
+    assert result["subtype"] == expected_subtype
+    assert result["evidence"]["searched_route_depths"] == searched
+    assert result["evidence"]["target_route_ranks"] == route_ranks
 
 
 def test_classifies_inspection_comparison_and_manager_failures() -> None:
@@ -494,6 +550,11 @@ def test_diagnose_run_uses_stored_vectors_and_writes_canonical_artifacts(
     first = diagnose_run(config, run_dir, vector_store=store, audit_top_k=100)
     first_failure_bytes = (run_dir / "failure_cases.jsonl").read_bytes()
     second = diagnose_run(config, run_dir, vector_store=store, audit_top_k=100)
+    adjudication = next(read_jsonl(run_dir / "manual_adjudication.jsonl"))
+    adjudication["notes"] = "Reviewed source metadata"
+    adjudication["automatic_subtype"] = "outdated"
+    write_jsonl(run_dir / "manual_adjudication.jsonl", [adjudication])
+    reused = reclassify_saved_audits(config, run_dir)
 
     assert first["failure_count"] == 1
     assert first["primary_causes"] == {
@@ -503,6 +564,10 @@ def test_diagnose_run_uses_stored_vectors_and_writes_canonical_artifacts(
         }
     }
     assert first == second
+    assert reused["failure_count"] == first["failure_count"]
+    updated_adjudication = next(read_jsonl(run_dir / "manual_adjudication.jsonl"))
+    assert updated_adjudication["notes"] == "Reviewed source metadata"
+    assert updated_adjudication["automatic_subtype"] == "manager_rejected_supported_target"
     assert (run_dir / "failure_cases.jsonl").read_bytes() == first_failure_bytes
     failure = next(read_jsonl(run_dir / "failure_cases.jsonl"))
     assert failure["primary_cause"] == "final_decision_failure"

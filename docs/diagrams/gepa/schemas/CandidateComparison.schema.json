@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "CandidateDimensionAssessment": {
+      "properties": {
+        "study_id": {
+          "title": "Study Id",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            "population",
+            "intervention",
+            "comparator",
+            "outcomes",
+            "design",
+            "sample_size",
+            "authors",
+            "dates",
+            "trial_identifiers",
+            "full_text",
+            "other"
+          ],
+          "title": "Dimension",
+          "type": "string"
+        },
+        "judgment": {
+          "enum": [
+            "support",
+            "conflict",
+            "unknown"
+          ],
+          "title": "Judgment",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "evidence_publication_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Publication Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "study_id",
+        "dimension",
+        "judgment"
+      ],
+      "title": "CandidateDimensionAssessment",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "best_study_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Best Study Id"
+    },
+    "compatible_study_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Compatible Study Ids",
+      "type": "array"
+    },
+    "contradictory_study_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Contradictory Study Ids",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "dimension_assessments": {
+      "items": {
+        "$ref": "#/$defs/CandidateDimensionAssessment"
+      },
+      "title": "Dimension Assessments",
+      "type": "array"
+    }
+  },
+  "title": "CandidateComparison",
+  "type": "object"
+}

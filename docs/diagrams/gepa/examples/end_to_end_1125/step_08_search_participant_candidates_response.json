@@ -1,0 +1,109 @@
+{
+  "already_returned": false,
+  "error": null,
+  "has_more": true,
+  "next_page": 2,
+  "page": 1,
+  "page_size": 5,
+  "rank_end": 5,
+  "rank_start": 1,
+  "route": "aspect_participants",
+  "candidates": [
+    {
+      "publication_hits": [
+        {
+          "abstract": "The authors compared penfluridol, a long-acting neuroleptic that can be administered orally once a week, with chlorpromazine in the treatment of 33 newly admitted schizophrenic patients in a brief therapy unit. Patients receiving either drug improved enough to be discharged in 3 weeks. Penfluridol-treated patients experienced less drowsiness than those treated with chlorpromazine, but the severity of extrapyramidal symptoms appeared to be greater with penfluridol.",
+          "publication_id": "bibliographic_report:1124",
+          "publication_type": "bibliographic_report",
+          "score": 0.9331254,
+          "title": "Penfluridol in the treatment of newly admitted schizophrenic patients in a brief therapy unit"
+        }
+      ],
+      "rank": 1,
+      "retrieval_route": "aspect_participants",
+      "score": 0.9331254,
+      "study_id": "study:ba98fb279fa844bb50938790"
+    },
+    {
+      "publication_hits": [
+        {
+          "abstract": "In a controlled trial of penfluridol and thiothixene as maintenance drugs in patients with chronic schizophrenic syndromes, some improvement over previous neuroleptics was seen with both drugs. This improvement was mainly evident in variables concerned with participation in social activities as assessed with the S-scale and by ward behaviour. The drug dosages necessary were very low and gave few and easily manageable side-effects. There was no significant difference between penfluridol and thiothixene. Penfluridol has the clear practical advantage of being the only long-acting drug for oral administration so far available.",
+          "publication_id": "bibliographic_report:1145",
+          "publication_type": "bibliographic_report",
+          "score": 0.88770306,
+          "title": "Controlled trial of penfluridol and thiothixene in the maintenance treatment of chronic schizophrenic syndromes"
+        },
+        {
+          "abstract": "Plasma levels of penfluridol and thiothixene were studied after 4 weeks treatment in a double-blind controlled trial of 47 patients suffering from chronic SCHIZophrenic syndromes. There was found a tenfold variation in plasma levels for penfluridol, and about a twentyfold variation for thiothixene. For penfluridol, a significant correlation between dosage and plasma level and also between dosage and changes in psychopathology as regards factor 5 in the Martens & Jonsson S scale which comprises the items most characteristic of a SCHIZophrenic syndrome, was found. For thiothixene, a significant correlation between plasma levels and changes in factor 5 was found. A gas- chromatographic method for penfluridol is also described.",
+          "publication_id": "bibliographic_report:1144",
+          "publication_type": "bibliographic_report",
+          "score": 0.83123267,
+          "title": "Penfluridol and thiothixene. Dosage, plasma levels and changes in psychopathology"
+        }
+      ],
+      "rank": 2,
+      "retrieval_route": "aspect_participants",
+      "score": 0.88770306,
+      "study_id": "study:63f483dbfaf0d46252d047a8"
+    },
+    {
+      "publication_hits": [
+        {
+          "abstract": "Penfluridol, a diphenylbutylpiperidene derivative, is a new long acting neuroleptic, administered orally, once weekly. It is marketed in several European countries and has been used successfully in the treatment of various acute psychoses, for severely ill chronic schizophrenic patients, and as maintenance therapy for chronic schizophrenic patients. The present study was designed to compare, in a DOUBLE-blind fashion, the efficacy of penfluridol and fluphenazine decanoate in the maintenance therapy of schizophrenic outpatients.",
+          "publication_id": "bibliographic_report:1139",
+          "publication_type": "bibliographic_report",
+          "score": 0.8770367,
+          "title": "A long term comparative trial of penfluridol and fluphenazine decanoate in schizophrenic outpatients"
+        }
+      ],
+      "rank": 3,
+      "retrieval_route": "aspect_participants",
+      "score": 0.8770367,
+      "study_id": "study:5b2d38708e9a89eb6fa2ee96"
+    },
+    {
+      "publication_hits": [
+        {
+          "abstract": "hronic schizophrenia was treated byHD and penfluridol and assessed with stan-dardized mental illness assessment scale(briefly called Wufen scalel)and TESS. The result showed the curative effect of IIDwas closed to that of penfluridol. Theycould both control hallucinations, delusionsand other mental symptoms of chronicschizophrenic patients, develop their self-care ability and delay their regression. Theincident frequency of EPS in penfluridolgroup was little higher than IID group . andthey were both not",
+          "publication_id": "bibliographic_report:10200",
+          "publication_type": "bibliographic_report",
+          "score": 0.826802,
+          "title": "A control study of haloperidol decanoate ampoul and penfluridol in treating chronic schizophrenia"
+        }
+      ],
+      "rank": 4,
+      "retrieval_route": "aspect_participants",
+      "score": 0.826802,
+      "study_id": "study:7afafbad24dea52e5f5e65a9"
+    },
+    {
+      "publication_hits": [
+        {
+          "abstract": "62 chronic schizophrenics (who after a psychotic exacerbation were stabilized again, were randomized on 3 different maintenance dosages of flupentixol- decanoate and observed for 12 months. 15 (24.2%) patients had a relapse independently of the dose. 34 of the 47 patients without relapse had complete documentations of the follow-up. After 3 to 6 months there was an obvious and constant clinical improvement as assessed by various test inventories. The BPRS-scores for psychopathology, negative and positive symptoms improved significantly between 14 to 18%. There was also significant reduction of negative symptoms assessed by SANS (22%) as well in the severity of illness (CGI) and an amelioration of psychosocial functioning (GAS, Strauss-Carpenter). At the end of trial 26.4% of the patients had mild involuntary movements (AIMS), 23.5% were on antiparkinson-medication. It is concluded that there could be an indication for flupentixol-decanoate in the long term maintenance therapy especially of chronic schizophrenics with negative symptoms and problems of compliance under oral medication.)",
+          "publication_id": "bibliographic_report:5196",
+          "publication_type": "bibliographic_report",
+          "score": 0.82038593,
+          "title": "Positive and negative symptoms in chronic schizophrenic patients under maintenance therapy with flupenthixol decanoate for a twelve month period"
+        },
+        {
+          "abstract": "In a multicenter double-blind study we investigated maintenance therapy with three different dosage regimens of flupenthixol decanoate within one year. 62 schizophrenic patients were included after screening 1129 hospitalized patients. 24% of the patients experienced a relapse during the study-period. There were no dose-dependent group differences in the number of psychotic episodes. In a post-hoc analysis we compared patients with and without relapses with respect to anamnestic (sociodemographical and psychopathological data. Again, there were no significant group differences in these comparisons. Neither a single variable nor a distinct pattern of variables could predict the occurrence of a relapse.)",
+          "publication_id": "bibliographic_report:5199",
+          "publication_type": "bibliographic_report",
+          "score": 0.80112135,
+          "title": "Relapse in schizophrenia under maintenance depot neuroleptic therapy: results of a 1 year double blind study with flupenthixol decanoate"
+        },
+        {
+          "abstract": "This was an explorative (randomized, double-blind parallel group trial comparing the relapse preventing efficacy of two fixed dosages (10 mg; 20 mg) and a flexible dose of flupenthixol decanoate in patients suffering from schizophrenia. The relapse rate of 24.2% within one year corresponds to the literature. The three groups did not significantly differ although the efficacy was nominally highest in the flexible dose group. These findings are discussed in terms of the need to balance a higher efficacy with higher dosages versus increasing side effects and non-compliance.)",
+          "publication_id": "bibliographic_report:5200",
+          "publication_type": "bibliographic_report",
+          "score": 0.76872015,
+          "title": "Differential dosage of flupenthixol decanoate for relapse prevention in schizophrenic patients: results of the MARS study"
+        }
+      ],
+      "rank": 5,
+      "retrieval_route": "aspect_participants",
+      "score": 0.82038593,
+      "study_id": "study:38b8fa84f95b7ffc397f19a6"
+    }
+  ]
+}

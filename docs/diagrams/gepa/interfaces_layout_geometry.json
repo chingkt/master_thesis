@@ -1,0 +1,503 @@
+{
+  "nodes": [
+    {
+      "id": "diagram_title",
+      "x": 40,
+      "y": 10,
+      "width": 4000,
+      "height": 85
+    },
+    {
+      "id": "node_row",
+      "x": 1600,
+      "y": 120,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_task",
+      "x": 1600,
+      "y": 500,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_score",
+      "x": 1600,
+      "y": 880,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_observed",
+      "x": 1600,
+      "y": 1260,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_analysis",
+      "x": 1600,
+      "y": 1700,
+      "width": 600,
+      "height": 200
+    },
+    {
+      "id": "node_read",
+      "x": 2600,
+      "y": 1920,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_readserver",
+      "x": 2600,
+      "y": 1500,
+      "width": 600,
+      "height": 200
+    },
+    {
+      "id": "node_finish",
+      "x": 1600,
+      "y": 2300,
+      "width": 600,
+      "height": 220
+    },
+    {
+      "id": "node_filter",
+      "x": 1600,
+      "y": 2700,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_feedback",
+      "x": 600,
+      "y": 2500,
+      "width": 600,
+      "height": 220
+    },
+    {
+      "id": "node_writer",
+      "x": 1600,
+      "y": 3160,
+      "width": 600,
+      "height": 240
+    },
+    {
+      "id": "node_proposal",
+      "x": 1600,
+      "y": 3600,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_quality",
+      "x": 1600,
+      "y": 3980,
+      "width": 600,
+      "height": 180
+    },
+    {
+      "id": "node_boundary",
+      "x": 2700,
+      "y": 120,
+      "width": 600,
+      "height": 180
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_0",
+      "source": "node_row",
+      "target": "node_task",
+      "points": [
+        {
+          "x": 1900,
+          "y": 300
+        },
+        {
+          "x": 1900,
+          "y": 500
+        }
+      ],
+      "label_bounds": {
+        "x": 1866.5,
+        "y": 393.5,
+        "width": 67,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_1",
+      "source": "node_row",
+      "target": "node_score",
+      "points": [
+        {
+          "x": 1600,
+          "y": 210
+        },
+        {
+          "x": 1300,
+          "y": 210
+        },
+        {
+          "x": 1300,
+          "y": 925
+        },
+        {
+          "x": 1600,
+          "y": 925
+        }
+      ],
+      "label_bounds": {
+        "x": 1233.5,
+        "y": 561.5,
+        "width": 133,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_2",
+      "source": "node_task",
+      "target": "node_score",
+      "points": [
+        {
+          "x": 1900,
+          "y": 680
+        },
+        {
+          "x": 1900,
+          "y": 880
+        }
+      ],
+      "label_bounds": {
+        "x": 1845,
+        "y": 773.5,
+        "width": 110,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_3",
+      "source": "node_score",
+      "target": "node_observed",
+      "points": [
+        {
+          "x": 1900,
+          "y": 1060
+        },
+        {
+          "x": 1900,
+          "y": 1260
+        }
+      ],
+      "label_bounds": {
+        "x": 1868.5,
+        "y": 1153.5,
+        "width": 63,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_4",
+      "source": "node_score",
+      "target": "node_feedback",
+      "points": [
+        {
+          "x": 1600,
+          "y": 1015
+        },
+        {
+          "x": 900,
+          "y": 1015
+        },
+        {
+          "x": 900,
+          "y": 2500
+        }
+      ],
+      "label_bounds": {
+        "x": 838,
+        "y": 1401.5,
+        "width": 124,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_5",
+      "source": "node_observed",
+      "target": "node_analysis",
+      "points": [
+        {
+          "x": 1900,
+          "y": 1440
+        },
+        {
+          "x": 1900,
+          "y": 1700
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_6",
+      "source": "node_analysis",
+      "target": "node_read",
+      "points": [
+        {
+          "x": 2200,
+          "y": 1840
+        },
+        {
+          "x": 2900,
+          "y": 1840
+        },
+        {
+          "x": 2900,
+          "y": 1920
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_7",
+      "source": "node_read",
+      "target": "node_readserver",
+      "points": [
+        {
+          "x": 3050,
+          "y": 1920
+        },
+        {
+          "x": 3050,
+          "y": 1700
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_8",
+      "source": "node_readserver",
+      "target": "node_analysis",
+      "points": [
+        {
+          "x": 2600,
+          "y": 1600
+        },
+        {
+          "x": 2400,
+          "y": 1600
+        },
+        {
+          "x": 2400,
+          "y": 1760
+        },
+        {
+          "x": 2200,
+          "y": 1760
+        }
+      ],
+      "label_bounds": {
+        "x": 2303.5,
+        "y": 1673.5,
+        "width": 193,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_9",
+      "source": "node_analysis",
+      "target": "node_finish",
+      "points": [
+        {
+          "x": 1900,
+          "y": 1900
+        },
+        {
+          "x": 1900,
+          "y": 2300
+        }
+      ],
+      "label_bounds": {
+        "x": 1857,
+        "y": 2093.5,
+        "width": 86,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_10",
+      "source": "node_finish",
+      "target": "node_filter",
+      "points": [
+        {
+          "x": 1900,
+          "y": 2520
+        },
+        {
+          "x": 1900,
+          "y": 2700
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_11",
+      "source": "node_filter",
+      "target": "node_analysis",
+      "points": [
+        {
+          "x": 1600,
+          "y": 2790
+        },
+        {
+          "x": 1450,
+          "y": 2790
+        },
+        {
+          "x": 1450,
+          "y": 1800
+        },
+        {
+          "x": 1600,
+          "y": 1800
+        }
+      ],
+      "label_bounds": {
+        "x": 1361.5,
+        "y": 2288.5,
+        "width": 177,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_12",
+      "source": "node_filter",
+      "target": "node_writer",
+      "points": [
+        {
+          "x": 1900,
+          "y": 2880
+        },
+        {
+          "x": 1900,
+          "y": 3160
+        }
+      ],
+      "label_bounds": {
+        "x": 1795,
+        "y": 3013.5,
+        "width": 210,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_13",
+      "source": "node_feedback",
+      "target": "node_writer",
+      "points": [
+        {
+          "x": 900,
+          "y": 2720
+        },
+        {
+          "x": 900,
+          "y": 3070
+        },
+        {
+          "x": 1750,
+          "y": 3070
+        },
+        {
+          "x": 1750,
+          "y": 3160
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_14",
+      "source": "node_writer",
+      "target": "node_proposal",
+      "points": [
+        {
+          "x": 1900,
+          "y": 3400
+        },
+        {
+          "x": 1900,
+          "y": 3600
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_15",
+      "source": "node_proposal",
+      "target": "node_quality",
+      "points": [
+        {
+          "x": 1900,
+          "y": 3780
+        },
+        {
+          "x": 1900,
+          "y": 3980
+        }
+      ],
+      "label_bounds": null
+    },
+    {
+      "id": "edge_16",
+      "source": "node_quality",
+      "target": "node_task",
+      "points": [
+        {
+          "x": 2200,
+          "y": 4070
+        },
+        {
+          "x": 3700,
+          "y": 4070
+        },
+        {
+          "x": 3700,
+          "y": 590
+        },
+        {
+          "x": 2200,
+          "y": 590
+        }
+      ],
+      "label_bounds": {
+        "x": 3588.5,
+        "y": 2323.5,
+        "width": 223,
+        "height": 13
+      }
+    },
+    {
+      "id": "edge_17",
+      "source": "node_row",
+      "target": "node_boundary",
+      "points": [
+        {
+          "x": 2200,
+          "y": 210
+        },
+        {
+          "x": 2700,
+          "y": 210
+        }
+      ],
+      "label_bounds": {
+        "x": 2379.5,
+        "y": 203.5,
+        "width": 141,
+        "height": 13
+      }
+    }
+  ],
+  "source_xml_sha256": "573f406627df098c524e636635a66ecc1a4d579d698492410beacb66f4b575c2"
+}

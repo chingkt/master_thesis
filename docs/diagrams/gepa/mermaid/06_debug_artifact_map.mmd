@@ -1,0 +1,29 @@
+flowchart LR
+  dataset["Why was this case selected?<br/>Dataset manifest.json + selection.json / mining_records.jsonl<br/>train.jsonl / validation.jsonl include wrapper + exact input"]:::data
+  provenance["What configuration actually ran?<br/>Run provenance_manifest.json + paid_arm_plan.json<br/>Prompt/model/config/source/input hashes; usage and budget ledger"]:::data
+  evaluation["What happened on this case?<br/>metric_evaluations.jsonl: split, prompt hash, packet hash<br/>output, outcome, errors, utility, trace events and tokens"]:::data
+  analysis["What did the component analyst read?<br/>analysis/NNN.json: history, reads, case_sources<br/>result.analysis, investigation_complete, withheld findings"]:::data
+  mainanalysis["What did the main-agent analyst read?<br/>failure_analysis/NNN/report.json + snapshot.json<br/>transcript.json and read/visibility evidence"]:::data
+  proposal["What exactly reached the reflector?<br/>proposals/NNN.json: reflection_input + raw_response<br/>proposed_prompt + hypothesis + quality/error + role usage"]:::data
+  gate["Why was a proposal rejected?<br/>proposal_decisions.jsonl: parent/candidate scores<br/>minibatch IDs; replay cases; regressions; reason"]:::data
+  summary["What does the selected score mean?<br/>optimization_summary.json + best_prompt.txt<br/>Selection validation, not independent/end-to-end performance"]:::data
+  whole["Did the complete matcher improve?<br/>runs/ID: predictions + traces + diagnostic_cases<br/>comparisons/ID: report.md + summary.json + paired cases"]:::data
+  logic["Locate the mechanism in source<br/>Dataset builders -&gt; agent.py / models.py -&gt; evaluator<br/>comparison_feedback.py -&gt; comparison_optimization.py<br/>Main-agent path uses optimization_analysis / optimization_strategy"]:::process
+  dataset -->|"input and reference"| evaluation
+  provenance -->|"same hashes?"| evaluation
+  evaluation -->|"component path: train + exact parent"| analysis
+  evaluation -->|"full-matcher optimization path"| mainanalysis
+  analysis -->|"filtered findings"| proposal
+  mainanalysis -->|"main-agent findings"| proposal
+  proposal -->|"actual proposed prompt"| gate
+  gate -->|"admitted candidates"| summary
+  summary -.->|"separate end-to-end evaluation if executed"| whole
+  whole -->|"outcome / diagnosis / behavior"| logic
+  gate -.->|"acceptance rules"| logic
+  classDef data fill:#eff6ff,stroke:#2563eb,color:#0f172a,stroke-width:1.5px
+  classDef process fill:#f0fdf4,stroke:#15803d,color:#0f172a,stroke-width:1.5px
+  classDef model fill:#faf5ff,stroke:#9333ea,color:#0f172a,stroke-width:1.5px
+  classDef gate fill:#fff7ed,stroke:#c2410c,color:#0f172a,stroke-width:1.5px
+  classDef reference fill:#fffbeb,stroke:#a16207,color:#0f172a,stroke-width:1.5px
+  classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px
+  classDef upcoming fill:#fff1f2,stroke:#be123c,color:#0f172a,stroke-width:1.5px

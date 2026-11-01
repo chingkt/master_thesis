@@ -108,6 +108,12 @@ def _resolve_source_path(config: MatcherConfig, value: str) -> Path:
     return candidate if candidate.is_absolute() else config.config_path.parent / candidate
 
 
+def refresh_publication_identifiers(profile: dict[str, Any]) -> dict[str, Any]:
+    """Refresh metadata-only lookup fields without changing any embedding text."""
+    text = "\n".join(str(v) for v in (profile.get("title"), profile.get("abstract"), *(profile.get("authors") or [])) if v)
+    return {**profile, "registration_ids": sorted(set(profile.get("registration_ids") or []) | set(registration_ids_in_text(text)))}
+
+
 def build_publication_profile(config: MatcherConfig, publication: dict[str, Any]) -> dict[str, Any]:
     publication_id = str(publication["publication_id"])
     publication_type = str(publication["publication_type"])
@@ -115,7 +121,7 @@ def build_publication_profile(config: MatcherConfig, publication: dict[str, Any]
         title = " ".join(str(publication.get("title") or "").split())
         abstract = " ".join(str(publication.get("abstract") or "").split())
         embedding_text = "\n".join(value for value in (title, abstract) if value)
-        visible_text = "\n".join(value for value in (title, abstract) if value)
+        visible_text = "\n".join(value for value in (title, abstract, *(publication.get("authors") or [])) if value)
         profile = {
             "publication_id": publication_id,
             "publication_type": publication_type,
@@ -579,6 +585,20 @@ def write_sample_dataset(
 
 def prepare_mvp_dataset(config: MatcherConfig) -> dict[str, Any]:
     candidates, publication_by_id, input_paths = load_dataset_candidates(config)
+    excluded_study_ids: set[str] = set()
+    exclusion_hashes: dict[str, str] = {}
+    for path in config.sample.exclusion_manifests:
+        manifest = read_json(path)
+        study_ids = {str(value) for value in manifest.get("selected_study_ids") or []}
+        for values in (manifest.get("split_study_ids") or {}).values():
+            study_ids.update(str(value) for value in values)
+        if not study_ids:
+            raise ValueError(f"Exclusion manifest has no study IDs: {path}")
+        excluded_study_ids.update(study_ids)
+        exclusion_hashes[str(path)] = sha256_file(path)
+    candidates = [
+        row for row in candidates if str(row["study_id"]) not in excluded_study_ids
+    ]
     multi_candidates = [row for row in candidates if row["publication_count"] > 1]
     singleton_candidates = [row for row in candidates if row["publication_count"] == 1]
     selected_multi = proportional_stratified_sample(
@@ -603,5 +623,7 @@ def prepare_mvp_dataset(config: MatcherConfig) -> dict[str, Any]:
             "ambiguous_publication_policy": (
                 config.dataset.ambiguous_publication_policy
             ),
+            "excluded_study_id_count": len(excluded_study_ids),
+            "exclusion_manifest_sha256": exclusion_hashes,
         },
     )

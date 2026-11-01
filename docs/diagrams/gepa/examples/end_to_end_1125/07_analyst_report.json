@@ -1,0 +1,270 @@
+{
+  "analysis": {
+    "findings": [
+      {
+        "case_ids": [
+          "CASE_ID_11837285372599973644"
+        ],
+        "confidence": "high",
+        "evidence": [
+          {
+            "artifact": "CASE_ID_11837285372599973644/visible_evidence",
+            "chars": 5033,
+            "complete_section": true,
+            "evidence_scope": "manager_visible",
+            "offset": 0,
+            "pointer": "",
+            "read_id": "READ_10",
+            "sha256": "d7c0bcbdecdb7413de72895bbdc99f02bb4c14893c9dea3c0dfcd846fc9b1175"
+          },
+          {
+            "artifact": "CASE_ID_11837285372599973644/comparison",
+            "chars": 13313,
+            "complete_section": true,
+            "evidence_scope": "manager_visible",
+            "offset": 0,
+            "pointer": "",
+            "read_id": "READ_16",
+            "sha256": "841afaa5af59c9d45ccb72a7668d22040dfb8c29b29764080d153f742fc8b524"
+          }
+        ],
+        "evidence_basis": "mixed",
+        "explanation": "In CASE_ID_11837285372599973644 (C4), the manager correctly identified a potential match but rejected it because the comparison tool returned 'conflict' judgments for non-core dimensions (population, sample size, and study design). This occurred because the manager prompt contains contradictory instructions: the 'GOAL' section tells the manager to 'prioritize [core] evidence over minor discrepancies' (e.g., sample size), but the 'OUTPUT' section explicitly mandates that 'best_study_id' can only be chosen when 'none of its dimension assessments result in a 'conflict' judgment'. This constraint overrides the prioritization logic and forces the manager to return 'create_new' whenever a minor conflict is detected, even when core dimensions like intervention and outcomes show strong support.",
+        "interpretation": "Single-case hypothesis; do not infer prevalence or causal certainty.",
+        "prompt_actionable": true,
+        "suggested_change": "Modify the OUTPUT section to allow the selection of a best_study_id despite 'conflict' judgments, provided those conflicts are limited to minor discrepancies as defined in the GOAL section (e.g., sample size, population variations, or study phase) and core dimensions (intervention, condition) show support. For example: 'Choose best_study_id when the combined evidence supports one candidate and its core dimensions (e.g., intervention, condition) do not result in a conflict judgment; minor discrepancies in non-essential dimensions (e.g., sample size, population, or design phase) may still result in a conflict judgment but should not preclude selection.'",
+        "supporting_case_count": 1,
+        "title": "Contradictory instructions in manager prompt lead to rejection of valid matches with minor discrepancies",
+        "visibility_claims": []
+      },
+      {
+        "case_ids": [
+          "CASE_ID_7779126662356145920"
+        ],
+        "confidence": "medium",
+        "evidence": [
+          {
+            "artifact": "CASE_ID_7779126662356145920/evaluation_1",
+            "chars": 1292,
+            "complete_section": true,
+            "evidence_scope": "mixed_diagnostic_do_not_assume_manager_visibility",
+            "offset": 0,
+            "pointer": "/a_overview",
+            "read_id": "READ_1",
+            "sha256": "947ed27fac00bf2e6c2acd9810e828c46690d826462dbeefe8688a6b3a4ad7ee"
+          },
+          {
+            "artifact": "CASE_ID_7779126662356145920/evaluation_1",
+            "chars": 16000,
+            "complete_section": false,
+            "evidence_scope": "mixed_diagnostic_do_not_assume_manager_visibility",
+            "offset": 0,
+            "pointer": "/trace/result",
+            "read_id": "READ_13",
+            "sha256": "3a0388cb67b389c0b68838b8c837e97b99f2a3b70e711bf1f2b874404a4877d8"
+          },
+          {
+            "artifact": "CASE_ID_7779126662356145920/evaluation_1",
+            "chars": 210,
+            "complete_section": true,
+            "evidence_scope": "manager_visible",
+            "offset": 0,
+            "pointer": "/trace/result/decision",
+            "read_id": "READ_14",
+            "sha256": "81aecba7796583fa7e67324bdc07feea199c4d0d3bdddf702380b9ac751da6df"
+          }
+        ],
+        "evidence_basis": "mixed",
+        "explanation": "In CASE_ID_7779126662356145920 (C1), the manager failed to identify the correct study because it stopped after inspecting only the first (top-ranked) candidate. The lexical search returned the correct study at rank 2, but the manager only performed 'get_candidate_study' on the rank 1 candidate. Upon finding that the rank 1 candidate was a different study, the manager immediately decided 'create_new' instead of continuing to inspect the subsequent candidates in the search results. The current prompt lacks an instruction to explore more candidates if the primary candidate is determined to be a mismatch.",
+        "interpretation": "Single-case hypothesis; do not infer prevalence or causal certainty.",
+        "prompt_actionable": true,
+        "suggested_change": "Add an instruction in the manager prompt encouraging the exploration of multiple candidates if the top-ranked candidate is clearly a mismatch. For example: 'If the top-ranked candidate from a search route is determined to be a different study, continue inspecting subsequent candidates from that search result list until a potential match is found or the search depth/limit is reached.'",
+        "supporting_case_count": 1,
+        "title": "Insufficient candidate inspection depth when top-ranked candidate is a mismatch",
+        "visibility_claims": []
+      }
+    ],
+    "preserve": [
+      "The manager's ability to use 'get_candidate_study' to distinguish between core contradictions and minor discrepancies.",
+      "The use of 'compare_candidate_studies' to obtain dimension-specific judgments."
+    ],
+    "response_normalizations": [],
+    "uncertainties": [
+      "Whether the 'target_not_inspected' in C1 is solely due to lack of explicit instruction to continue searching, or if the model implicitly believed it had sufficient evidence to conclude 'create_new'."
+    ]
+  },
+  "analysis_schema_version": "training-artifact-analysis-v3",
+  "case_coverage": {
+    "automatic_visible_evidence_cases": [
+      "CASE_ID_11756998577089493060",
+      "CASE_ID_11837285372599973644",
+      "CASE_ID_1943094817594827788",
+      "CASE_ID_2345312701044122349",
+      "CASE_ID_4608051150330906451",
+      "CASE_ID_7779126662356145920"
+    ],
+    "complete_automatic_visible_evidence_cases": [
+      "CASE_ID_11756998577089493060",
+      "CASE_ID_11837285372599973644",
+      "CASE_ID_1943094817594827788",
+      "CASE_ID_2345312701044122349",
+      "CASE_ID_4608051150330906451",
+      "CASE_ID_7779126662356145920"
+    ],
+    "detailed_cases": [
+      "CASE_ID_11837285372599973644",
+      "CASE_ID_7779126662356145920"
+    ],
+    "initial_read_chars": 7281,
+    "initial_visible_evidence_chars": 25145,
+    "overview_cases": [
+      "CASE_ID_11756998577089493060",
+      "CASE_ID_11837285372599973644",
+      "CASE_ID_1943094817594827788",
+      "CASE_ID_2345312701044122349",
+      "CASE_ID_4608051150330906451",
+      "CASE_ID_7779126662356145920"
+    ],
+    "requested_cases": [
+      "CASE_ID_11837285372599973644",
+      "CASE_ID_7779126662356145920"
+    ],
+    "requested_read_chars": 52978
+  },
+  "component": "manager",
+  "counts": {
+    "candidate_sha256": "cd16b61df1b0066af8e01d5e01704aa2cb470b9983543481d730767470ee6b22",
+    "cases_with_repeated_evaluations": 35,
+    "cases_with_variable_scores": 1,
+    "eligible_training_cases": 800,
+    "evaluation_records": 505,
+    "failure_causes": {
+      "candidate_inspection_failure": 15,
+      "comparison_failure": 19,
+      "correct": 403,
+      "final_decision_failure": 1,
+      "retrieval_failure": 11,
+      "search_orchestration_failure": 21
+    },
+    "failure_subtypes": {
+      "comparison_undisclosed_evidence": 2,
+      "insufficient_search_depth": 7,
+      "manager_forced_unsupported_match": 1,
+      "relevant_search_route_not_called": 14,
+      "target_marked_contradictory": 13,
+      "target_not_inspected": 15,
+      "target_not_retrieved": 3,
+      "target_not_selected_as_best": 4,
+      "target_outside_tool_limit": 8
+    },
+    "insufficient_depth_routes": {
+      "aspect_condition": 1,
+      "aspect_intervention": 9,
+      "aspect_outcome": 3,
+      "aspect_participants": 4,
+      "dense": 7,
+      "lexical": 13
+    },
+    "observed_training_cases": 470,
+    "outcomes": {
+      "correct": 403,
+      "execution_failure": 1,
+      "false_match": 1,
+      "missed_existing_study": 58,
+      "wrong_study_assignment": 7
+    },
+    "scope": "Observed training cases only, including replay. Adaptive selection is not representative; automatic diagnoses are hypotheses. Route counts overlap and do not sum to failures.",
+    "uncalled_reachable_routes": {
+      "aspect_condition": 11,
+      "aspect_intervention": 6,
+      "aspect_outcome": 9,
+      "aspect_participants": 9,
+      "dense": 4
+    },
+    "unit": "One query per study in this benchmark; latest recorded evaluation per query for this exact prompt version. Repeats are counted separately above, not as independent cases."
+  },
+  "limitations": "Only actually inspected training evidence supports findings. Full access does not imply exhaustive reading; code counts cover all observed cases for this version.",
+  "llm_calls": 3,
+  "model_usage": {
+    "total_cached_input_tokens": 0,
+    "total_cost": 0,
+    "total_reasoning_tokens": 5753,
+    "total_tokens_in": 74428,
+    "total_tokens_out": 6796
+  },
+  "parent_sha256": "cd16b61df1b0066af8e01d5e01704aa2cb470b9983543481d730767470ee6b22",
+  "per_call_model_usage": [
+    {
+      "finish_reason": "stop",
+      "latency_seconds": 8.046761790988967,
+      "reasoning_effort": "high",
+      "usage": {
+        "completion_tokens": 928,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 877,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens": 15930,
+        "prompt_tokens_details": null,
+        "total_tokens": 16858
+      }
+    },
+    {
+      "finish_reason": "stop",
+      "latency_seconds": 18.630006749997847,
+      "reasoning_effort": "high",
+      "usage": {
+        "completion_tokens": 2118,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 2062,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens": 28066,
+        "prompt_tokens_details": null,
+        "total_tokens": 30184
+      }
+    },
+    {
+      "finish_reason": "stop",
+      "latency_seconds": 31.37452008400578,
+      "reasoning_effort": "high",
+      "usage": {
+        "completion_tokens": 3750,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 2814,
+          "rejected_prediction_tokens": null
+        },
+        "prompt_tokens": 30432,
+        "prompt_tokens_details": null,
+        "total_tokens": 34182
+      }
+    }
+  ],
+  "read_artifacts": [
+    "CASE_ID_11756998577089493060/evaluation_1",
+    "CASE_ID_11756998577089493060/visible_evidence",
+    "CASE_ID_11837285372599973644",
+    "CASE_ID_11837285372599973644/comparison",
+    "CASE_ID_11837285372599973644/evaluation_1",
+    "CASE_ID_11837285372599973644/visible_evidence",
+    "CASE_ID_1943094817594827788/evaluation_1",
+    "CASE_ID_1943094817594827788/visible_evidence",
+    "CASE_ID_2345312701044122349/evaluation_2",
+    "CASE_ID_2345312701044122349/visible_evidence",
+    "CASE_ID_4608051150330906451/evaluation_1",
+    "CASE_ID_4608051150330906451/visible_evidence",
+    "CASE_ID_7779126662356145920",
+    "CASE_ID_7779126662356145920/evaluation_1",
+    "CASE_ID_7779126662356145920/visible_evidence"
+  ],
+  "read_chars": 85404,
+  "report_path": "failure_analysis/050/report.json",
+  "status": "complete",
+  "usage_available": true
+}
