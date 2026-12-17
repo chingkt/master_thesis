@@ -1,5 +1,13 @@
 # Reproducible Cochrane Pipeline
 
+## Publication-to-study linkage benchmark
+
+[Study mapping CSV](thesis/benchmark/study_mapping.csv) · [Evaluation protocol and validation](thesis/benchmark/README.md) · [Cochrane HTML parser](src/cochrane_pipeline/cochrane_parser.py)
+
+The benchmark contains 32,403 queries drawn from 72,545 studies. Use the mapping to reconstruct the reference assignments after hiding each incoming publication. The parser is needed only for building a corpus from saved review pages.
+
+## Pipeline
+
 This repository builds study-publication datasets from Cochrane review HTML. It keeps only included studies, deduplicates PubMed publications and studies, enriches publication metadata, augments eligible studies with WHO TrialSearch pages, and then selects MeSH categories. OpenAlex and downloaded-PDF coverage are computed independently of dataset membership.
 
 WHO TrialSearch HTML records are publications throughout the schemas, links, statistics, and evaluation rules. Their `publication_type` distinguishes them from PubMed articles.
