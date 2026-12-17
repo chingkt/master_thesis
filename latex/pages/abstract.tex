@@ -1,28 +1,19 @@
-\chapter{\abstractname}
+\chapter*{Abstract}
+A clinical trial may give rise to several publications, each reporting different outcomes or periods of follow-up. Systematic review teams need to recognize which publications belong together so that they can combine the evidence without counting the same participants twice.
 
-%TODO: Abstract
+This thesis introduces a benchmark based on how Cochrane review authors group publications by study. Researchers can use it to compare how well different systems link an incoming publication to the correct study or recognize when a new study record is needed. The benchmark also distinguishes cases where a system fails to find the study from those where it finds the study but rejects the match. We document how to build and score the benchmark.
 
+We used the benchmark to evaluate a language model agent that searches for candidate studies and checks registration numbers, recruitment details and other evidence. Across \num{32403} publications, the agent made the correct decision in 90.56\% of cases. It was easier to recognize when a new record was needed than to identify the correct existing study. When a matching study was available, the agent linked 78.50\% of publications correctly. This rate varied little across the four medical domains examined.
 
+The agent outperformed simple keyword and embedding searches. Much of its advantage over embedding search persisted when the agent had to choose from the same list. Eight paired experiments examined the value of individual tools, verification and model choice. Alternative searches could compensate for one another. The benefit of access to the available full text remained uncertain. Reviewers still need to check proposed links and recommendations to create new records.
 
+\begin{otherlanguage}{ngerman}
+\chapter*{Kurzfassung}
+Aus einer klinischen Studie können mehrere Publikationen hervorgehen, die über unterschiedliche Endpunkte oder Nachbeobachtungszeiträume berichten. Wer eine systematische Übersichtsarbeit erstellt, muss erkennen, welche Publikationen zur selben Studie gehören. Nur so lassen sich die Ergebnisse zusammenführen, ohne dieselben Teilnehmenden mehrfach zu zählen.
 
+Diese Arbeit stellt einen Benchmark vor, der auf den Zuordnungen von Publikationen zu Studien in Cochrane-Reviews beruht. Forschende können damit vergleichen, wie zuverlässig verschiedene Systeme eine Publikation der richtigen Studie zuordnen oder erkennen, dass ein neuer Studieneintrag erforderlich ist. Der Benchmark unterscheidet auch, ob ein System die Studie bei der Suche übersieht oder sie findet, aber die Zuordnung verwirft. Die Arbeit dokumentiert den Aufbau des Benchmarks und die Bewertungsregeln.
 
-\makeatletter
-\ifthenelse{\pdf@strcmp{\languagename}{english}=0}
-{\renewcommand{\abstractname}{Kurzfassung}}
-{\renewcommand{\abstractname}{Abstract}}
-\makeatother
+Mit diesem Benchmark untersuchten wir einen Sprachmodellagenten, der nach Studien sucht und unter anderem Registrierungsnummern und Rekrutierungszeiträume abgleicht. Bei 32.403 Publikationen traf der Agent in 90,56\% der Fälle die richtige Entscheidung. Dem Agenten fiel es leichter, den Bedarf für einen neuen Eintrag zu erkennen, als eine Publikation der richtigen vorhandenen Studie zuzuordnen. War die zugehörige Studie im Datenbestand vertreten, ordnete der Agent 78,50\% der Publikationen korrekt zu. Dieser Anteil unterschied sich zwischen den vier untersuchten medizinischen Fachgebieten nur geringfügig.
 
-\chapter{\abstractname}
-
-%TODO: Abstract in other language
-\begin{otherlanguage}{ngerman} % TODO: select other language, either ngerman or english !
-
+Der Agent übertraf die Stichwortsuche und die semantische Suche. Ein Großteil des Vorteils gegenüber der semantischen Suche blieb bei identischen Kandidatenlisten erhalten. Acht paarweise Vergleiche untersuchten den Beitrag einzelner Werkzeuge, der Überprüfung und der Modellwahl. Verschiedene Suchverfahren konnten einander teilweise ersetzen. Der Nutzen der verfügbaren Volltexte blieb ungewiss. Reviewteams sollten sowohl vorgeschlagene Zuordnungen als auch Empfehlungen für neue Einträge prüfen.
 \end{otherlanguage}
-
-
-% Undo the name switch
-\makeatletter
-\ifthenelse{\pdf@strcmp{\languagename}{english}=0}
-{\renewcommand{\abstractname}{Abstract}}
-{\renewcommand{\abstractname}{Kurzfassung}}
-\makeatother

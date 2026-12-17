@@ -1,0 +1,209 @@
+% !TeX root = ../main.tex
+
+\chapter{Datasets and benchmark construction}
+\label{chapter:datasets}
+
+We converted two sources into collections in which each eligible publication has one reference study. The development dataset already grouped publications by study. Cochrane reviews grouped them separately within each review, so we had to reconcile study identities across reviews.
+
+\section{Schizophrenia development dataset}
+\label{sec:schizophrenia-development-dataset}
+
+The report groupings in the schizophrenia development dataset define the reference labels. The original adjudication procedure and export date are undocumented.
+The export groups reports into \num{20848} studies. We used report IDs as publication keys, standardized whitespace and years, and retained study characteristics. Each report needed a title or abstract. We removed identical copies within a study. If several studies shared a report ID, we excluded all of them. Removing only the shared report could leave a study without its sole companion and change its reference class. The policy excludes \num{558} studies affected
+by \num{464} shared report IDs. The normalized snapshot contains \num{20290}
+studies and \num{28055} publications. Of these studies, \num{3253} have
+multiple publications and \num{17037} are singletons.
+
+Each selected study supplies the latest publication by known year. Report ID
+breaks year ties and determines the order when all years are missing. A
+versioned mapping associates publications with local PDFs by exact report-ID
+filename. The mapping records availability and verifies file integrity.
+These checks establish which file was mapped and whether its bytes match the
+recorded snapshot. Article identity and usable text may still require
+inspection. A query has PDF access when its incoming publication is linked to a local PDF. Prompt selection used the available files. Both later tests on held-out studies required a local PDF for every publication in each selected study.
+
+\section{Constructing the Cochrane corpus}
+\label{sec:cochrane-corpus-construction}
+
+Cochrane Reviews record the publications associated with included and
+excluded studies~\parencite{cochraneDataTools,salandra2021directing}. Their study labels are local to a review, and a citation
+can recur across reviews or entries. The pipeline initially counts each
+citation occurrence and each review-specific study entry. Later stages
+count unique publication identifiers, deduplicated studies, and distinct
+links between them. For example, three entries in different reviews can describe a single trial with two articles and one registry record.
+
+We used seven stages to convert the references into a searchable collection and a set of evaluation studies. The counts below show where entries were excluded or combined. Appendix~\ref{chapter:cochrane-dataset} documents the rules for each stage.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Cochrane construction counts. The first three rows count review entries and citation occurrences. Subsequent rows count distinct studies and records.}
+\label{tab:corpus-audit}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Stage & Entries or studies & Citations or records \\
+\midrule
+Parsed & \num{376204} & \num{528500} \\
+Included & \num{129409} & \num{214840} \\
+Valid PMID & \num{85717} & \num{114196} \\
+\midrule
+Consolidated, ambiguous links removed & \num{72554} & \num{93506} \\
+Eligible text & \num{72545} & \num{93497} \\
+Registry records added & \num{72545} & \num{100893} \\
+MeSH selection & \num{32403} & \num{49871} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,>=stealth]
+\draw (0,0) rectangle (104,-36);
+\node[anchor=west,font=\small\bfseries] at (2,-6)
+  {References to studies included in this review};
+\node[anchor=west] (entry) at (6,-14) {ARCTOS Study 2008};
+\node[anchor=west] at (10,-22) {Kessler et al. (2010). ARCTOS extension study.};
+\node[anchor=west] at (10,-30) {Macdougall et al. (2008). Randomized trial of C.E.R.A.};
+\node[anchor=west] at (114,-14) {Study label};
+\node[anchor=west] at (114,-26) {Report citations};
+\draw[->] (114,-14)--(entry.east);
+\draw (96,-22)--(99,-22)--(99,-30)--(96,-30);
+\draw[->] (114,-26)--(99,-26);
+\end{tikzpicture}
+\caption{Simplified excerpt from a Cochrane review's reference page. The study label groups the citations. Two citations are shown with abbreviated titles.}
+\label{fig:review-structure}
+\end{figure}
+
+\subsection{Source parsing and eligibility}
+
+\paragraph{Stage 1. Parse review reference pages.}
+The source collection used the PubMed E-utilities interface to identify
+freely available Cochrane Database of Systematic Reviews records. It
+kept the latest numbered version of each non-withdrawn review and cached
+its Cochrane Library reference page~\parencite{ncbiEutilities}. Parsing
+\num{7630} pages produced \num{376204} study entries and \num{528500}
+citation occurrences. The parser preserved the inclusion decision,
+bibliographic fields and available study characteristics so later
+transformations could retain the source provenance. When a citation has a
+PubMed link, the parser extracts the PMID from the link URL. The pipeline
+later normalizes these IDs and uses them to retrieve PubMed metadata.
+
+\paragraph{Stage 2. Retain the review's included studies.}
+The pipeline uses each review author's eligibility decision.
+It retains \num{129409} included entries and their \num{214840}
+citation occurrences. The other \num{246795} entries document
+review-specific exclusion decisions~\parencite{cochraneHandbookSearching}.
+An underlying study can be included in one review and excluded in another.
+
+\paragraph{Stage 3. Normalize PMIDs and consolidate study identities.}
+A valid normalized PMID provides a common publication identifier across
+reviews and a key for enrichment~\parencite{pubmedAbout}. The
+\num{114196} valid PMID occurrences reduce to \num{96963} distinct
+PubMed publications. The PMID rule removes \num{43692} study entries
+that have no valid PMID among their citations. The remaining \num{85717}
+study entries are eligible for consolidation.
+
+Two entries must come from different reviews and share a PMID to qualify
+for a merge. They must also reach a PMID-set Jaccard score of 0.5 or pass
+the name rule in Appendix~\ref{subsec:cochrane-stage-3}. Any join between
+two groups requires every pair across the groups to qualify. Thus a single broad entry
+cannot join otherwise incompatible groups by transitivity. The procedure
+produces \num{75907} study identities. The thresholds and safeguards are
+deterministic heuristics, and their clinical accuracy has yet to be
+established on a representative adjudicated sample.
+
+At this point, \num{3457} publications still belong to multiple study
+identities. The pipeline drops those publications and their associated
+links. This leaves \num{3353} studies with no retained publication, which
+are also removed. The resulting corpus has \num{72554} studies and
+\num{93506} uniquely assigned publications. The filter can remove legitimate
+multi-study publications as well as cases of unresolved duplication. The
+pipeline also extracts trial registration identifiers from included entries
+and preserves their textual context for later verification.
+
+\subsection{Enrichment, registry records and export}
+
+\paragraph{Stage 4. Enrich metadata and acquire optional PDFs.}
+The PMID joins each publication to PubMed metadata, including abstracts and
+MeSH descriptors, and to OpenAlex metadata and candidate full-text
+locations~\parencite{pubmedAbout,openalex}. The publication remains eligible
+when its normalized title or abstract is present. Nine records lacked both.
+Each was the only article retained for its study, so this step leaves
+\num{93497} articles and \num{72545} studies. PDF acquisition runs
+independently of eligibility. OpenAlex signalled possible PDFs for
+\num{24162} publications. The pipeline verified \num{9626} public PDF links accessible without an API key and acquired \num{9374} structurally verified local PDFs in
+the snapshot.
+
+\paragraph{Stage 5. Add verified WHO registry records.}
+The WHO International Clinical Trials Registry Platform provides a common
+search service over records from multiple trial registries~\parencite{whoIctrp}.
+A Cochrane study is eligible for augmentation if it has exactly one extracted
+registration ID and that ID belongs to exactly one deduplicated study. The
+rule admits \num{7693} study--ID pairs for lookup and excludes \num{1958}
+non-unique associations. To qualify, a TrialSearch page must contain the
+requested identifier in its dedicated field, a title and at least four
+populated structured fields. The pipeline verified \num{7396} such pages
+and added them as registry records. Each is a distinct source of study
+evidence linked through the registration ID found in the review. The
+\num{72545} study identities from Stage~4 are preserved.
+
+\paragraph{Stage 6. Select studies by MeSH category.}
+For a study to qualify, a PubMed article must have eligible text and a valid publication year. A missing or unparseable year prevents the article from triggering selection. The same article must have a descriptor at or below one of four Medical Subject Headings tree roots~\parencite{meshTrees}.
+The roots are \texttt{C04} for neoplasms (reported as cancer), \texttt{C14}
+for cardiovascular diseases, \texttt{C01} for infections and \texttt{F03}
+for mental disorders. The selected study retains all its eligible articles
+and verified registry companions. The MeSH and year rules therefore apply to
+the selection trigger. Registry records enter only through a study selected
+by a PubMed article.
+
+The categories include \num{7867} cancer studies, \num{9225} cardiovascular
+studies, \num{9884} infection studies and \num{7495} mental-disorder studies.
+Membership overlaps. Of the \num{32403} selected studies, \num{1956} have two
+labels and 56 have three. These studies contribute once each to the pooled
+evaluation and once to each domain in which they qualify.
+
+\paragraph{Stage 7. Export and validate the two corpus views.}
+The pipeline exports normalized records and verifies that every link
+references an existing study and publication, every publication has exactly
+one study, and every study has at least one publication. The full export
+contains \num{72545} studies and \num{100893} publication records,
+including \num{7396} registry records. The MeSH view contains \num{32403}
+studies and \num{49871} publication records, including \num{3300}
+registry records. We recorded the evidence for each merge and registration decision.
+
+\section{The Cochrane evaluation cohort and retrieval corpus}
+\label{sec:cochrane-benchmark-scope}
+
+To give each study equal weight, we select its latest retained PubMed
+publication, ranked first by known year and then by numeric PMID. With
+no known year, PMID alone breaks the tie. The query is selected from all
+retained PubMed publications of the study, so it can differ from the article
+that triggered selection. Before evaluation, numeric strings in publication
+years were converted to integers. This changed the selected query in four
+studies and preserved all study memberships and reference classes.
+
+The MeSH criteria select the \num{32403} studies that supply queries.
+Every system searched the same broader Cochrane index of \num{100892}
+records, including records from studies outside the query cohort.
+
+Hiding each incoming publication yields \num{7771} existing-study queries and \num{24632}
+new-study queries. For \num{2051} existing-study queries, the visible
+companions consist exclusively of verified registry records. These cases
+can draw on identifiers and structured registry fields in addition to the incoming
+article and any study characteristics. PDF availability differs at the corpus
+and query levels. There are \num{4392} mapped PDFs for the \num{46571}
+PubMed articles associated with the selected MeSH studies, of which \num{2896} are incoming
+publications. Of the \num{7771} existing-study queries, \num{1139} have a
+companion PDF, and 299 have both an incoming and a companion PDF. A mapping
+establishes availability for a tool request, while a saved tool response
+establishes whether the reader actually returned evidence.
+
+To assess how many evaluation studies we had encountered before, we checked earlier Cochrane experiments. Those experiments used different rules for extraction, review identification and study selection, including a preliminary PDF availability filter. A scan of saved sample and optimizer manifests
+found \num{1300} selected studies prepared in earlier work. A study could also have appeared only as a search candidate or in an unsaved run. The records capture these cases only partially. The primary
+evaluation retains all \num{32403} studies. The sensitivity analysis
+distinguishes the flagged studies from the \num{31103} outside that group.
+
+
+\section{Sharing the benchmark}
+The benchmark CSV on GitHub~\parencite{tangStudyMapping} maps \num{93496} PubMed IDs and \num{7396} trial page URLs to study IDs. It includes DOIs where available and flags the \num{32403} incoming publications. To reconstruct a query, a researcher hides the flagged publication and checks whether another row has the same study ID. The mapping is for scoring. Giving a system the incoming publication's study ID would reveal the answer.
+
+The CSV also gives source URLs for the \num{9373} indexed publications with a local PDF. The repository omits the PDF files. Links and source text can change, so the CSV preserves the evaluation groups without guaranteeing identical evidence at a later date.

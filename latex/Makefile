@@ -12,11 +12,11 @@ figures:
 	./scripts/sync-cochrane-visuals.sh
 
 .PHONY: pdf
-pdf: check-latexmk figures
+pdf: check-latexmk
 	PATH="$(TEXBIN):$$PATH" "$(LATEXMK)" -interaction=nonstopmode -outdir=$(OUT) -pdf -halt-on-error $(FILE)
 
 .PHONY: watch
-watch: check-latexmk figures
+watch: check-latexmk
 	PATH="$(TEXBIN):$$PATH" "$(LATEXMK)" -interaction=nonstopmode -outdir=$(OUT) -pdf -pvc -halt-on-error $(FILE)
 
 .PHONY: clean

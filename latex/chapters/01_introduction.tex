@@ -1,122 +1,31 @@
 % !TeX root = ../main.tex
-% Add the above to each chapter to make compiling the PDF easier in some editors.
 
 \chapter{Introduction}\label{chapter:introduction}
-Use with pdfLaTeX and Biber.
 
-\section{Section}
-Citation test (with Biber)~\parencite{latex}.
+When a new publication appears, a systematic review team must decide whether it describes a study already in the review. A trial may report short-term outcomes in one publication and hospital admissions years later in another. The titles may differ even though the participants are the same. Conversely, two trials of the same treatment may have nearly identical titles.
 
-\subsection{Subsection}
+A systematic review combines evidence from studies that meet predefined criteria. To synthesize results, reviewers need to know which reports describe the same study~\parencite{cochraneHandbookSearching,cochrane_collecting}. A missed link can lead reviewers to count participants twice. In one meta-analysis, duplicate data inflated the estimated efficacy of ondansetron by 23\%~\parencite{tramer1997}. A false link can combine outcomes from different trials under one study. Correct grouping also lets reviewers compare what a trial planned to measure with what its publications report~\parencite{mayo2018sources}.
 
-See~\autoref{tab:sample}, \autoref{fig:sample-drawing}, \autoref{fig:sample-plot}, \autoref{fig:sample-listing}, \autoref{fig:tum}, \autoref{fig:tumslide}.
+For teams maintaining a study register, each new report can trigger another search through earlier records. A verified link lets subsequent review teams reuse that work. In a sample from the Cochrane COVID-19 Study Register, 76 studies with multiple references accounted for 203 records. Eight of these studies had a linking error~\parencite{metzendorf2021register}. A useful assistant must help reviewers find the right study while limiting the time they spend correcting proposed links.
 
-\begin{table}[htpb]
-  \caption[Example table]{An example for a simple table.}\label{tab:sample}
-  \centering
-  \begin{tabular}{l l l l}
-    \toprule
-      A & B & C & D \\
-    \midrule
-      1 & 2 & 1 & 2 \\
-      2 & 3 & 2 & 3 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+We study whether a language model agent can help with this decision. It searches for candidate studies, checks the evidence and recommends either a link to a specific study or the creation of a new study record. Reviewers retain responsibility for the database.
 
-\begin{figure}[htpb]
-  \centering
-  % This should probably go into a file in figures/
-  \begin{tikzpicture}[node distance=3cm]
-    \node (R0) {$R_1$};
-    \node (R1) [right of=R0] {$R_2$};
-    \node (R2) [below of=R1] {$R_4$};
-    \node (R3) [below of=R0] {$R_3$};
-    \node (R4) [right of=R1] {$R_5$};
+\section{Research questions}
 
-    \path[every node]
-      (R0) edge (R1)
-      (R0) edge (R3)
-      (R3) edge (R2)
-      (R2) edge (R1)
-      (R1) edge (R4);
-  \end{tikzpicture}
-  \caption[Example drawing]{An example for a simple drawing.}\label{fig:sample-drawing}
-\end{figure}
+\begin{description}
+  \item[RQ1.] How accurately does the agent link publications to studies compared with non-agentic retrieval baselines?
+  \item[RQ2.] How well does the agent perform across medical domains after development in a single domain?
+  \item[RQ3.] How does linkage performance change when we disable tools or delegation, or replace the language model?
+\end{description}
 
-\begin{figure}[htpb]
-  \centering
+\clearpage
+\section{Contributions}
 
-  \pgfplotstableset{col sep=&, row sep=\\}
-  % This should probably go into a file in data/
-  \pgfplotstableread{
-    a & b    \\
-    1 & 1000 \\
-    2 & 1500 \\
-    3 & 1600 \\
-  }\exampleA
-  \pgfplotstableread{
-    a & b    \\
-    1 & 1200 \\
-    2 & 800 \\
-    3 & 1400 \\
-  }\exampleB
-  % This should probably go into a file in figures/
-  \begin{tikzpicture}
-    \begin{axis}[
-        ymin=0,
-        legend style={legend pos=south east},
-        grid,
-        thick,
-        ylabel=Y,
-        xlabel=X
-      ]
-      \addplot table[x=a, y=b]{\exampleA};
-      \addlegendentry{Example A};
-      \addplot table[x=a, y=b]{\exampleB};
-      \addlegendentry{Example B};
-    \end{axis}
-  \end{tikzpicture}
-  \caption[Example plot]{An example for a simple plot.}\label{fig:sample-plot}
-\end{figure}
+\paragraph{A benchmark for publication-to-study linkage.}
+We turn the study groupings in Cochrane reviews into a common test for linkage systems. Researchers can compare systems on the same incoming publications and distinguish failures to find a study from failures to recognize a match.
 
-\begin{figure}[htpb]
-  \centering
-  \begin{tabular}{c}
-  \begin{lstlisting}[language=SQL]
-    SELECT * FROM tbl WHERE tbl.str = "str"
-  \end{lstlisting}
-  \end{tabular}
-  \caption[Example listing]{An example for a source code listing.}\label{fig:sample-listing}
-\end{figure}
+\paragraph{Evidence on which components matter.}
+Eight paired experiments examine how search tools, access to full text, a separate verifier and the choice of language model affect assignments. For example, giving the agent access to PDFs and then withholding them on the same cases lets us estimate how much the available full text helps this workflow.
 
-\begin{figure}[htpb]
-  \centering
-  \includegraphics[width=0.8\textwidth]{tum}
-  \caption[Something else can be written here for listing this, otherwise the caption will be written!]{Includegraphics searches for the filename without extension first in logos, then in figures.} \label{fig:tum}
-\end{figure}
-
-\begin{figure}[htpb]
-  \centering
-  \includegraphics[width=0.8\textwidth]{figures/tum}
-  \caption{For pictures with the same name, the direct folder needs to be chosen.} \label{fig:tumslide}
-\end{figure}
-
-\begin{figure}[!tbp]
-  \centering
-  \subfloat[TUM Logo][The logo.]{\includegraphics[height=0.2\textheight]{tum}\label{fig:tum1}}
-  \hfill
-  \subfloat[TUM Slide][The famous slide.]{\includegraphics[height=0.2\textheight]{figures/tum}\label{fig:tum2}}
-  \caption{Two TUM pictures side by side.}
-  \label{fig:sidebyside}
-\end{figure}
-
-This is how the glossary will be used.
-
-\Glspl{ddye}, \gls{r0}, \gls{R0}, and \gls{kdeac}. Also, the \glspl{tum} has many \glspl{computer}, not only one \Gls{computer}. Subsequent acronym usage will only print the short version of \glspl{tuma} (take care of plural, if needed!), like here with \gls{tuma}, too. It can also be --> \glsdisp{tum}{hidden}\footnote{Example for a hidden TUM glossary entry.} <--.
-
-\todo{Now it is your turn to write your thesis.
-
-This will be a few tough weeks.}
-
-\done{Nevertheless, celebrate it when it is done!}
+\paragraph{Evaluation across settings.}
+We compare the agent with simple retrieval rules, examine its errors across four medical domains and measure agreement with two human reviewers on a separate collection.

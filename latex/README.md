@@ -12,22 +12,9 @@ Comments & contributions welcome!
  * If your editor provides support for compiling LaTeX, set it up to use `pdflatex` and `biber`. Set the master document to `main.tex`. Alternatively, you can use the provided Makefile to generate a PDF in the `build` directory (requires `latexmk`).
  * Look for `TODO` comments in the provided files. Start at `main.tex`.
 
-## Generated Cochrane figures
+## Manuscript figures
 
-The pipeline visualization code and the final pipeline summary are the single
-source of truth for the Cochrane figures. Build them from the repository root
-with:
-
-```bash
-make -C latex figures
-make -C latex pdf
-```
-
-Both `pdf` and `watch` refresh the pipeline SVGs through `main.py visualize`
-before rendering the thesis PNG inputs. Files under
-`latex/figures/cochrane_pipeline/` are generated derivatives and must not be
-edited manually. Set `PIPELINE_PYTHON` only when the project environment is not
-located at `.venv/bin/python`.
+Run `make -C latex pdf` from the repository root. The manuscript uses native TikZ diagrams and LaTeX tables. The optional `make -C latex figures` target regenerates the separate pipeline graphics for project documentation.
 
 If you are new to LaTeX, the [ShareLaTeX knowledge base][sharelatex-kb] or the [LaTeX Wikibook][latex-wikibook] might help.
 

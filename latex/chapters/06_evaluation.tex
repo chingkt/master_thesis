@@ -1,0 +1,275 @@
+% !TeX root = ../main.tex
+
+\chapter{Methods}\label{chapter:evaluation}
+
+\section{Task and reference standard}\label{sec:benchmark-masking}
+
+A \emph{study} is an investigation involving a particular group of participants. A \emph{publication} reports on that investigation. A \emph{record} can be a publication or a trial registration. The \emph{corpus} contains records and their links to studies. The \emph{index} organizes these records for search. A \emph{query} is the incoming publication for which the system must recommend a final assignment.
+
+For an incoming publication $q$, let $s(q)$ denote its study in the source data. Let $R_s$ be the set of eligible records linked to study $s$. We mask $q$ by excluding it from search, inspection and verification as a candidate record. The system can still read $q$ as the input. All other eligible records remain searchable, including publications used as queries in other cases. We withhold the reference assignment from the system.
+
+A study is a candidate only if it has at least one visible record. Another eligible record linked to $s(q)$ is a \emph{visible companion}. The reference assignment is
+\[
+ y(q)=\begin{cases}
+ s(q) & \text{if } R_{s(q)}\setminus\{q\}\ne\varnothing,\\
+ \text{recommend a new record} & \text{otherwise.}
+ \end{cases}
+\]
+An \emph{existing-study query} requires the exact study ID. A \emph{new-study query} requires a recommendation to create a record. The system never writes to the database. A study profile without a visible record is ineligible, even if a reviewer could find it in another database.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small,>=stealth,
+box/.style={draw,align=center,minimum width=46mm,minimum height=8mm}]
+\node[box] (q) at (0,0) {Hide the incoming publication};
+\node (c) at (0,-14) {Does another record of its study remain searchable?};
+\draw[->] (q)--(c);
+\node[box] (yes) at (-40,-33) {Link to the study ID};
+\node[box] (no) at (40,-33) {Recommend a new record};
+\draw[->] (c.south)--(0,-21)-|node[pos=.25,above]{Yes} (yes.north);
+\draw[->] (c.south)--(0,-21)-|node[pos=.25,above]{No} (no.north);
+\end{tikzpicture}
+\caption{How the benchmark assigns the reference answer. A trial registration alone can keep the study searchable. The agent must infer the answer from the available evidence.}
+\label{fig:mask-examples}
+\end{figure}
+
+We use the curated links as reference assignments. Reviewers and automated processing can both introduce errors. A companion may independently record an identifier also present in the incoming publication. We retain that evidence because reviewers can use it to identify a trial~\parencite{cochrane_collecting}. We also retain curated study characteristics, some of which may derive from the masked publication. The task therefore measures linkage in a curated snapshot. It cannot reconstruct exactly what reviewers knew at first publication.
+
+\section{Data and study design}
+
+We developed the agent on a schizophrenia development dataset. We then evaluated the same configuration across cancer, cardiovascular diseases, infections and mental disorders using studies from Cochrane reviews. Medical Subject Headings (MeSH) define the four overlapping groups~\parencite{roy2023trialsearch,meshTrees}. We selected one incoming publication per study to give each study equal weight. This estimates performance for a typical selected study. A stream of incoming publications would give more weight to studies with many reports.
+
+\subsection{Development and held-out tests}
+
+The main agent uses a language model (Gemma) to choose which studies to inspect. A second agent, the \emph{verifier}, checks one candidate at a time. We developed their written instructions (prompts) on one sample and tested them on two separate samples to limit selection bias~\parencite{cawley2010}. We kept the model weights fixed.
+
+The normalized development collection contains \num{20290} studies. An earlier development run used a balanced sample of \num{2000} of them, half with an existing match and half requiring a new record after masking. The index for that run therefore held all \num{4564} publications from those studies. For prompt selection, we reused that index so the prompts faced the same search candidates as in the earlier run. We kept all 316 queries the matcher answered incorrectly and sampled 684 it answered correctly. We assigned 800 queries to training and 200 to validation, balancing the classes in each split. In both splits, the end-to-end matcher searched all \num{2000} indexed studies and made the final assignment. In the separate verifier test, we supplied one candidate per query and asked whether it described the same study. A negative judgment rejects that candidate alone. Another candidate may still match the publication.
+
+To test whether the selected prompts worked on held-out studies, we formed a separate test cohort. We excluded \num{3100} studies used in
+previous query samples and checked for overlap with studies in saved
+examples used to train the verifier. For this first test we selected \num{1000} existing-study and
+\num{1000} new-study queries with local PDFs for all publications, using deterministic
+category and year stratification within each class. Its retrieval corpus
+consisted of the \num{4252} publications from those \num{2000} studies.
+We used errors from this test to write additional decision guidelines. Testing the guidelines therefore required another cohort.
+
+The second test compared the original prompts, the optimized prompts alone and the optimized prompts with guidelines. We excluded \num{5100} historical source studies,
+including the studies in the first test. We also excluded 13 studies with publications that matched earlier records by report ID, normalized DOI, or normalized title, year and authors. This check
+addresses record overlap using the available bibliographic fields. Complete
+PDF availability left 777 eligible studies with multiple publications and
+\num{13831} eligible singletons. Fixed-seed category and year stratification
+selected 750 existing-study and \num{1250} new-study queries. These \num{2000}
+studies contributed \num{3551} publications to a shared retrieval corpus.
+
+The \num{32403} selected Cochrane studies account for \num{49871} records in the source collection. The evaluation searches the broader Cochrane index. The development runs each searched a smaller set, so their scores describe performance against fewer competing studies.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption[Queries and search index contents by experiment]{Queries and search index contents by experiment. Prompt optimization reused the earlier index of \num{2000} studies for \num{1000} queries. Counts precede masking. The registry column counts only records added from WHO TrialSearch. Reports already in the schizophrenia dataset count as publications, including registry entries. The last column counts queries with a local PDF for the incoming publication.}
+  \label{tab:benchmark-cohorts}
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{Search index} & \multicolumn{3}{c}{Queries} \\
+    \cmidrule(lr){2-4}\cmidrule(l){5-7}
+    Experiment & Studies & Publications & \shortstack[r]{Added registry\\records}
+    & Existing & New & With PDF \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Schizophrenia development dataset}} \\
+    Prompt optimization & \num{2000} & \num{4564} & 0 & 500 & 500 & 974 \\
+    Test optimized prompts & \num{2000} & \num{4252} & 0
+      & \num{1000} & \num{1000} & \num{2000} \\
+    Test added guidelines & \num{2000} & \num{3551} & 0
+      & 750 & \num{1250} & \num{2000} \\
+    \addlinespace
+    \multicolumn{7}{@{}l}{\textit{Cochrane benchmark}} \\
+    Main evaluation & \num{72545} & \num{93496} & \num{7396}
+      & \num{7771} & \num{24632} & \num{2896} \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{Evaluation plan}
+
+We held the prompts fixed across the main comparisons. Only the verifier could request full-text excerpts. We compared the agent with keyword search and embedding search, then examined performance by domain. Finally we changed individual capabilities or the language model and compared assignments on the same queries. The agent and retrieval baselines used the same \num{32403} incoming publications, masking rules and index of \num{100892} records. We evaluated final assignments separately from the ability to retrieve candidates. We also compared assignments with human judgments on a separate schizophrenia sample.
+
+\clearpage
+\section{Reference outcomes and scoring}
+\label{sec:evaluation-scoring}
+
+We count an assignment as exact when the recommended study ID or the recommendation to create a record agrees with the reference answer. We also evaluate links to existing studies separately.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Final-assignment metrics. TP, FP and FN denote true positives, false positives and false negatives for exact links.}
+\label{tab:assignment-metrics}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth} @{\hspace{1.15em}} >{\raggedright\arraybackslash}p{0.69\textwidth}@{}}
+\toprule
+\textbf{Metric} & \textbf{Definition} \\
+\midrule
+\textbf{Exact accuracy} & Correct study IDs and correct recommendations to create a new record, divided by all queries. \\
+\addlinespace[4pt]
+\textbf{Class-balanced exact accuracy} & Mean of exact-link recall and the correct-new rate, giving each reference class equal weight. \\
+\addlinespace[4pt]
+\textbf{Exact-link precision} & Correct links divided by all links proposed plus the number of failed new-study queries, \(TP/(TP+FP)\). \\
+\addlinespace[4pt]
+\textbf{Exact-link recall} & Correct links divided by all existing-study queries, \(TP/(TP+FN)\). \\
+\addlinespace[4pt]
+\textbf{Exact-link \(F_1\)} & Harmonic mean of exact-link precision and recall, \(2TP/(2TP+FP+FN)\). \\
+\addlinespace[4pt]
+\textbf{Correct-new rate} & Correct recommendations to create a new record divided by all new-study queries. \\
+\addlinespace[4pt]
+\textbf{False-link rate on new-study queries} & New-study queries on which the system proposed a link, divided by all new-study queries. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\par\noindent\textbf{Counting errors.} A correct link counts as a true positive. A link on a new-study query counts as a false positive. A recommendation to create a new record on an existing-study query counts as a false negative. A wrong study ID counts as both a false positive for the proposed link and a false negative for the missed reference. A failed execution counts as an incorrect assignment and adds a false negative on existing-study queries or a false positive on new-study queries. The false-link rate counts actual proposed links. Completion tracks whether the system returned a decision.
+
+\paragraph{Worked scoring example.}
+Suppose six queries have an existing study. The system links four correctly, chooses one wrong ID and recommends one new record. Of four new-study queries it handles three correctly and links one in error. It therefore makes seven exact assignments out of ten (70\%). The four correct links, two false positives and two false negatives give precision, recall and $F_1$ of $4/6=66.7\%$. The correct-new rate is $3/4=75\%$ and the false-link rate is $1/4=25\%$. Giving the two classes equal weight yields $(66.7+75)/2\approx70.8\%$.
+
+We report exact-link $F_1$ alongside exact accuracy because new-study queries account for 76.02\% of the benchmark. Correct new-study decisions contribute to accuracy but do not enter $F_1$. Precision and recall show whether a low $F_1$ reflects false links, missed links or both.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Evaluation population, comparison and main measures by research question.}
+\label{tab:evaluation-protocol}
+\begin{tabular}{@{}L{0.24\textwidth} L{0.19\textwidth} L{0.25\textwidth} L{0.23\textwidth}@{}}
+\toprule
+Question & Population & Comparison & Main measures \\
+\midrule
+\textbf{RQ1.} Agent's accuracy compared with baselines & All \num{32403} queries & Agent versus BM25 and semantic retrieval & Exact accuracy and exact-link $F_1$ \\
+\textbf{RQ2.} Performance across medical domains & All queries in each MeSH group & Same agent across overlapping groups & Exact accuracy, exact-link recall and correct-new rate \\
+\textbf{RQ3.} Tools, delegation and model choice & Same \num{2000} queries per arm & Seven capability removals and one model substitution & Population-weighted paired difference in exact accuracy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Retrieval and failure analysis}
+\label{sec:diagnosis}
+
+We tracked four stages for existing-study queries.
+A reference study counts as retrieved if a search response includes its ID.
+It is inspected when the agent receives its details or sends them to the verifier. It is compared when a delegated
+comparison involving it returns without error. It is assigned correctly
+if the final assignment links to its exact ID. Each count
+uses all existing-study queries in the population under analysis as its denominator. A
+correct assignment can occur without a recorded comparison response, so
+these counts describe observed stages with a common denominator. When
+reporting correct assignment after retrieval, the denominator is the
+queries whose reference study was retrieved.
+
+We classified each incorrect assignment in the full benchmark once, using the first applicable rule. We checked the source data and index, then recorded execution failures such as timeouts. A decision naming an unretrieved study went through the remaining checks. Search and verification logs establish which evidence reached the agent more directly than a generated explanation~\parencite{turpin2023}.
+
+For a missed existing study, we audited each search route to depth 100. If no route placed the study within the tool limit of 50, we classified the error as \emph{retrieval}. If an unused route or a deeper permitted search could have found it, we classified it as \emph{search orchestration}. A retrieved study that the agent failed to examine or submit for verification indicated an \emph{inspection} error.
+
+A verifier that rejected a true match or supported a false link indicated a \emph{comparison} error. If the main agent disregarded a correct assessment, we assigned the error to the \emph{final decision}. For new-study queries we checked the proposed study because there was no reference to retrieve. These rules describe recorded actions and judgments. They cannot establish clinical causes. We report the distribution overall and by domain. Appendix~\ref{app:failure-rules} gives the complete rule order.
+
+\section{RQ1. Comparison with non-agentic retrieval}
+\label{sec:evaluation-rq1}
+
+We tested two simple rules for ranking the records. Neither consults a language model to interpret a match. Both assign each study the score of its best visible record, then either accept the top study or recommend creating a record. We also report the accuracy of always recommending a new record. This measures the advantage of choosing the majority class without reading the publication.
+
+\paragraph{BM25.}
+This lexical baseline rewards shared words, especially rare ones, while accounting for record length~\parencite{robertson2009}. It uses the incoming publication's indexed text as the query. A shared registration number or unusual treatment name can distinguish studies that otherwise use similar language. We reconstructed these scores from the benchmark snapshot after the original evaluation.
+
+\paragraph{Semantic retrieval.}
+We use OpenAI's \texttt{text-embedding-3-small} to embed publication
+titles and abstracts. For registry records, we embed trial titles
+and clinical fields. The semantic baseline ranks records by cosine similarity
+to the incoming publication and gives each study the score of its best
+visible record. It accepts the top-ranked study if its score meets the
+calibrated threshold.
+
+\paragraph{From a ranking to an assignment.}
+Each rule accepts its first choice if the score reaches a threshold. A lower score or an empty result leads to a recommendation to create a record. An unresolved search error counts as a failure. We calibrated each threshold on the original \num{2000} schizophrenia queries, including the \num{1000} used in prompt optimization. We tested every distinct top score and the options of always accepting or always rejecting. We maximized exact accuracy, breaking ties by fewer false links and then by the higher threshold. The resulting cutoffs were approximately 195.81 for BM25 and 0.874 for cosine similarity. We used the unrounded values unchanged on Cochrane.
+
+We subtract each baseline’s exact accuracy from the agent’s on the same studies. A fix is a case correct only under the agent, and a regression is
+a case correct only under the baseline. The difference equals the number
+of fixes minus the number of regressions, divided by all \num{32403}
+attempted queries. The paired bootstrap~\parencite{koehn2004} draws \num{10000} unstratified samples with replacement. Each draw uses the empirical
+frequencies of the three paired correctness differences
+$-1$, $0$ and $+1$, which is equivalent to sampling paired source
+studies for this statistic. The interval uses the 2.5th and 97.5th
+percentiles of the resulting differences. This describes sensitivity to
+study composition, including the class mix. The run has one scored
+decision per system per study, so the interval does not measure
+variation across repeated model executions.
+
+We measure candidate discovery separately from final linkage~\parencite{pan2024linking}. For the agent, we read successful search results in call order and preserve the order within each result. A study counts only the first time it appears. If the first call returns ten distinct studies, later calls cannot change the first ten. For BM25 we reconstructed the ranking from the lexical index. For semantic retrieval we used saved rankings, repeating incomplete or inconsistent searches to depth ten. A hit at depth $k$ means the reference study appears among the first $k$ distinct studies. At $k \in \{1,5,10\}$ we include all \num{7771} existing-study queries, even if the run stopped early or returned fewer candidates. We also measure retrieval at any rank and exact linkage when the reference was retrieved. To assess threshold sensitivity we also swept the observed Cochrane scores, accepting tied scores together. We report the highest accuracy and the highest $F_1$ separately. These retrospective maxima describe this sample and cannot estimate performance on unseen queries. A separate analysis tests whether a biomedical encoder improves BM25 rankings within a limited candidate pool (Appendix~\ref{app:rerank}).
+
+\paragraph{Fixed-candidate follow-up.}
+To test how the agent chooses among candidates when it cannot change the search, we gave it the baseline’s shortlist. We sampled 500 queries from each combination of reference class and incoming PDF availability. For each query, the agent received up to ten study IDs
+in the semantic baseline's saved rank order. The scores were hidden and all
+search tools were disabled. The agent could inspect the listed studies,
+delegate comparisons, read mapped PDFs and recommend creating a new study record.
+The comparison reused the baseline's saved rank-one threshold decisions
+and weighted each group by its share of the full benchmark. We also compared the full and restricted agents directly. For each of \num{10000} bootstrap resamples within groups, we kept the two runs together and recomputed accuracy, exact-link $F_1$, reference availability and mean resource use. Availability measures whether the reference appeared anywhere in the full agent's search results or in the supplied shortlist.
+
+\paragraph{Human-agreement follow-up.}
+To see how closely the agent’s assignments agreed with human judgments, we compared it with a medical student (junior rater) and a professor of medicine (senior rater) on 191 eligible schizophrenia reports. We included disagreements. Every study chosen by either rater had to map uniquely to the full schizophrenia corpus of \num{20290} studies and retain a visible companion after masking. A recommendation to create a new record required no candidate. We could identify and mask the incoming publication in the index for four eligible reports. The agent used the same prompts as in the Cochrane evaluation. Its inputs included all 191 titles and 183 abstracts. It had no access to the ratings. Appendix~\ref{app:receipts} documents eligibility and the limits of the reconstructed index.
+
+We compared the two raters with each other and the agent with each rater. A pair agreed if both chose the same study ID or both recommended a new record. We report exact agreement and Cohen's $\kappa$~\parencite{cohen1960}. Each study ID forms one category and all new-study decisions share another. $\kappa$ adjusts for the agreement expected from each pair's label frequencies. We grouped reports into 186 clusters by shared study choices from either rater. Percentile intervals use \num{10000} resamples of these clusters.
+
+\section{RQ2. Performance across medical domains}
+\label{sec:evaluation-rq2}
+
+A study can belong to several medical domains because its publications can carry multiple MeSH descriptors. For each domain we report exact accuracy, exact-link recall and the correct-new rate. We also report class-balanced exact accuracy to assess the influence of class mix (Table~\ref{tab:assignment-metrics}). Each study contributes once to the pooled benchmark and once to each domain it belongs to.
+
+We resampled studies within each domain or reference class \num{10000} times with replacement and took the 2.5th and 97.5th percentiles. Overlapping domains preclude interpreting separate intervals as a test of the difference between groups. We also compared studies flagged for prior preparation with the remaining studies.
+
+We grouped queries by the incoming publication's year. All periods used the same index. We report each reference class separately because their proportions vary over time.
+
+We also conducted an exploratory cross-source sensitivity analysis after the main evaluation. We compared the Cochrane queries with the \num{2000} publications used for baseline calibration. A potential match required the same publication year and the same title after case folding and tokenization into at least eight words. We repeated the performance summaries after excluding pairs that also shared a complete normalized author name. This screen covers only those calibration queries. Title changes, different reports of the same study, and reuse through other development cohorts can escape it.
+
+We distinguish three stages of PDF use. A local file linked to a publication indicates availability for an incoming publication or companion, a tool call records a request, and a successful response supplies excerpts. For recruitment country we use the countries listed on WHO trial registration pages. A study can contribute to several countries. We track registry-only companions separately. Registry IDs overlap if the incoming publication and any visible companion share a normalized ID. To find the nearest dated PubMed companion, we take the smallest absolute difference in publication years. We record cases without a usable date pair separately. For companion subgroups and false-link rates by registry ID, we use 95\% Wilson confidence intervals for individual proportions~\parencite{nistWilsonScore}. They allow for asymmetric uncertainty in small groups.
+
+\section{RQ3. Ablations of tools, delegation and model choice}
+\label{sec:evaluation-rq3}
+
+An ablation measures what changes when we remove or replace one component. Because difficult cases may prompt more tool calls, we compare versions of the agent (arms) on the same queries. In seven arms (A--G) we removed capabilities while keeping Gemma, the index, masking, shared prompts, retries and turn limits fixed. In the eighth (H) we replaced Gemma in both roles.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired ablations on the Cochrane sample. Effects give reference accuracy minus accuracy after the change. Arms A--G include all attempts. Arm H uses completed pairs.}
+\label{tab:evaluation-ablations}
+\begin{tabular}{@{}L{0.08\textwidth} L{0.56\textwidth} L{0.25\textwidth}@{}}
+\toprule
+Arm & Change from reference & Paired reference \\
+\midrule
+A & Disable participant, intervention, condition and outcome searches & Full agent \\
+B & Disable general semantic search & Full agent \\
+C & Disable the PDF reader & Full agent \\
+D & Disable delegation with PDFs already disabled & Arm C \\
+E & Disable all five embedding-based search routes & Full agent \\
+F & Disable BM25 keyword search & Full agent \\
+G & Disable identifier lookup with embeddings already disabled & Arm E \\
+H & Replace Gemma with GPT-6 Luna in both roles & Full agent (Gemma) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two comparisons use another ablation as the starting point. Only the verifier can request PDFs. We therefore compared the agent with the verifier (C) and without it (D) while keeping PDFs disabled in both runs. Their difference includes the extra model calls and changed decision instructions associated with delegation. To test identifier lookup when embeddings are unavailable, we compared keyword and identifier search (E) with keyword search alone (G). All comparisons against the full agent reuse its saved decisions.
+
+We used a fixed random seed to sample 500 queries in each of four
+strata (groups) defined by the reference answer (existing or new study) and by whether the incoming publication had a local PDF.
+The corresponding full-benchmark counts are 926 existing with PDF,
+\num{6845} existing without PDF, \num{1970} new with PDF and \num{22662}
+new without PDF. Equal allocation gives 500 cases in the smallest
+stratum, which would contribute about 57 under proportional allocation.
+It also gives that stratum more influence in a raw sample average than
+it has in the full benchmark. The PDF flag applies to the incoming
+publication. A candidate may have a mapped PDF in either incoming-PDF
+stratum.
+
+We first calculated the mean difference in exact accuracy between paired runs within each stratum. We then weighted each difference by the stratum's share of all \num{32403} queries. For class-specific rates we used shares within that class. For exact-link precision and $F_1$ we weighted the scoring counts before applying the formulas in Table~\ref{tab:assignment-metrics}. We resampled paired studies within strata with replacement \num{10000} times, keeping the weights fixed. Each 95\% percentile interval covers one comparison without adjustment for multiple testing.
+
+For each removal we counted gains and losses, treating execution failures as errors. We recorded resource use and flagged missing token counts. We did not repeat the error classification per arm. Retrieval and exact-link recall use all existing-study queries. For PDF access we also estimated the effect on queries with an incoming PDF, distinguishing access from successful reads.
+
+\paragraph{Model ablation (H).}
+Gemma and GPT-6 Luna used the same prompts, index and initial tools, with reasoning disabled in the request. Error handling differed for some queries (Appendix~\ref{app:receipts}). We applied the same weighting and paired resampling procedure to queries completed by both models, recomputing each metric in every draw.

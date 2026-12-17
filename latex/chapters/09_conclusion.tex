@@ -1,0 +1,12 @@
+% !TeX root = ../main.tex
+
+\chapter{Conclusion}
+\label{sec:conclusion}
+
+A review team receiving a publication must decide whether to link it to a particular study or create a new record. The Cochrane benchmark makes both decisions testable on a common collection. Its identifier mapping lets researchers reconstruct which study each publication belongs to and which companion records remain available after masking.
+
+The agent made an exact assignment on 90.56\% of queries and recovered 78.50\% of existing links. It outperformed the two standalone retrieval rules. Most of the accuracy gain over semantic retrieval persisted when the agent could only assess a fixed list of candidates. Exact-link recall varied by less than two percentage points across the four medical domains.
+
+The ablations showed that the value of a search tool depends on the alternatives the agent can use. Delegating verification helped reject false matches, while the benefit of access to the available PDFs remained uncertain. Replacing Gemma with Luna recovered more links but also produced more false links. At the observed class proportions, those additional errors outweighed the gains.
+
+For systematic review teams, the practical question is whether checking the agent's recommendations saves time while preserving correct study groupings. Answering it requires a prospective comparison of reviewers working with and without assistance.

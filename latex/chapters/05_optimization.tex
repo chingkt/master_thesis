@@ -1,0 +1,34 @@
+% !TeX root = ../main.tex
+
+\section{Development}\label{chapter:optimization}
+\label{sec:optimization-lineage}
+
+We first optimized the verifier's instructions for a single candidate. We then held those instructions fixed while optimizing the main agent's prompt. We tested the pair on held-out studies, used errors from that test to write guidelines and assessed the guidelines on a second held-out set~\parencite{cawley2010,zhao2024expel}. Model weights remained unchanged throughout.
+
+\subsection{Designing the verification task}
+
+The original verifier chose among several studies. An error could reflect difficulty ranking candidates or deciding whether a particular study matched. We separated these tasks by giving the verifier a single candidate. A negative judgment rejects only that candidate. The main agent can still search for a different match. Appendix~\ref{app:early-trials} describes the experiments behind this change.
+
+In an early version, the main agent requested PDF excerpts and decided whether to pass them to the verifier. Excerpts obtained after the last comparison could no longer inform that judgment. We therefore let the verifier request passages directly while assessing the candidate. Appendix~\ref{app:development-pdf} reports when the excerpts reached the verifier in the early test.
+
+\subsection{Prompt optimization}\label{sec:prompt-feedback}
+
+We used GEPA to revise the instructions~\parencite{agrawal_gepa}. Gemma examined examples of the current prompt's decisions and proposed a revision. The optimizer screened each proposal on a small training batch before scoring promising revisions on the selection set. A correct answer earned $+1$, a missed match earned zero and a false link, wrong study ID or failed execution earned $-1$. This scoring rule gave greater weight to avoiding false links than to recovering missed links.
+
+\label{sec:optimization-selection}
+
+We used the same \num{1000} development queries for both roles. Training included 253 historical errors and 547 successful controls. The selection set included 63 errors and 137 controls.
+The verifier received one pair per query, reusing 837 actual calls
+and reconstructing 163 packets. A reconstructed positive supplied the
+reference study even if the historical matcher missed it. A reconstructed
+negative supplied a visible non-reference candidate from the saved
+retrieval audit. The 800 training packets had 400 positive and 400
+negative pairs. The 200 selection packets had 100 of each.
+
+We ran 160 iterations per role, with five examples per training batch. Gemma received the recorded decisions and tool responses directly. The verifier could request PDF excerpts. We kept the selected verifier prompt fixed while revising the main agent's instructions.
+
+\subsection{Testing the prompts and guidelines}
+
+We compared the original and optimized prompts on a held-out set of schizophrenia studies. From the errors we derived ten recommendations and 31 examples covering search, inspection and comparison. A second held-out set allowed us to test the optimized prompts with and without this guidance. We also repeated the original comparison on this set.
+
+Within each test the configurations shared the queries, search index, model, PDF tools and turn limits. We computed percentile intervals from \num{20000} paired bootstrap samples within reference classes, keeping each study's outcomes together. We used the optimized prompts without additional guidelines for the main evaluation. Appendix~\ref{sec:optimization-transfer} reports the held-out results.

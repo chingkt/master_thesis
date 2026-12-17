@@ -1,0 +1,192 @@
+% !TeX root = ../main.tex
+
+\chapter{Agent design and development}
+\label{chapter:matcher}
+\section{Agentic architecture}
+
+Following the alternating actions and observations of ReAct~\parencite{yao2023}, the main agent chooses which studies to inspect and when to stop. The comparison subagent, called the verifier, assesses one retrieved study at a time and can report insufficient evidence.
+
+\subsection{Inputs and query-local state}
+
+The main agent starts a new conversation for each incoming publication. Its input includes the incoming
+publication's title, abstract, authors, year and identifiers when these
+fields are available. It can also see a PDF mapping when one exists. The
+reference study membership and expected decision stay in the evaluation
+records. The main agent's subsequent turns receive the tool responses
+from the current conversation, including candidate ranks, publication
+metadata and comparison assessments. Its working state resets for the
+next query. Each verification likewise starts a separate conversation
+from its own evidence packet. A relevant excerpt from an earlier
+verification of the same query can be supplied again through that
+packet.
+
+In the main evaluation both roles use
+\mbox{Gemma 4 26B-A4B-IT}, served through an OpenAI-compatible chat
+endpoint. The client requests temperature zero and disables reasoning. The runtime retains the query
+conversation without context compaction. The main-agent prompt guides search, consideration of alternatives and the decision to stop. The verifier prompt guides the assessment of study identity,
+including how to weigh differences in sample sizes, publication dates
+and outcomes. The main evaluation uses the selected prompts without
+the additional decision guidelines.
+
+\definecolor{agentInk}{gray}{0}
+\definecolor{agentTeal}{gray}{0}
+\definecolor{agentLine}{gray}{0}
+\definecolor{agentMist}{gray}{1}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  x=1mm,y=1mm,>=stealth,line cap=round,line join=round,
+  every node/.style={font=\small,text=agentInk,align=center},
+  role/.style={minimum width=36mm,minimum height=17mm},
+  tool/.style={role,fill=agentMist,draw=black,line width=.55pt},
+  flow/.style={->,draw=agentLine,line width=.85pt},
+  note/.style={font=\footnotesize,text=agentLine,inner sep=0pt},
+  icon/.style={line width=.85pt}
+]
+% Only the main agent receives the query and returns an assignment.
+\node (input) at (-56,24) {Incoming publication};
+\node[role,minimum height=18mm,draw=black,fill=white,text=black] (main) at (0,0)
+  {\bfseries Main agent\\[2pt]\footnotesize Weighs evidence\\\footnotesize Chooses next action};
+\node[role,fill=white,draw=agentTeal,line width=.7pt,text=agentTeal] (verify) at (56,0)
+  {\bfseries Verifier\\[2pt]\footnotesize Checks study identity};
+\node[tool] (search) at (-56,0) {};
+\node at (-56,0) {\bfseries Search and\\\bfseries inspection tools};
+\node[draw=black,fill=agentMist,
+      minimum width=36mm,minimum height=10mm] (pdf) at (56,-22) {};
+\node at (56,-22) {PDF excerpts};
+\node[draw=agentInk,minimum width=49mm,
+      minimum height=12mm] (out) at (0,-22)
+  {Link to a study ID or\\recommend a new record};
+\draw[flow,] (input.east)--(-14,24)--(-14,9);
+\draw[flow,draw=agentInk,] (12,9)--(12,18)--(-5,18)--(-5,9);
+\node[note,anchor=west] at (16,18) {Use results on the next turn};
+\draw[flow] (main.south)--(out.north);
+\node[note,anchor=west] at (2,-13) {Decide};
+\draw[flow] (-18,2.7)--(-38,2.7);
+\draw[flow] (-38,-2.7)--(-18,-2.7);
+\node[note] at (-28,5.4) {Tool call};
+\node[note,anchor=north] at (-28,-3.6) {Search hits\\Study details};
+\draw[flow] (18,2.7)--(38,2.7);
+\draw[flow] (38,-2.7)--(18,-2.7);
+\node[note] at (28,5.4) {Candidate};
+\node[note] at (28,-5.4) {Assessment};
+\draw[flow,<->,dashed] (verify.south)--(pdf.north);
+\end{tikzpicture}
+\caption[Decision loop and evidence flow in the matcher]{On each turn, the main agent uses the available evidence to choose another action or make the final assignment. The dashed arrow shows optional access to PDF excerpts through the verifier.}
+\label{fig:matcher-runtime}
+\end{figure}
+
+\subsection{Finding and inspecting candidates}\label{sec:matcher-search}
+
+The main agent can choose among seven search routes. The identifier route
+looks up normalized DOIs, trial registration identifiers and URLs. It
+marks identifiers shared across multiple studies in the active index so
+the main agent can interpret an ambiguous hit in context. The lexical
+route ranks records by BM25 over terms from titles, abstracts,
+authors, MeSH descriptors, registry fields and identifiers~\parencite{robertson2009}.
+The implementation includes the title twice and uses $k_1=1.5$ and $b=0.75$ for term saturation and length normalization. It can
+return candidates that share particular terms, such as a treatment name,
+even when the rest of the records differ.
+
+For articles, the general semantic route embeds the title and abstract
+together when both are available. All five embedding routes rank records by cosine
+similarity. Because individual clinical details can be missing from reports~\parencite{frandsen2020pico}, four additional routes search separately for
+similarity in participants, interventions, conditions and outcomes,
+respectively. The participant route emphasizes features such as
+eligibility and recruitment setting. The intervention route emphasizes
+the treatment and comparator. The condition route focuses on the
+diagnosis and symptoms, and the outcome route on endpoints and
+follow-up. For articles, each aspect route prepends its own instruction
+to the same title and abstract. A WHO trial registration can also surface in semantic search. Its general embedding combines available fields such as trial titles, conditions, interventions and outcomes. Each aspect embedding uses a subset of those fields. Appendix~\ref{app:registry-inputs} lists the inputs for each route and distinguishes them from the fields used to validate the registry page. All five
+embedding-based routes use \texttt{text-embedding-3-small} embeddings with \num{1536}
+dimensions and retrieve from Qdrant. The incoming publication supplies
+the query vector from the index. Its publication ID is excluded from
+the result.
+
+The routes group record hits by study before returning ranked candidates. A response gives study IDs, ranks and scores, together with
+the contributing publication IDs and available titles and abstracts.
+The main agent can ask for a different route or a deeper page after
+reading these results. The default page contains ten candidates, the
+maximum page size is twenty, and the maximum requested depth is fifty
+per route. Page size stays fixed within a route for the query. A search
+call includes a rationale for the trace. The retrieval inputs come from
+the incoming publication's profile, so language in that rationale
+cannot add terms or change the search vector.
+
+A candidate becomes available for inspection when a search tool returns
+its study ID. The main agent can then call
+\texttt{get\_candidate\_study} to see study characteristics and available
+metadata for all linked publications, including ones outside the search
+hits. The incoming publication remains withheld from this list. The tool
+reports linked publication IDs for which the runtime has no profile.
+
+\subsection{Verifying one candidate}\label{sec:matcher-verifier}
+
+Reviewers use recruitment periods, sites, interventions and registration numbers to check study identity~\parencite{cochrane_collecting}. We give this comparison to a separate agent so that it can check one study without seeing the ranking or the main agent's preferred answer.
+
+The main agent calls \texttt{verify\_candidate\_study} with one
+retrieved study ID and a rationale. The tool constructs a neutral
+identity question and a packet with the incoming publication, that
+study's characteristics and visible publications, and any previously
+collected excerpts for those publications. A verification call fetches
+this metadata itself, so it also counts as inspection. Other candidates
+and the main agent's search history are outside the comparison packet.
+The rationale is retained for audit rather than passed to the verifier
+as an instruction.
+
+The value of full text depends on how a system uses it~\parencite{lin2009fulltext}. We use it to check a candidate after retrieval. The subagent can read from a mapped local PDF for the incoming
+publication or any visible publication in that one candidate. A read
+requires a publication ID and a focused question. The tool ranks pages
+by the fraction of distinct question terms they contain, breaking ties
+by earlier page number. It returns short pages in full and uses a window
+near a matched term on longer pages. Per verification, the subagent can
+make up to three requests. Each request searches native text within the first 100 pages. It returns up to three excerpts with page numbers. Each excerpt draws on a window of at most \num{1200} characters. The tool checks the file against the
+mapping when file integrity information is available. It reads native PDF
+text only. Missing files, scanned pages without extractable text and
+searches that yield no matching passage all leave the requested evidence
+unavailable.
+
+The verifier returns a structured assessment. A positive
+\texttt{same\_study} requires supporting evidence. If there is
+substantive conflicting evidence, it can return a negative assessment
+and give the conflict. If identity remains unresolved, it returns
+\texttt{same\_study=false} with
+\texttt{insufficient\_evidence=true}. The output includes a rationale,
+supporting and conflicting evidence, and the visible publication IDs
+cited for those claims. The runtime validates the output and rejects
+citations outside the packet. When validation or step limits leave the
+verification without an acceptable assessment, the tool returns an
+unavailable result. The main agent can proceed with the evidence it
+already has, inspect another candidate, or make another verification
+call within its own turn budget.
+
+\subsection{Returning and recording the assignment}\label{sec:matcher-decision}
+
+The main agent decides whether the evidence supports a link to a specific study. It can proceed on a supported verification once satisfied
+with the evidence, or compare alternatives if several candidates remain
+plausible. Before recommending a new study record, the main-agent prompt asks it to call
+\texttt{check\_evidence\_coverage}. The report checks for attempts on
+all enabled routes and a requested depth of at least ten on one route.
+It checks that the agent inspected three distinct studies, or every retrieved
+study if search returned fewer than three. If there was an inspection,
+it checks for at least one valid comparison of an inspected study.
+The coverage check advises the main agent. A completed decision can still omit these steps. A requested depth of
+ten can produce fewer than ten candidates, and a valid comparison
+response can express uncertainty.
+
+The terminal output is either \texttt{match\_existing}, which requires
+one exact \texttt{matched\_study\_id} returned by search, or
+\texttt{create\_new}, which recommends creating a new study record. Both decisions
+can carry reason codes and publication citations. The output is limited
+to the recommendation and its rationale. The runtime checks whether search returned the selected study and
+whether the cited records were visible. The evaluator checks the selected
+study ID against the hidden reference. A decision can pass runtime
+validation and still select the wrong study. The benchmark therefore records a completed
+assignment separately from whether the assignment is correct.
+
+The main agent can use up to 48 model turns per query. Each verification allows up to eight turns and at most three rejected structured responses. On the last turn, each agent can only submit its answer. Earlier in the run, a schema error can trigger feedback. The original middleware treated a response with no usable tool call differently. It omitted that response and offered only the final decision tools on retry. The main agent could therefore lose the chance to correct a malformed search or inspection call.
+
+The chat client allows 120 seconds per request and up to two retries for eligible transport errors. These retries are separate from attempts to correct model output. A timeout, an invalid final answer or an exhausted turn budget can leave the query without an assignment. The system records such failures as incorrect in the main evaluation. To identify where failures occur, we log model outputs, tool calls and responses, and the final decision or error.
+
+
+Appendix~\ref{app:worked} follows a query from the first search to the final assignment.

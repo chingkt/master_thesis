@@ -1,13 +1,725 @@
-\chapter{General Addenda}
+\chapter{Evaluation records and reproducibility}\label{app:receipts}
+The internal research archive preserves the query lists, search index configuration, prompts and run settings. The main Cochrane evaluation ran in two batches. Its scores combine the decisions from all \num{32403} queries. The public mapping identifies records and study membership. The internal archive also contains the original inputs and execution traces.
 
-If there are several additions you want to add, but they do not fit into the thesis itself, they belong here.
+\paragraph{Recalculating the reported scores.}
+Match decisions and search traces by query ID and apply the scoring rules in Section~\ref{sec:evaluation-scoring}. Each scored query has a reference assignment, an observed decision, domain memberships and an execution status. Exact accuracy is the proportion of attempted queries scored as correct. Use all \num{7771} existing-study queries as the denominator for retrieval, inspection, comparison and exact linkage. A study contributes once to the overall score and once to each domain it belongs to.
 
-\section{Detailed Addition}
+\paragraph{Reproducing the baseline comparisons.}
+The archive preserves the calibration queries, semantic scores and the profiles needed to replay BM25. The unrounded cutoffs were 0.8741434 for cosine similarity and 195.80988376397377 for BM25. We reproduced the BM25 cutoff and \num{1409} correct development assignments independently with the original lexical search implementation. To repeat the paired comparison, match the saved agent and baseline decisions by query ID. Candidate retrieval uses the ordered search responses. The BM25 + PubMedBERT archive also preserves the scores and reference ranks for both retrieval depths. The saved outputs reproduce the reported correctness counts and paired intervals.
 
-Even sections are possible, but usually only used for several elements in, e.g.\ tables, images, etc.
+\paragraph{Reproducing arms A--G and the fixed-candidate analysis.}
+Each run used the same \num{2000} queries and weights (Section~\ref{sec:evaluation-rq3}). Table~\ref{tab:evaluation-ablations} specifies which configurations to pair. We corrected publication years before selecting the final queries (Section~\ref{sec:cochrane-benchmark-scope}). It changed four incoming publications in the full evaluation and replaced one study in the matched sample. The archived outputs support recalculation of the paired effects, weighted linkage scores, tool use and reference retrieval. Appendix~\ref{chapter:cochrane-dataset} describes the inputs needed to build a comparable benchmark.
 
-\chapter{Figures}
-\section{Example 1}
-\cmark
-\section{Example 2}
-\xmark
+\paragraph{Query attributes.}
+The subgroup analysis links the scored queries to publication and study information. It reports existing-study and new-study results separately for publication year, abstract, DOI and PDF availability, medical domain, registry-reported recruitment country, and the number and type of visible companions.
+
+\paragraph{Reproducing the development comparisons.}
+The two schizophrenia tests in Table~\ref{tab:optimization-transfer} each have their own query list and saved decisions. To reproduce a paired change, match query IDs within a test and divide the difference between fixes and losses by the number of attempted queries. The two tests used different studies and class proportions. Pairing applies only within a test.
+
+\paragraph{Human-agreement audit.}
+On the full set of 218 originally rated reports, the two raters agreed
+on 193 (88.53\%, Cohen's $\kappa=0.860$). Eligibility for the
+191-report comparison in Section~\ref{sec:results-human-agreement}
+required both human assignments to be scorable after masking in the
+reconstructed development index of \num{20290} studies and
+\num{28055} publications. The original annotation search snapshot remains
+unverified. Of 27 excluded reports, 13 involved a study outside the normalized corpus, ten had an ambiguous study mapping and five had no companion after masking. These reasons overlap. The internal archive preserves the eligibility audit, scoring instructions and agreement intervals.
+
+\paragraph{Completed pairs for the RQ3 model ablation (H).}
+For Table~\ref{tab:luna-pairs}, we joined Gemma and Luna decisions by query ID. We replaced the results of 320 Luna runs with malformed tool arguments by rerunning those queries with strict tool schemas and one opportunity to correct an invalid call. Gemma retained its original runs. This difference in error handling limits attribution to the model alone. The retained strata contained 498 and 499 existing-study queries with and without incoming PDFs, respectively, and 496 and 495 new-study queries. The analysis divides each population count by the corresponding retained count and resamples pairs within strata.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Weighted exact accuracy for arms A--G. Table~\ref{tab:luna-pairs} reports arm H. Effects are in percentage points with marginal paired 95\%
+study-bootstrap intervals. Fixes and regressions are unweighted counts
+of improvements and losses after removing the capability.}
+\label{tab:cochrane-ablation-effects}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Arm and capability removed & Ref. & Arm & Effect [95\% CI] & Fixes & Reg. \\
+\midrule
+C: PDF access & 91.54\% & 90.56\% & $+0.98$ [$-0.40$, $+2.38$] & 50 & 55 \\
+D: Comparison delegation & 90.56\% & 88.59\% & $+1.97$ [$+0.22$, $+3.72$] & 51 & 79 \\
+A: Clinical-aspect searches & 91.54\% & 91.27\% & $+0.28$ [$-0.97$, $+1.49$] & 39 & 49 \\
+B: General semantic search & 91.54\% & 91.53\% & $+0.01$ [$-1.15$, $+1.16$] & 40 & 44 \\
+E: All embedding-based searches & 91.54\% & 89.75\% & $+1.80$ [$+0.52$, $+3.12$] & 38 & 82 \\
+F: BM25 keyword search & 91.54\% & 90.53\% & $+1.02$ [$-0.26$, $+2.27$] & 44 & 96 \\
+G: Identifier lookup & 89.75\% & 87.64\% & $+2.11$ [$+0.65$, $+3.61$] & 52 & 114 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Comparison & Exact assignments & Fixes & Losses & Change (pp) [95\% CI] \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{First test, 1,000 existing and 1,000 new}} \\
+Optimized vs. original & 1758 / 1756 & 53 & 51 & $+0.10$ [$-0.90$, $+1.10$] \\
+\addlinespace[6pt]
+\multicolumn{5}{@{}l}{\emph{Second test, 750 existing and 1,250 new}} \\
+With vs. without guidelines & 1811 / 1825 & 39 & 53 & $-0.70$ [$-1.65$, $+0.25$] \\
+Optimized vs. original & 1825 / 1813 & 48 & 36 & $+0.60$ [$-0.30$, $+1.50$] \\
+With guidelines vs. original & 1811 / 1813 & 48 & 50 & $-0.10$ [$-1.10$, $+0.90$] \\
+\bottomrule
+\end{tabular*}
+\caption[Detailed paired prompt comparisons]{Paired comparisons on \num{2000} queries per test. Counts of exact assignments follow the order of the comparison. Fixes and losses count queries answered correctly by only the first or only the second configuration, respectively. The guidelines comparison uses the optimized prompts in both configurations. Changes are in percentage points.}
+\label{tab:optimization-transfer-detail}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Detailed linkage performance on Cochrane]{Exact assignment and linkage performance on \num{32403} common
+Cochrane queries. Precision and \(F_1\) count execution failures as errors (Section~\ref{sec:evaluation-scoring}).
+BM25 alone uses the original lexical order. The two BM25 + PubMedBERT columns give the initial lexical depth in records.}
+\label{tab:cochrane-paired-performance}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& & & & \multicolumn{2}{c}{BM25 + PubMedBERT} \\
+\cmidrule(l){5-6}
+Measure (\%) & Agent & \shortstack{Semantic\\retrieval} & BM25 & 100 & 500 \\
+\midrule
+Exact accuracy & 90.56 & 63.70 & 23.45 & 75.15 & 75.14 \\
+Exact-link \(F_1\) & 78.61 & 18.79 & 24.90 & 4.91 & 4.90 \\
+\addlinespace
+Exact-link precision & 78.72 & 18.59 & 15.80 & 25.36 & 25.30 \\
+Exact-link recall & 78.50 & 19.01 & 58.74 & 2.72 & 2.72 \\
+Correct-new rate & 94.37 & 77.80 & 12.31 & 98.00 & 97.99 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Detailed performance by medical domain]{Agent performance by overlapping MeSH domain. Existing and new denote exact-link recall and the correct-new rate, respectively. Each uses its own class count \(n\).
+The 95\% study-bootstrap intervals apply to pooled exact accuracy.}
+\label{tab:cochrane-domain-performance}
+\begin{tabular}{@{}L{0.20\textwidth}rrrr@{}}
+\toprule
+Domain & \shortstack[r]{Exact (\%)\\{[95\% interval]}} &
+\shortstack[r]{Existing (\%)\\\((n)\)} &
+\shortstack[r]{New (\%)\\\((n)\)} &
+\shortstack[r]{Class-balanced\\(\%)} \\
+\midrule
+Cancer & \shortstack[r]{90.63\\{[89.98, 91.28]}} &
+\shortstack[r]{79.38\\(\num{1697})} & \shortstack[r]{93.73\\(\num{6170})} & 86.55 \\[3pt]
+Cardiovascular diseases & \shortstack[r]{90.35\\{[89.76, 90.96]}} &
+\shortstack[r]{79.56\\(\num{2774})} & \shortstack[r]{94.99\\(\num{6451})} & 87.28 \\[3pt]
+Infections & \shortstack[r]{92.47\\{[91.96, 92.98]}} &
+\shortstack[r]{78.27\\(\num{1611})} & \shortstack[r]{95.24\\(\num{8273})} & 86.76 \\[3pt]
+Mental disorders (F03) & \shortstack[r]{87.94\\{[87.19, 88.66]}} &
+\shortstack[r]{77.66\\(\num{2422})} & \shortstack[r]{92.84\\(\num{5073})} & 85.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+
+\begin{table}[htbp]
+\centering\small
+\caption[Assignment by publication period]{Exact assignment by year of the incoming publication. Each
+percentage uses the query count in its own class. Baseline denotes
+the semantic baseline.}\label{tab:cochrane-year-class}
+\begin{tabular}{@{}lrrrcrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Exact-link recall} && \multicolumn{3}{c}{Correct-new rate} \\
+\cmidrule{2-4}\cmidrule{6-8}
+Year & Queries & Agent (\%) & Baseline (\%) && Queries & Agent (\%) & Baseline (\%) \\
+\midrule
+Before 1960 & 0 & --- & --- && 46 & 91.30 & 93.48 \\
+1960--1979 & 96 & 60.42 & 9.38 && 967 & 94.83 & 89.76 \\
+1980--1989 & 280 & 69.29 & 25.71 && 2\,366 & 96.70 & 81.19 \\
+1990--1999 & 710 & 75.92 & 24.79 && 4\,896 & 95.24 & 73.77 \\
+2000--2009 & 1\,972 & 74.09 & 19.62 && 8\,872 & 93.58 & 75.11 \\
+2010--2019 & 4\,020 & 80.60 & 17.19 && 6\,655 & 93.88 & 80.05 \\
+2020 onward & 693 & 87.73 & 20.49 && 830 & 94.46 & 87.83 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption[Retrieval, inspection and comparison by domain]{Recorded stages for the reference study among all existing-study
+queries within each domain. Retrieved counts the reference study at any search position.
+The pooled row counts each query once. A correct assignment can occur without a recorded verifier comparison.}
+\label{tab:cochrane-domain-stages}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Domain & Existing & Retrieved & Inspected & Compared & Correct \\
+\midrule
+Cancer & \num{1697} & \num{1521} & \num{1440} & \num{1429} & \num{1347} \\
+Cardiovascular diseases & \num{2774} & \num{2478} & \num{2365} & \num{2340} & \num{2207} \\
+Infections & \num{1611} & \num{1464} & \num{1381} & \num{1370} & \num{1261} \\
+Mental disorders (F03) & \num{2422} & \num{2183} & \num{2040} & \num{2018} & \num{1881} \\
+\midrule
+Full Cochrane cohort & \num{7771} & \num{6974} & \num{6589} & \num{6525} & \num{6100} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption[Detailed model ablation results]{Model ablation (H) on \num{1988} completed pairs. Scores use the four benchmark stratum weights. Differences are Gemma minus Luna in percentage points with paired 95\% confidence intervals.}
+\label{tab:luna-pairs}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure (\%) & Gemma & GPT-6 Luna & Difference [95\% CI] \\
+\midrule
+Exact accuracy & 91.98 & 86.07 & \(+5.91\) [\(+3.75\), \(+8.14\)] \\
+Exact-link $F_1$ & 81.04 & 73.69 & \(+7.35\) [\(+3.94\), \(+10.88\)] \\
+\addlinespace
+Exact-link precision & 83.16 & 64.06 & \(+19.10\) [\(+13.97\), \(+24.30\)] \\
+Exact-link recall & 79.02 & 86.72 & \(-7.70\) [\(-10.49\), \(-4.96\)] \\
+Correct-new rate & 96.07 & 85.86 & \(+10.20\) [\(+7.48\), \(+13.00\)] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small]
+\definecolor{groupTeal}{gray}{0}
+\node[anchor=west,font=\small\bfseries] at (0,0) {Incoming publication};
+\node at (60,0) {Absent (\%, $n$)};
+\node at (88,0) {Present (\%, $n$)};
+\node at (125,0) {Agent performance (\%)};
+\foreach \tick in {60,70,80,90,100}{
+  \draw[black!15] (34+1.16*\tick,-4)--(34+1.16*\tick,-28);
+  \node at (34+1.16*\tick,-31) {\tick};
+}
+\foreach \y/\rowname/\absent/\present/\na/\np in {
+ -7/Abstract --- exact-link recall/62.74/79.39/416/7355,
+ -13/Abstract --- correct-new rate/93.49/94.41/1306/23326,
+ -19/PDF --- exact-link recall/77.75/84.02/6845/926,
+ -25/PDF --- correct-new rate/94.66/91.02/22662/1970}{
+  \node[anchor=west] at (0,\y) {\rowname};
+  \node at (60,\y) {\absent\ (\num{\na})};
+  \node at (88,\y) {\present\ (\num{\np})};
+  \draw[black!65] (34+1.16*\absent,\y)--(34+1.16*\present,\y);
+  \draw[fill=white] (34+1.16*\absent,\y) circle (1.8pt);
+  \fill[groupTeal] (34+1.16*\present,\y) circle (1.8pt);
+}
+\node[anchor=west,font=\small\bfseries] at (0,-41) {PDF coverage (\%)};
+\node at (60,-41) {Cancer};
+\node at (87,-41) {Cardiovascular};
+\node at (114,-41) {Infections};
+\node at (141,-41) {Mental disorders};
+\foreach \y/\group/\a/\b/\c/\d in {-48/Incoming publication/8.77/8.04/11.20/7.08,-55/Companion/13.97/17.74/13.16/15.44}{
+  \node[anchor=west] at (0,\y) {\group};
+  \foreach \x/\val in {60/\a,87/\b,114/\c,141/\d}{
+    \pgfmathtruncatemacro{\tint}{2*\val}
+    \fill[groupTeal!\tint] (\x-13,\y-3.2) rectangle (\x+13,\y+3.2);
+    \node at (\x,\y) {\val};
+  }
+}
+\node[anchor=west,font=\small\bfseries] at (0,-68) {New-study queries};
+\node at (61,-68) {$n$};
+\node at (85,-68) {False links (\%)};
+\foreach \tick in {4,6,8,10}{
+  \node at (75+7.5*\tick,-68) {\tick};
+  \draw[black!15] (75+7.5*\tick,-71)--(75+7.5*\tick,-83);
+}
+\foreach \y/\group/\nval/\rate/\low/\high in {-75/No incoming registry ID/23463/5.23/4.96/5.53,-81/Incoming registry ID/1169/8.21/6.77/9.93}{
+  \node[anchor=west] at (0,\y) {\group};
+  \node at (61,\y) {\num{\nval}};
+  \node at (85,\y) {\rate};
+  \draw[thick,groupTeal] (75+7.5*\low,\y)--(75+7.5*\high,\y);
+  \fill[groupTeal] (75+7.5*\rate,\y) circle (1.8pt);
+}
+\node[anchor=west,font=\small\bfseries] at (0,-94) {Prior Cochrane preparation};
+\node at (64,-94) {$n$};
+\node at (87,-94) {Accuracy (\%)};
+\node at (115,-94) {Recall (\%)};
+\node at (143,-94) {Correct-new (\%)};
+\foreach \y/\group/\nval/\acc/\recallval/\newval in {
+  -101/Documented/1300/88.69/77.09/94.21,
+  -107/No record/31103/90.64/78.58/94.37}{
+  \node[anchor=west] at (0,\y) {\group};
+  \node at (64,\y) {\num{\nval}};
+  \foreach \x/\val in {87/\acc,115/\recallval,143/\newval}{
+    \pgfmathtruncatemacro{\intensity}{1.5*(\val-70)}
+    \fill[groupTeal!\intensity] (\x-13.5,\y-2.8) rectangle (\x+13.5,\y+2.8);
+    \node at (\x,\y) {\val};
+  }
+}
+\begin{scope}[yshift=-43mm]
+\node[anchor=west,font=\small\bfseries] at (0,-77) {Exact accuracy after exclusions};
+\node[anchor=east] at (80,-77) {Before (\%)};
+\node[anchor=east] at (106,-77) {After (\%)};
+\node at (133,-77) {Change (pp)};
+\foreach \y/\group/\aval/\bval/\delta in {
+  -84/Prior preparation/90.56/90.64/0.08,
+  -90/Possible overlap (all studies)/90.56/90.59/0.03,
+  -96/Possible overlap (mental disorders)/87.94/88.04/0.10}{
+  \node[anchor=west] at (0,\y) {\group};
+  \node[anchor=east] at (80,\y) {\aval};
+  \node[anchor=east] at (106,\y) {\bval};
+  \draw[groupTeal] (113,\y)--(113+250*\delta,\y);
+  \fill[groupTeal] (113+250*\delta,\y) circle (1.8pt);
+  \node[anchor=east] at (153,\y) {+\delta};
+}
+\end{scope}
+\end{tikzpicture}
+\caption[Publication evidence and prior exposure]{In the first panel, open circles indicate absence and filled circles indicate presence. Counts appear in parentheses. Darker cells indicate higher percentages within each panel. PDF coverage uses all queries for incoming publications and existing-study queries for companions. False-link rates include 95\% Wilson intervals. Accuracy was 88.69\% on \num{1300} previously prepared studies and 90.64\% on the other \num{31103} (95\% interval 90.31--90.96\%). In a separate check, 100 publications matched a calibration query by title and year. Of these, 97 also shared an author, all in mental disorders. The final two rows exclude those 97 possible overlaps (Section~\ref{sec:evaluation-rq2}).}
+\label{fig:coverage-checks}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[x=1mm,y=.91mm,font=\footnotesize]
+\definecolor{groupTeal}{gray}{0}
+\node[anchor=west,font=\small\bfseries] at (0,6) {Recruitment country};
+\node[anchor=east] at (54,6) {$n$};
+\foreach \tick in {0,25,50,75,100}{
+  \node at (59+.53*\tick,6) {\tick};
+  \draw[black!14] (59+.53*\tick,3)--(59+.53*\tick,-194);
+}
+\node[anchor=east] at (134,6) {Agent (\%)};
+\node[anchor=east] at (156,6) {Baseline (\%)};
+\foreach \y/\country/\nval/\agentval/\baseval in {
+  0.0/United States/1224/79.74/10.87,
+  -4.0/United Kingdom/416/83.65/20.43,
+  -8.0/Canada/414/85.51/17.15,
+  -12.0/Germany/405/80.99/15.31,
+  -16.0/Australia/307/85.99/19.54,
+  -20.0/France/300/84.33/17.00,
+  -24.0/Italy/299/83.28/15.72,
+  -28.0/Spain/278/82.37/19.06,
+  -32.0/Netherlands/257/87.55/19.46,
+  -36.0/Poland/221/85.07/20.36,
+  -40.0/Belgium/191/82.72/16.75,
+  -44.0/Brazil/185/81.62/19.46,
+  -48.0/Denmark/176/80.11/21.02,
+  -52.0/China/165/75.15/12.73,
+  -56.0/Russian Federation/162/87.04/21.60,
+  -60.0/India/158/85.44/16.46,
+  -64.0/Sweden/153/83.01/18.95,
+  -68.0/Austria/150/77.33/14.00,
+  -72.0/{Korea, Republic of}/141/80.14/20.57,
+  -76.0/Hungary/138/84.06/22.46,
+  -80.0/Czech Republic/137/83.21/23.36,
+  -84.0/South Africa/134/88.06/20.90,
+  -88.0/Switzerland/134/85.07/11.94,
+  -92.0/Mexico/131/85.50/22.14,
+  -96.0/Argentina/123/85.37/19.51,
+  -100.0/Israel/123/88.62/21.14,
+  -104.0/Japan/118/92.37/20.34,
+  -108.0/Norway/117/79.49/20.51,
+  -112.0/Romania/112/87.50/22.32,
+  -116.0/Taiwan/111/81.08/15.32,
+  -120.0/Finland/101/80.20/16.83,
+  -124.0/Turkey/87/88.51/25.29,
+  -128.0/Ukraine/87/89.66/26.44,
+  -132.0/Greece/84/83.33/20.24,
+  -136.0/New Zealand/84/84.52/21.43,
+  -140.0/Portugal/79/86.08/18.99,
+  -144.0/Chile/74/85.14/21.62,
+  -148.0/Slovakia/73/84.93/23.29,
+  -152.0/Bulgaria/69/91.30/34.78,
+  -156.0/Hong Kong/67/91.04/16.42,
+  -160.0/Puerto Rico/67/85.07/11.94,
+  -164.0/Thailand/65/84.62/15.38,
+  -168.0/Czechia/62/93.55/27.42,
+  -172.0/Malaysia/61/91.80/18.03,
+  -176.0/Iran (Islamic Republic of)/58/67.24/1.72,
+  -180.0/Colombia/54/94.44/18.52,
+  -184.0/Peru/53/92.45/18.87,
+  -188.0/Singapore/53/81.13/15.09,
+  -192.0/Ireland/52/84.62/9.62}{
+  \node[anchor=west,inner ysep=0pt] at (0,\y) {\country};
+  \node[anchor=east] at (54,\y) {\num{\nval}};
+  \draw[black!30] (59+.53*\baseval,\y)--(59+.53*\agentval,\y);
+  \fill[groupTeal] (59+.53*\agentval,\y) circle (1.8pt);
+  \draw[fill=white] (59+.53*\baseval,\y) circle (1.5pt);
+  \node[anchor=east] at (134,\y) {\agentval};
+  \node[anchor=east] at (156,\y) {\baseval};
+}
+\end{tikzpicture}
+\caption[Exact-link recall by recruitment country]{Exact-link recall for the agent (filled circles) and semantic baseline (open circles). WHO registry labels with at least 50 existing-study queries appear in order of sample size. A trial can contribute to several countries. The source lists Czechia and the Czech Republic separately.}
+\label{fig:country-recall}
+\end{figure}
+
+\clearpage
+\section{Exploratory development experiments}
+\label{sec:development-pilots}
+
+These experiments informed the choice of tools, prompts and feedback before the final evaluation. GEPA selected prompts by mean utility on validation queries. Section~\ref{sec:prompt-feedback} explains how errors affected utility. The end-to-end checks used studies from the development collection.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.225\textwidth}>{\raggedright\arraybackslash}p{.30\textwidth}>{\raggedright\arraybackslash}p{.41\textwidth}@{}}
+\toprule
+Question & What the experiment tested & Result and design consequence \\
+\midrule
+Can more detailed feedback improve assignments? & Prompt revision on assignment queries drawn from earlier agent errors and successes. The optimizer saw recorded searches, comparisons and reference answers. & With detailed evidence in the feedback, accuracy rose from 74.0\% to 78.5\% on 200 queries used to select prompts. A 100-query prototype improved 90\% to 91\%. Later runs retested prompts on earlier cases to catch lost successes. \\
+\addlinespace[2pt]
+Does a separate analyst improve prompt selection? & Only the main-agent prompt was revised. When enabled, a separate analyst reviewed training traces from the prompt being revised. & On the 200 queries used to select prompts, the version without the analyst improved accuracy from 81.0\% to 82.5\%. With the analyst, the original prompt remained best at 80.0\%. The analyst sometimes cited evidence the agent could not see. \\
+\addlinespace[2pt]
+Do gains on a supplied shortlist carry over to the full workflow? & The verifier chose from up to five supplied candidates. We inserted the reference when needed and also repeated the test on 76 reserved studies. & The revised verifier prompt increased the share of correct, valid decisions from 79\% to 84\% on 200 queries and from 59 to 77 correct, valid decisions across 228 runs on reserved studies. With a revised main-agent prompt, overall assignment accuracy rose from 86.35\% to 86.50\% on the earlier 2,000-query sample. \\
+\addlinespace[2pt]
+Can revised prompts improve verification of one candidate? & The verifier judged one supplied candidate at a time. We reused 166 failed comparisons and 834 successful ones. & The revised prompt increased the share of correct, valid decisions from 85.5\% to 89.0\% on 200 supplied pairs. With the original main-agent prompt, overall accuracy on the earlier sample rose from 85.1\% to 85.6\% and utility fell from .817 to .797. \\
+\addlinespace[2pt]
+Does changing the model that revises prompts help? & Gemma verified the same supplied candidate pairs. The experiments varied which model analyzed errors or proposed prompt edits. & In the GPT-6 Sol pilot, the share of correct, valid decisions changed by zero to one percentage point in the completed comparisons. One configuration stopped before using its full optimization budget. The project retained Gemma for later prompt selection. \\
+\addlinespace[2pt]
+Does making full text available help verification? & The main agent could read PDFs and pass excerpts to the verifier. Both configurations used the same 100 queries. & Accuracy was 84\% without and 83\% with access, with equal utility. The verifier received excerpts on only two queries. Later runs moved PDF access to the verifier. \\
+\bottomrule
+\end{tabular}
+\caption[Exploratory development experiments]{Exploratory development experiments. Accuracy refers to the task described in each row. The three repeats for each of the 76 reserved studies give 228 executions per prompt.}
+\label{tab:optimization-experiments}
+\end{table}
+
+\clearpage
+\subsection{Guideline use in the second test}
+Review of the first test's traces yielded ten recommendations and 31
+short examples about search, inspection, comparison and the final
+assignment. The resulting three documents were delivered through an
+allowlisted reading tool. The added instructions required the main
+agent to read the search and inspection guidance at startup and each
+comparison invocation to read comparison guidance. Later reading was
+optional. The primary contrast in the second test added the guidelines, examples and instructions for loading them to the optimized prompts. Both arms allowed 48 main-agent turns and eight turns per comparison.
+
+On the second test, the optimized prompts without guidelines scored 91.25\% versus
+90.65\% for the original prompts. This configuration gained 18 correct existing-study assignments
+and lost six correct new-study decisions. This secondary contrast
+allows a modest gain or a small loss overall. In the primary contrast,
+the optimized prompts with guidelines scored 90.55\%. It made nine fewer exact links and five fewer correct new-study decisions
+than the optimized prompts alone. The accuracy interval allows a
+small benefit and a larger regression. Reference retrieval increased
+from 691 to 695 of 750 existing-study queries, while the number of errors attributed primarily to candidate comparison rose from 81 to 95 across all queries. These
+counts locate observed changes in the pipeline. Their diagnostic labels
+come from execution traces and do not establish clinical causes.
+
+Guidelines increased known all-attempt token use from 268.82 million
+to 443.27 million (+64.9\%) and PDF calls from \num{3611} to \num{6816}.
+Mean query latency increased from 41.20 to 52.17 seconds. The paired
+95\% interval for the observed latency change was +9.50 to +12.45
+seconds. Serving conditions could differ between the sequential runs.
+Recorded token totals include retries and omit attempts with missing
+usage. The startup audit flagged six queries, all answered correctly.
+Recorded reads establish that guidance reached the agents, while
+application still varied. For example, the guided
+verifier claimed that the guidance excludes commentaries, although
+it explicitly allowed assessment of their linkage to the discussed
+trial. The unguided arm returned the source-reference link. This
+illustrative case shows an observable instruction misreading.
+
+\subsection{Early trials and feedback to the optimizer}\label{app:early-trials}
+We first used 800 queries to propose prompt changes and 200 validation queries to choose among them. An offline search check found all 100 validation reference studies in the first four positions, including 96 at rank one. Exact accuracy is the share of queries for which the agent returns the correct study ID or correctly recommends creating a new record (Table~\ref{tab:assignment-metrics}). The original prompts achieved 95.5\% exact accuracy. This run stopped before selecting a winner. A new balanced sweep of
+\num{2000} queries recorded 275 incorrect final assignments under the original
+architecture. The next development cohort combined those errors with
+725 successful controls and retained the sweep's retrieval corpus.
+Failure enrichment exposed cases the initial set rarely presented,
+while successful controls gave the optimizer examples of decisions it
+needed to preserve. The resulting scores describe the sampled mixture.
+A caching error invalidated the validation scores on this error-enriched set. The corrected rerun did not finish.
+
+The verifier originally chose among up to five candidates or reported that none matched. A wrong answer could reflect difficulty choosing among candidates or judging whether two records described the same study. Its standalone dataset paired an
+incoming publication with retrieved distractors and inserted the
+reference candidate into target-present packets when needed. It
+reserved 76 historically identified comparison-failure studies and
+contained 199 other incorrect assignments from earlier runs and 801 controls.
+Providing a missing reference made the comparison task evaluable after
+a retrieval failure. It also meant that a correct choice gave no
+information about whether the deployed main agent could discover the
+same candidate. We scored the selected ID and response format. The verifier lost additional points if it explicitly judged the reference study contradictory.
+
+To separate candidate selection from identity assessment, we gave the verifier one candidate at a time. Its binary question was whether that candidate and the incoming publication described the same study. The main agent retained responsibility for choosing candidates and making the final assignment. The
+first binary experiment set aside cases where comparison was the main source of error. The original prompt produced valid decisions in 95.5\% of cases. A later cohort
+reused all 166 actual failed verifier calls from a run with one candidate per call and
+834 successful controls. Those packets preserved the candidates and
+evidence observed at execution, including false support for a
+non-reference candidate. The comparison seed scored 85.5\% on that
+selection split. These scores reflect changes in the cases supplied to
+the verifier. The matcher also changed between experiments.
+
+The reflector received evidence about how each error arose.
+For the main agent, the packet could show the masked query, reference
+answer, search audit, observed routes and depths, inspections,
+comparison outputs and final outcome. Reference-only evidence was
+available for diagnosis. The analyst, when enabled, could access more
+of the saved evidence for previously observed training queries under
+the exact parent prompt. It also examined successful controls. Later
+checks verified whether its claims cited actual tool responses.
+These checks established what the agent could see. The clinical
+interpretation still depended on the model.
+
+In one experiment on the main-agent prompt, the analyst claimed that the main agent had overlooked two reports. One was the masked publication. Only the analyst’s reference view showed both. The analyst suggested that differences in condition or sample size could support a match. The reflector added this advice to the proposed prompt. On 200 selection queries, missed links fell from 24 to 20. False links rose from 10 to 15 and wrong study choices from six to nine. Utility fell from .720 to .660. The trace confirms what the analyst misread. A single run cannot establish how much that advice affected the decisions.
+
+A proposed prompt first had to pass format checks and outperform its parent on a small training batch. Some runs then tested both prompts on additional training cases. This replay could reject a prompt that lost even one previous success despite a higher mean utility. In a later run that revised only the main-agent prompt, replay rejected 32 of 38 proposals, leaving six for validation. Passing both checks did not guarantee an improvement. With an earlier verifier prompt that assessed one supplied candidate, all three qualifying main-agent prompts scored below the seed on validation. Repeated selection on the same 200 validation cases can also favour chance improvements~\parencite{cawley2010}. Runs could branch from earlier prompts. We therefore distinguish iterations, distinct proposals and proposals that reached validation.
+
+We also tested whether changing the model or effort used to revise prompts improved the resulting decisions. In a historical
+multi-candidate check, higher reflection effort yielded 36 rather than
+35 valid correct answers over 48 task events per setting, while
+utility fell from .5625 to .5000. In later binary pilots, GPT-6 Luna and GPT-6 Sol served as analysts, reflectors or both. Gemma continued to make the decisions. Early proposals copied schema annotations into the task
+prompt, causing the task model to repeat them in its output and exhaust
+retries. The repaired Sol runs recorded zero failed task executions.
+Their selected improvements remained small and one arm ended before
+completing the search budget. The paid-model results are therefore
+about optimizer-role substitution under the recorded budgets.
+
+\subsection{Development test results}\label{sec:optimization-transfer}
+
+\paragraph{PDF access during verification.}\label{app:development-pdf}
+In the initial 100-query test, the main agent obtained excerpts from 29 calls and passed text to the verifier on two queries. Of the nine queries with a successful extraction, seven received all their excerpts after the last verification.
+
+\paragraph{Prompt selection.}
+On 200 supplied candidate pairs, the verifier classified 171 correctly with the original prompt and 177 with the optimized prompt (85.5\% and 88.5\%). Correct judgments on the 100 positive pairs rose from 80 to 85. Mean utility rose from 0.810 to 0.845.
+
+On 200 complete queries with the selected verifier prompt, changing the main agent's prompt increased exact assignments from 149 to 153 (74.5\% to 76.5\%). The four additional correct decisions were links to existing studies. Mean utility rose from 0.670 to 0.705.
+
+\paragraph{Held-out studies.}
+In the first test, exact accuracy rose from 87.80\% to 87.90\% with the optimized prompts. The agent gained 14 correct assignments among \num{1000} existing-study queries and lost 12 among \num{1000} new-study queries. Mean utility fell from 0.8425 to 0.8365.
+
+In the second test, the optimized prompts alone achieved 91.25\% exact accuracy, compared with 90.65\% for the original prompts. Adding the guidelines reduced accuracy to 90.55\% and increased recorded token use by 64.9\%.
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Comparison & Test & Accuracy change [95\% CI] \\
+\midrule
+Optimized vs. original & First test & $+0.10$ [$-0.90$, $+1.10$] \\
+Optimized vs. original & Second test & $+0.60$ [$-0.30$, $+1.50$] \\
+With vs. without guidelines & Second test & $-0.70$ [$-1.65$, $+0.25$] \\
+\bottomrule
+\end{tabular*}
+\caption[Prompt and guideline effects on held-out studies]{Changes in exact accuracy in percentage points on \num{2000} queries per test. The first two comparisons use the original prompts as the reference. The guidelines comparison uses the optimized prompts alone as the reference. Table~\ref{tab:optimization-transfer-detail} gives the counts and all four comparisons.}
+\label{tab:optimization-transfer}
+\end{table}
+
+\section{How the automatic failure classification worked}
+\label{app:failure-rules}
+
+For the full Cochrane evaluation, a rule-based program compared the reference assignment with the recorded decision, search results, study inspections and verifier responses. It assigned one primary diagnosis to each incorrect or incomplete run. Correct assignments received no diagnosis. The program used the verifier's recorded judgments and made no additional language model calls. The labels describe where the recorded process appears to have failed. They cannot establish the clinical reason for an error.
+
+\paragraph{Order of checks.}
+The first applicable rule determined the label. No case failed the initial data and index checks. Execution errors took priority except when the agent selected a study absent from search results. Five such runs received a final-decision diagnosis (Table~\ref{tab:diagnostic-new}). In the other three, the agent retrieved the correct study but never inspected it (Table~\ref{tab:diagnostic-existing}). The tables cover all 18 observed subcategories.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Execution diagnoses across both reference classes.}
+\label{tab:diagnostic-execution}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\textwidth}r@{\hspace{1em}}>{\raggedright\arraybackslash}p{.58\textwidth}@{}}
+\toprule
+Subcategory & Cases & Rule \\
+\midrule
+Timeout & 40 & The run exceeded its time limit. \\[3pt]
+Invalid response & 25 & The recorded error indicated a missing or invalid structured response. \\[3pt]
+Step limit & 9 & The main agent exhausted its allowed steps. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Existing-study queries.}
+The program followed the reference study through the trace, even if the agent ultimately linked a different study. If search missed the reference, a separate audit checked up to 100 results per route. The best rank was the lowest numerical rank across routes. The agent could request up to 50 results per route (Section~\ref{sec:matcher-search}). For each route it used, the program recorded the greatest depth requested successfully. If an unused route could have reached the reference, that rule took priority over insufficient depth on a route the agent tried.
+
+
+
+\paragraph{Inspection and comparison.}
+A study counted as inspected if the agent successfully requested its profile or the verifier received its details. For an existing study, the program checked the last verification attempt for an error before using the latest successful judgment. For a new-study query, it checked the last comparison of the study the agent proposed. A verifier that reported insufficient evidence supplied neither support nor a contradiction.
+
+\clearpage
+\begin{table}[!htbp]
+\centering\small
+\caption{Existing-study errors after the execution checks, in rule order.}
+\label{tab:diagnostic-existing}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\textwidth}r@{\hspace{1em}}>{\raggedright\arraybackslash}p{.58\textwidth}@{}}
+\toprule
+Subcategory & Cases & Rule \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Retrieval}}\\
+Absent from audit & 73 & The reference was absent from every top 100. \\[2pt]
+Beyond tool limit & 60 & The best audit rank was 51--100. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Search orchestration}}\\
+Route omitted & 411 & An unused route ranked the reference in its top 50. \\[2pt]
+Search too shallow & 245 & The agent stopped short of the reference rank. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Candidate inspection}}\\
+No inspection & 384 & The agent retrieved but never inspected the reference. \\[2pt]
+No comparison & 37 & Inspection yielded neither a comparison nor a verifier error. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Candidate comparison}}\\
+Invalid citation & 1 & The verifier cited a publication it had not received. \\[2pt]
+Reference rejected & 340 & The verifier judged the studies to be different. \\[2pt]
+No support & 91 & The verifier neither endorsed nor rejected the reference. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Final decision}}\\
+Supported link missed & 14 & The agent missed a link the verifier supported. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{New-study errors after the execution checks, in rule order.}
+\label{tab:diagnostic-new}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.30\textwidth}r@{\hspace{1em}}>{\raggedright\arraybackslash}p{.58\textwidth}@{}}
+\toprule
+Subcategory & Cases & Rule \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Final decision}}\\
+Unretrieved study & 5 & The agent selected a study absent from search results. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Candidate inspection}}\\
+No verification & 2 & The agent inspected the study but skipped verification. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Final decision}}\\
+Contradiction ignored & 20 & The agent linked a study the verifier had rejected. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Candidate comparison}}\\
+False support & \num{1247} & The verifier supported the false link. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Final decision}}\\
+Unsupported link & 55 & The agent linked a study the verifier neither endorsed nor rejected. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{RQ1. Ranking, thresholds and candidate selection}
+\label{app:rq1-followups}
+
+\subsection{Supplementary reranking experiment}\label{app:rerank}
+BM25 searches the same eligible records under the same masking rules. It retrieves the top 100 or 500 records from the lexical index. PubMedBERT~\parencite{gu2022} embeds titles, abstracts and any structured registry fields using a 256-token limit, masked mean pooling and L2 normalization. We rerank records by cosine similarity to the query. Each study takes its best record's score. The top study receives the link if its score reaches approximately 0.998. Otherwise the system recommends a new record. Maximizing exact accuracy on the same development cohort gave this threshold at both depths.
+
+This exploratory comparison adapts the two-stage
+retrieval approach of \textcite{pan2024linking}, whose encoder was
+fine-tuned for trial-to-publication retrieval. We used the same calibration objective as for standalone retrieval. The encoder received no linkage training. This matters because training a model to compare embeddings by cosine similarity is a separate step from language model pretraining~\parencite{reimers2019}.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Ranking & First study & First five & First ten\\
+\midrule
+BM25 alone & 62.62\% & 80.95\% & 86.54\%\\
+BM25 + PubMedBERT (100) & 22.56\% & 39.12\% & 47.18\% \\[2pt]
+BM25 + PubMedBERT (500) & 21.09\% & 34.91\% & 41.29\% \\[2pt]
+\bottomrule
+\end{tabular}
+\end{center}
+Coverage of the entire pool rose from 96.42\% to 98.87\% when the
+lexical depth increased from 100 to 500 records. After PubMedBERT
+reranking, retrieval recall at ten fell from 47.18\% to 41.29\%. The deeper
+pool surfaced more references while ranking fewer of them near the top.
+The reranking variants could link only to the first study, and only if its score reached the threshold calibrated on schizophrenia queries. At each depth 211 correct links passed this test, out of \num{1753} and \num{1639} reference studies ranked first, respectively.
+
+The agent led BM25 + PubMedBERT by about 15.4 percentage points in exact accuracy at both lexical depths. The paired 95\% intervals were 14.91 to 15.91 points at depth 100 and 14.91 to 15.92 at depth 500. Both depths linked only 211 of \num{7771} existing-study queries.
+Despite correct-new rates near 98\%, both scored below the always-new reference on exact accuracy.
+
+For BM25 + PubMedBERT, the extra records in the larger pool may have introduced close topical matches that outranked the correct trial. Unlike the encoder trained for registry-to-publication retrieval by \textcite{pan2024linking}, ours had no linkage training. BM25 alone placed the reference in the first ten more often than the semantic baseline (86.54\% versus 82.01\%). Reranking reduced recall at all three depths before the threshold was applied. Both depths produced relatively high accuracy despite recovering few links because three quarters of queries required a new record.
+
+\paragraph{Sensitivity to the acceptance threshold.}
+BM25, semantic retrieval and the two reranking variants use different score scales. Figure~\ref{fig:rq1-thresholds} therefore shows how often each baseline proposed a link as we lowered its threshold. At the left edge, every query receives a recommendation to create a record. At the right edge, each query receives the highest-ranked study.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.97mm,y=1mm,font=\footnotesize]
+\foreach \offset/\title in {0/Exact accuracy,84/Exact-link $F_1$}{
+  \node[font=\small\bfseries] at (\offset+33,41) {\title\ (\%)};
+  \foreach \x in {0,25,50,75,100}{
+    \node[below] at (\offset+.66*\x,0) {\x};
+  }
+  \draw[thin] (\offset,36)--(\offset,0)--(\offset+66,0);
+}
+\foreach \tick in {0,20,40,60,80}{
+ \node[left] at (0,.45*\tick) {\tick};
+ \draw[black!14] (0,.45*\tick)--(66,.45*\tick);
+}
+\foreach \tick in {0,5,10,15,20,25,30}{
+ \node[left] at (84,1.2*\tick) {\tick};
+ \draw[black!14] (84,1.2*\tick)--(150,1.2*\tick);
+}
+\input{chapters/rq1_threshold_curves}
+\node at (75,-8) {Queries receiving a link (\%)};
+\draw[black,thick] (12,-15)--(22,-15);
+\node[anchor=west] at (23,-15) {Semantic retrieval};
+\draw[black,thick,dash dot] (12,-21)--(22,-21);
+\node[anchor=west] at (23,-21) {BM25};
+\draw[black,thick,dashed] (82,-15)--(92,-15);
+\node[anchor=west] at (93,-15) {BM25 + PubMedBERT (100)};
+\draw[gray,thick,densely dotted] (82,-21)--(92,-21);
+\node[anchor=west] at (93,-21) {BM25 + PubMedBERT (500)};
+\end{tikzpicture}
+\caption[Baseline sensitivity to the acceptance threshold]{Retrospective threshold sweeps on all \num{32403} queries. The horizontal axis gives the share of queries assigned a link. The vertical axes give exact accuracy (left) and exact-link $F_1$ (right), both in percent. Dots mark the development thresholds. The two BM25 + PubMedBERT curves nearly overlap.}
+\label{fig:rq1-thresholds}
+\end{figure}
+
+The best retrospective accuracy was 76.16\% for BM25 and about 76.06\% for the other three configurations. The corresponding rules proposed very few links. Separately maximizing exact-link $F_1$ yielded 28.77\% for BM25, 21.49\% for semantic retrieval and at most 10.06\% after reranking. These maxima use the evaluation labels and would overstate performance on new queries.
+
+\paragraph{Resource use on the matched sample.}
+Table~\ref{tab:rq1-resources} describes work during each agent run. The shortlist agent started with saved study IDs, so its latency excludes the semantic search that produced them. The full agent's latency includes its searches. The runs also took place under potentially different serving conditions. The time difference cannot establish the end-to-end saving from using a shortlist. Model calls and tokens measure inference workload. We did not price that workload.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Weighted means per query over \num{2000} paired attempts. Differences are full minus shortlist with paired 95\% intervals. Token totals include recorded usage only. Accounting was incomplete on six full and ten shortlist runs.}
+\label{tab:rq1-resources}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Measure & Shortlist & Full & Difference [95\% interval] \\
+\midrule
+Latency (seconds) & 23.86 & 36.91 & $+13.05$ [$+11.26$, $+14.82$] \\
+Model calls & 12.93 & 12.16 & $-0.76$ [$-1.25$, $-0.28$] \\
+Recorded tokens & \num{193046} & \num{153116} & $\num{-39930}$ [$\num{-53290}$, $\num{-27365}$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Registry evidence available to the agent}\label{app:registry-inputs}
+The eight fields used to validate registry pages determine whether the pipeline accepts a page. The matcher then reads the stored HTML again to extract clinical details. The following list distinguishes the inputs to each operation. Missing fields are omitted.
+
+\begin{description}
+\item[General embedding.] The matcher combines the public and scientific titles, conditions, interventions, primary and secondary outcomes, study design, study type, target sample size, recruitment countries, minimum and maximum age, and gender.
+\item[Clinical-aspect embeddings.] Each route includes both titles when available. The participant route adds conditions, age limits, gender, sample size and countries. The intervention route adds interventions, study type and design. The condition route adds conditions. The outcome route adds primary and secondary outcomes and study design.
+\item[Lookup and verification.] Identifier lookup uses the registration ID. BM25 indexes the clinical fields and identifiers. The verifier can inspect the extracted clinical fields, registration ID and registry names when the candidate includes that record.
+\item[Recruitment-country analysis.] The subgroup analysis reads individual country labels from the recruitment table in the stored HTML. Each study contributes once to each listed country, regardless of which evidence the agent used.
+\end{description}
+
+\clearpage
+\section{Worked example of candidate verification}\label{app:worked}
+
+Figure~\ref{fig:matcher-worked-example} traces a query from the second schizophrenia test. The 2023 title began “Effectiveness of Group Cognitive Behavioral Therapy in Insight and Treatment Adherence”. The query supplied neither an abstract nor a registration ID.
+
+The fourth candidate’s only visible report was registry entry \texttt{IRCT20210912052449N1}. The registry title also mentioned caregiver burden, which the publication title omitted. A footnote on page 8 of the incoming PDF contained the same registration number.
+
+Agreement on population, treatments and outcomes also supported the link. The identifier tied this otherwise sparse query to a particular registration. This example illustrates how the reader can contribute evidence. It does not show whether the agent would have made the same decision without the file.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1mm,y=1mm,>=stealth,
+  example box/.style={draw=black,fill=agentMist,
+    minimum width=44mm,minimum height=18mm,text width=41mm,
+    align=center,font=\small,text=agentInk},
+  verifier box/.style={example box,fill=white,draw=agentTeal,text=agentTeal},
+  flow/.style={->,draw=agentLine,line width=.85pt}
+]
+\node[example box] (lookup) at (-51,0)
+  {\textbf{1. Look up identifiers}\\[2pt]\footnotesize No candidate found};
+\node[example box] (search) at (0,0)
+  {\textbf{2. Search by text}\\[2pt]\footnotesize Study ranks fourth in both\\BM25 and semantic search};
+\node[example box] (delegate) at (51,0)
+  {\textbf{3. Send to verifier}\\[2pt]\footnotesize The fourth candidate has\\one registry record};
+\node[verifier box] (pdf) at (51,-26)
+  {\textbf{4. Read the PDF}\\[2pt]\footnotesize Page 8 shows the same\\registration ID};
+\node[verifier box] (assess) at (0,-26)
+  {\textbf{5. Assess the match}\\[2pt]\footnotesize Evidence supports a match\\despite 22 vs.\ 24 participants};
+\node[example box,fill=white,draw=black,text=black] (link) at (-51,-26)
+  {\textbf{6. Link the publication}\\[2pt]\footnotesize The main agent assigns\\the correct study ID};
+\draw[flow] (lookup.east)--(search.west);
+\draw[flow] (search.east)--(delegate.west);
+\draw[flow] (delegate.south)--(pdf.north);
+\draw[flow] (pdf.west)--(assess.east);
+\draw[flow] (assess.west)--(link.east);
+\end{tikzpicture}
+\caption[Worked example of candidate verification]{The verifier found the candidate’s registration ID in the incoming publication’s PDF. The sample-size discrepancy remained unresolved.}
+\label{fig:matcher-worked-example}
+\end{figure}

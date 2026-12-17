@@ -1,0 +1,116 @@
+% !TeX root = ../main.tex
+
+\chapter{Discussion}
+\label{chapter:discussion}
+
+\section{RQ1. Finding a study and deciding whether to link it}
+\label{sec:discussion-findings}
+
+The largest gain over the semantic baseline came from changing how the system assessed the candidates it already had. On the same shortlist, letting the agent examine the evidence raised weighted accuracy by 25.48 percentage points. Allowing it to search for additional studies added 1.53 points (Table~\ref{tab:rq1-shortlist}). This comparison leaves open how well a simpler procedure that checks every candidate would perform.
+
+\paragraph{Why the first candidate can be misleading.}
+Two trials can test the same treatment in similar patients, while two publications from one trial can describe different outcomes. A similarity score can therefore favor the wrong trial. The agent can check recruitment dates, participant counts and registration IDs, then consider a lower-ranked study. A threshold can reject a weak first choice, but it cannot promote the second candidate. Even a perfect accept-or-reject decision on the semantic ranking would recover at most \num{3885} of \num{7771} links. With every new-study query classified correctly, that would give 88.01\% overall accuracy.
+
+The full agent found more reference studies than the agent restricted to the semantic shortlist. Some of these additional candidates did not become correct links. The full agent could change search routes and inspect more candidates, so its advantage combines several changes in search effort and strategy. Two systems can return ten distinct studies with different numbers of search calls.
+
+\paragraph{Why the BM25 threshold transferred poorly.}
+BM25 ranked the correct study first more often than the semantic baseline, yet it accepted a link on nearly nine in ten queries. Fewer than one in four had a visible companion. BM25 scores depend on query terms and their frequencies in the collection~\parencite{robertson2009}. A cutoff calibrated on \num{2000} studies may also admit more coincidental matches when the strongest candidate comes from \num{72545} studies. Corpus size, vocabulary and case mix changed together, so we cannot tell which contributed most.
+
+The semantic cutoff rejected \num{2408} correct first choices. Lowering it recovered more links at the cost of more false matches. Even the thresholds that maximized exact-link $F_1$ on the evaluation data left both baselines well below the agent. Those retrospective maxima describe the available rankings and would be optimistic estimates for unseen cases.
+
+\paragraph{Agreement with human reviewers.}
+The agent and the medical student each agreed with the professor on 171 of 191 reports. All three agreed on 153 reports. On 18 others only the agent agreed with the professor, and on another 18 only the student did. Equal agreement rates therefore conceal different judgments. Without independent adjudication we cannot establish which assignments were correct. The comparison also required the human-selected studies to be available in the reconstructed index.
+
+\section{RQ2. Differences across domains and publications}
+
+\paragraph{The mix of existing and new studies.}
+The agent more often recognized the need for a new record than it identified the exact existing study. Infections had more new-study queries than mental disorders (83.70\% versus 67.69\%). Giving the two classes equal weight reduced the accuracy gap from 4.53 to 1.50 percentage points (Figure~\ref{fig:cochrane-domain-performance}). Differences in the available evidence or reporting practices could account for part of the remaining gap. The groups overlap, so the comparison cannot isolate an effect of specialty.
+
+The same pattern explains how overall accuracy could fall between the 2000s and 2010s while exact-link recall rose. The share of queries requiring an existing link more than doubled. A review team processing many follow-up publications should therefore check exact-link recall alongside overall accuracy.
+
+\paragraph{Where the agent lost correct links.}
+The agent had already retrieved the correct study in 874 of the \num{1671} incorrect existing-study assignments. Expanding the result list alone would leave the problem of recognizing those matches. Among the 797 retrieval misses, the audit placed 656 references within the permitted depth of at least one route. Trying a different route or going deeper on an existing one could have exposed those studies. The audit cannot show how often the agent would then have accepted them.
+
+The automatic rules attributed more than half of all errors to candidate comparison. The most frequent pattern was support for a false link. A verifier may treat a shared treatment and population as evidence of identity even when several trials meet that description. The traces establish the judgment the verifier returned. They cannot establish its reasoning or independently validate the source assignment.
+
+\paragraph{Evidence that distinguishes trials.}
+A shared registration ID gives the agent a way to find the trial and corroborate its identity. An ID on only one side cannot provide that cross-check. The agent linked 98.36\% of cases with a shared ID, compared with 74.94\% when neither side had one. A registration alone can supply recruitment details and make a study searchable through identifiers, keywords or embeddings. A companion publication offers another opportunity to match language in the incoming report.
+
+Abstracts can supply details that titles omit, such as the number of participants. A long gap between publications may make those details harder to compare. For example, a follow-up may describe only participants who returned for assessment. With longer gaps the agent both retrieved fewer references and recognized fewer of those retrieved. Few studies had gaps above 15 years, and we did not classify follow-up designs.
+
+Country comparisons cover only trials with recorded recruitment countries. Multinational studies contribute to several groups. The lower observed recall for Iran rests on 58 queries, so differences in the studies sampled could account for this result.
+
+\section{RQ3. Contributions of tools, delegation and model choice}
+
+\paragraph{Overlapping search routes.}
+Removing general semantic search alone barely changed accuracy. The agent used the four clinical-aspect searches more often when the general route was unavailable. All five routes embed the same publication title and abstract, with different instructions for the clinical aspects. They can therefore surface some of the same trials. Removing all five reduced weighted accuracy by 1.80 points (Figure~\ref{fig:effects}). The joint loss exceeded the sum of the two separate losses, although the interval for that difference included zero.
+
+\paragraph{Keywords and identifiers.}
+Removing BM25 keyword search reduced weighted exact-link recall by 7.03 percentage points. A distinctive term, such as a trial acronym, can help the agent find a candidate that its other search tools miss. The correct-new rate rose slightly, offsetting part of the recall loss in overall accuracy. The identifier experiment started with embeddings already disabled. Removing identifier lookup in that setting reduced exact accuracy by 2.11 points and raised incomplete executions from 26 to 65. The accuracy difference includes those incomplete runs.
+
+\paragraph{Access to full text.}
+The agent linked 84.02\% of existing-study queries with an incoming PDF and 77.75\% without one. The publications may also differ in metadata quality. The paired experiment addresses a different question by withholding access on the same queries. The estimated gain in overall accuracy was 0.98 points, with a 95\% interval from $-0.40$ to $+2.38$. Even among queries with an incoming PDF the interval included zero. A file can help only if the verifier requests it and the excerpt contains useful evidence. The experiment leaves the benefit of acquiring additional PDFs uncertain.
+
+\paragraph{Delegating verification.}
+With PDFs disabled, delegation helped most on queries requiring a new record. A verifier focused on one candidate may catch a conflicting recruitment date that the main agent overlooked while searching for similar trials. This could help reject plausible false links. Delegation also changed the decision instructions and added about two model calls per query. The 1.97-point accuracy gain applies to that combination of changes.
+
+\paragraph{Why Gemma led on accuracy and Luna on recall.}
+The Artificial Analysis Intelligence Index (v5.0.2) ranks GPT-6 Luna ahead of Gemma 4 26B-A4B across nine evaluations. Luna scored 28 at maximum reasoning effort and 9 with reasoning disabled. Gemma scored 4 with reasoning enabled. The index reports no score for Gemma with reasoning disabled~\parencite{aaLunaGemma}. Our comparison disabled reasoning for both models. The general ranking therefore gives limited guidance about performance on this linkage task.
+
+On existing-study queries, both models selected an incorrect study ID 33 times. The main difference was how readily they proposed a link. Luna recovered 73 additional correct links and made 96 additional false links. Its higher recall came with a larger loss in precision, lowering exact-link $F_1$. These measures describe related consequences of the same decisions.
+
+The balance between the two reference classes explains the accuracy difference. New-study queries make up 76\% of the benchmark. Luna's lower correct-new rate cost about 7.76 percentage points of overall accuracy, while its recall advantage recovered about 1.85 points. The resulting 5.91-point advantage for Gemma depends on the prevalence of each class.
+
+Luna may have accepted weaker evidence or retrieved more plausible alternatives. The prompts were selected using Gemma's decisions and may suit its behavior. Both roles changed together, and error handling differed for some queries. The completed pairs therefore compare the two workflows under the tested conditions.
+
+\section{Scientific contributions}
+\label{sec:discussion-contributions}
+
+The benchmark turns published Cochrane study groupings into a test of a decision that arises when maintaining a study register. After masking one publication per study, some studies still have a searchable companion and others do not. This makes it possible to measure both recovery of the exact study and recognition that a new record is needed. A researcher can also distinguish a missed search result from a retrieved study that the system rejected.
+
+Researchers can reconstruct the study groupings from a CSV of publication identifiers and trial page URLs and retrieve source documents independently. We include PDF links where available. Comparisons across collections should report the collection date, index size, class proportions and registry coverage. Exact replay requires the original snapshot.
+
+The paired experiments give researchers a way to test which evidence sources matter to an agent. Holding queries fixed separates the effect of granting PDF access from differences between publications. Removing overlapping search routes individually and together reveals how the alternatives available to the agent affect the value of each tool.
+
+\section{Implications for systematic review teams}
+\label{sec:discussion-review}
+
+Of the \num{7685} links proposed, \num{6100} (79.38\%) matched the reference. This proportion exceeds the reported exact-link precision of 78.72\% because it excludes execution failures. Of the \num{24636} recommendations to create a new study record, \num{1392} (5.65\%) overlooked an eligible companion. Teams conducting or updating a systematic review should therefore check both types of recommendation.
+
+Reviewers can check recruitment dates, participant counts and registration IDs. For example, if a follow-up publication is filed as a separate study, a reviewer updating the review may have to compare both reports again to determine whether they describe the same participants. Until the records are reconciled, the review team risks counting those participants twice. Reusing verified links across updates could save work~\parencite{metzendorf2021register}. \textcite{borah2017time} estimated a mean of 67.3 weeks to complete and publish a review. How much of that time linkage assistance could save remains unknown.
+
+\section{Limitations}
+\label{sec:discussion-limitations}
+
+\paragraph{Reference assignments and evidence provenance.}
+The scores measure agreement with assignments derived from Cochrane. Review authors may have grouped reports incorrectly, and our consolidation across reviews may have merged distinct trials or split one study. Either error can change which links count as correct. Without independent adjudication, we cannot estimate the frequency or direction of this bias. Requiring one study ID excludes some genuine multi-study reports. Profiles can also retain details from the masked publication, giving the agent evidence a reviewer might lack when that publication first arrives.
+
+\paragraph{Retrieval eligibility.}
+Selecting one report per study gives each study equal weight in the full-cohort analysis. A prospective stream could contain more follow-up reports from prolific studies. A larger index could also introduce more similar competing trials and change the meaning of a given similarity score. Testing this effect would require holding queries fixed while varying the retrieval corpus.
+
+\paragraph{Available evidence and recorded use.}
+The subgroup analyses describe available evidence. For example, the presence of a shared ID does not establish that the agent used identifier lookup. The audit of up to 100 results per route covered only the 797 cases where search missed the reference.
+
+\paragraph{What the development tests establish.}\label{sec:discussion-optimization}
+The verifier improved on supplied pairs, including cases where we inserted a missing reference. In the complete workflow, the agent still had to discover that study and avoid linking similar but unrelated trials. These extra decisions help explain why gains on selected examples did not translate into a clear improvement on held-out studies. Both held-out intervals for the change from the original prompts included zero. The comparisons with retrieval rules measure the complete workflow and cannot isolate the contribution of prompt optimization.
+
+\paragraph{Prior exposure and execution variability.}
+The checks for prior exposure can miss different reports of the same study, unsaved searches and pretraining exposure. The ablation comparisons use individual intervals without adjustment for multiple comparisons. The bootstrap reuses recorded decisions to estimate how accuracy varies with the choice of studies. Measuring how often the agent changes its decisions on the same studies would require repeated runs on the same snapshot.
+
+\section{Future work}
+\label{sec:future-work}
+
+\paragraph{Reviewer time and cost.}
+Reviewers could receive reports at random with or without agent recommendations. Independent adjudication would allow comparison of staff time and computing costs per correct assignment. A later review update could measure reuse of verified links.
+
+\paragraph{Alternative agents.}
+A useful comparator would verify every study on the same shortlist and apply a fixed acceptance rule. This would test the value of letting the agent choose what to inspect and when to stop. An agent could also rank candidates jointly as in \textcite{sun2023ranking} or adapt search depth to case difficulty as in Adaptive-RAG~\parencite{jeong2024adaptive}. Both need the option to recommend a new record. Repeated runs with common tool budgets and error handling could compare exact-link $F_1$, accuracy, latency and cost.
+
+\paragraph{Model choice and candidate verification.}
+The Gemma--Luna comparison changed the main agent and verifier together. Future tests could vary one role at a time or compare a generative verifier with a fixed-choice classifier such as OpenAI's Decisions API~\parencite{openaiDecisions}. Both would judge whether identical evidence supports a match, rules it out or leaves it unresolved. A further comparison could test whether giving the main agent the supporting passages alongside that judgment improves the final assignment.
+
+\paragraph{Retrieval and verification.}
+A follow-up could compare BM25 with a reranker trained to distinguish trials that share treatments but enroll different participants. Another option is to train retrieval using feedback from subsequent decisions~\parencite{liu2026agentic}. Measuring recall at ten and final assignments on held-out studies would show whether ranking gains improve linkage.
+
+\paragraph{Testing on new publications.}
+A prospective test could include multiple reports per study and measure performance per incoming publication. For each report the agent would search the register as it stood on arrival. Confidence intervals would resample whole studies to keep related reports together. Comparing registers could show how trial registration and full-text coverage affect performance.
