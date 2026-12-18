@@ -21,6 +21,7 @@ from .aspects import (
 from .config import MatcherConfig
 from .dataset import PROFILE_SCHEMA_VERSION
 from .embedding_cache import EmbeddingCache
+from .paid_endpoint import OPENROUTER_BASE_URL, openrouter_key, openrouter_model
 from .io import read_jsonl, sha256_text, write_json
 from .retrieval import (
     PublicationEvidenceIndex,
@@ -65,13 +66,15 @@ def create_embedding_client(config: MatcherConfig) -> Embeddings:
         raise ValueError(
             f"MVP supports embedding provider 'openai', got {config.embedding.provider!r}"
         )
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise ValueError("OPENAI_API_KEY is required for uncached embeddings")
     from langchain_openai import OpenAIEmbeddings
 
     return OpenAIEmbeddings(
-        model=config.embedding.model,
+        model=openrouter_model(config.embedding.model),
         dimensions=config.embedding.dimensions,
+        api_key=openrouter_key(),
+        base_url=OPENROUTER_BASE_URL,
+        check_embedding_ctx_length=False,
+        max_retries=0,
     )
 
 

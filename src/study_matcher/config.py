@@ -101,6 +101,7 @@ class AgentConfig:
     evaluation_workers: int
     comparison_enabled: bool = True
     comparison_mode: str = "list"
+    decision_guidelines_enabled: bool = True
 
 
 @dataclass(frozen=True)
@@ -139,6 +140,9 @@ class EvidenceConfig:
     full_text_max_snippets: int
     full_text_excerpt_chars: int
     full_text_max_pages: int
+    full_text_owner: str = "manager"
+    comparison_full_text_max_calls: int = 3
+    comparison_max_steps: int = 8
 
 
 @dataclass(frozen=True)
@@ -167,6 +171,7 @@ class PromptOptimizationConfig:
     max_prompt_chars: int
     feedback_mode: str = "evidence"
     feedback_max_chars: int = 12000
+    comparison_reflection_feedback: str = "bounded"
     reviewed_feedback_path: Path | None = None
     regression_replay_size: int = 0
     regression_max_regressions: int = 0
@@ -368,6 +373,7 @@ def load_config(path: str | Path) -> MatcherConfig:
             evaluation_workers=int(agent.get("evaluation_workers", 1)),
             comparison_enabled=bool(agent.get("comparison_enabled", True)),
             comparison_mode=str(agent.get("comparison_mode", "list")),
+            decision_guidelines_enabled=bool(agent.get("decision_guidelines_enabled", True)),
         ),
         retrieval=RetrievalConfig(
             dense_enabled=bool(retrieval.get("dense_enabled", True)),
@@ -407,6 +413,9 @@ def load_config(path: str | Path) -> MatcherConfig:
                 evidence.get("full_text_excerpt_chars", 1200)
             ),
             full_text_max_pages=int(evidence.get("full_text_max_pages", 100)),
+            full_text_owner=str(evidence.get("full_text_owner", "manager")),
+            comparison_full_text_max_calls=int(evidence.get("comparison_full_text_max_calls", 3)),
+            comparison_max_steps=int(evidence.get("comparison_max_steps", 8)),
         ),
         failure_analysis=FailureAnalysisConfig(
             audit_top_k=int(failure_analysis.get("audit_top_k", 100)),
@@ -461,6 +470,7 @@ def load_config(path: str | Path) -> MatcherConfig:
             ),
             feedback_mode=str(prompt_optimization.get("feedback_mode", "evidence")),
             feedback_max_chars=int(prompt_optimization.get("feedback_max_chars", 12000)),
+            comparison_reflection_feedback=str(prompt_optimization.get("comparison_reflection_feedback", "bounded")),
             reviewed_feedback_path=(
                 (config_path.parent / _expand(prompt_optimization["reviewed_feedback_path"])).resolve()
                 if prompt_optimization.get("reviewed_feedback_path") else None
@@ -549,6 +559,13 @@ def load_config(path: str | Path) -> MatcherConfig:
     )
     if any(value <= 0 for value in evidence_values):
         raise ValueError("Evidence coverage and full-text limits must be positive")
+    if result.evidence.full_text_owner not in {"manager", "comparison"}:
+        raise ValueError("evidence.full_text_owner must be manager or comparison")
+    if result.evidence.comparison_full_text_max_calls < 1 or result.evidence.comparison_max_steps < 2:
+        raise ValueError("Comparison PDF calls must be positive and comparison steps at least two")
+    if (result.evidence.full_text_enabled and result.evidence.full_text_owner == "comparison"
+            and (not result.agent.comparison_enabled or result.agent.comparison_mode != "pairwise")):
+        raise ValueError("Comparison-owned full text requires enabled pairwise comparison")
     if (
         result.evidence.minimum_create_new_search_depth
         > result.agent.max_search_depth
@@ -597,10 +614,12 @@ def load_config(path: str | Path) -> MatcherConfig:
         raise ValueError("Prompt-optimization reflection_minibatch_size must be positive")
     if result.prompt_optimization.max_prompt_chars < 1000:
         raise ValueError("Prompt-optimization max_prompt_chars must be at least 1000")
-    if result.prompt_optimization.feedback_mode not in {"summary", "evidence"}:
-        raise ValueError("Prompt-optimization feedback_mode must be summary or evidence")
+    if result.prompt_optimization.feedback_mode not in {"summary", "evidence", "legacy_evidence"}:
+        raise ValueError("Prompt-optimization feedback_mode must be summary, evidence or legacy_evidence")
     if result.prompt_optimization.feedback_max_chars < 2000:
         raise ValueError("Prompt-optimization feedback_max_chars must be at least 2000")
+    if result.prompt_optimization.comparison_reflection_feedback not in {"bounded", "complete"}:
+        raise ValueError("comparison_reflection_feedback must be bounded or complete")
     if result.prompt_optimization.reflection_reasoning_effort not in {None, "none", "minimal", "low", "medium", "high"}:
         raise ValueError("Invalid reflection_reasoning_effort")
     if not 512 <= result.prompt_optimization.reflection_max_output_tokens <= 65536:

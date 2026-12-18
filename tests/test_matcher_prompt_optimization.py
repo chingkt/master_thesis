@@ -735,14 +735,19 @@ def test_rich_feedback_is_training_only_and_persisted(tmp_path: Path) -> None:
     for split in ("train", "validation"):
         example = next(read_jsonl(config.optimization_dataset_dir / split / "optimization_examples.jsonl"))
         _, feedback = evaluator(MANAGER_PROMPT, example)
-        assert ("evidence_excerpt" in feedback) == (split == "train")
+        assert ("task_visible" in feedback) == (split == "train")
     records = list(read_jsonl(evaluator.records_path))
-    assert records[0]["reflection_feedback"]["evidence_excerpt"]
+    assert records[0]["reflection_feedback"]["task_visible"]
+    assert read_json(evaluator.run_dir / records[0]["feedback_projection_receipt"])["verification"]["verified"]
     assert "evidence_excerpt" not in records[1]["reflection_feedback"]
     for record in records:
         trace = read_json(evaluator.records_path.parent / record["trace_path"])
         assert trace["result"]["decision"]
         assert trace["manager_prompt"] == MANAGER_PROMPT
+    evaluator.config = replace(config, prompt_optimization=replace(config.prompt_optimization, feedback_mode="legacy_evidence"))
+    legacy_example = next(read_jsonl(config.optimization_dataset_dir / "train" / "optimization_examples.jsonl"))
+    _, legacy_feedback = evaluator(MANAGER_PROMPT, legacy_example)
+    assert isinstance(legacy_feedback["evidence_excerpt"], str)
     evaluator.config = replace(config, prompt_optimization=replace(config.prompt_optimization, feedback_mode="summary"))
     train_example = next(read_jsonl(config.optimization_dataset_dir / "train" / "optimization_examples.jsonl"))
     _, summary_feedback = evaluator(MANAGER_PROMPT, train_example)
@@ -934,12 +939,13 @@ def test_real_gepa_alternates_prompt_components_with_replay(tmp_path: Path, monk
         total_tokens_in = total_tokens_out = 0
         total_cost = 0.0
         def __init__(self, *args, **kwargs):
-            pass
+            self.revision = 0
         def __call__(self, prompt):
-            current = prompt.split("CURRENT PROMPT\n", 1)[1].split("\n\nTRAINING FEEDBACK", 1)[0]
+            self.revision += 1
+            current = prompt.split("CURRENT PROMPT\n", 1)[1].split("\nEND CURRENT PROMPT\n", 1)[0]
             return json.dumps({"failure_pattern": "component error", "proposed_change": "verify evidence",
                 "expected_effect": "correct decision", "regression_risk": "false support",
-                "preserve": "successful decisions", "prompt": current + "\nCheck the evidence carefully."})
+                "preserve": "successful decisions", "prompt": current + f"\nCheck the evidence carefully, revision {self.revision}."})
     monkeypatch.setattr("gepa.lm.LM", FakeLM)
     def runner(*args, **kwargs):
         result = _fake_query_runner(*args, **kwargs)
@@ -1151,7 +1157,7 @@ def test_real_gepa_manager_preserves_frozen_comparison(tmp_path, monkeypatch):
     class FakeLM:
         def __init__(self, *args, **kwargs): pass
         def __call__(self, request):
-            current = request.split('CURRENT PROMPT\n',1)[1].split('\n\nOBSERVED MINIBATCH',1)[0]
+            current = request.split('CURRENT PROMPT\n',1)[1].split('\nEND CURRENT PROMPT\n',1)[0]
             return json.dumps(dict(failure_pattern='missed evidence', proposed_change='check evidence',
                 expected_effect='correct decisions', regression_risk='false support', preserve='successes',
                 prompt=current+'\nInspect the retrieved evidence carefully.'))
@@ -1168,6 +1174,16 @@ def test_real_gepa_manager_preserves_frozen_comparison(tmp_path, monkeypatch):
     root=config.optimization_runs_dir/'frozen-comparison'
     assert seen and set(seen)=={frozen}
     assert read_json(root/'best_prompts.json')['comparison']==frozen
+
+    provenance = read_json(root/'provenance_manifest.json')
+    saved_format = provenance['engine']['feedback_format']
+    provenance['engine']['feedback_format'] = 'legacy-bounded-v1'
+    write_json(root/'provenance_manifest.json', provenance)
+    with pytest.raises(ValueError, match='different feedback format'):
+        run_prompt_optimization(config, run_id='frozen-comparison', comparison_prompt_path=path,
+            model=object(), qdrant_client=client, query_runner=runner, resume=True)
+    provenance['engine']['feedback_format'] = saved_format
+    write_json(root/'provenance_manifest.json', provenance)
     assert {r['component'] for r in read_jsonl(root/'proposal_hypotheses.jsonl')}=={'manager'}
     assert summary['optimized_components']==['manager']
     resumed=run_prompt_optimization(config,run_id='frozen-comparison',comparison_prompt_path=path,
@@ -1188,3 +1204,91 @@ def test_optimization_carries_blocked_embedding_client_into_every_split(tmp_path
             total_metric_calls=0,num_candidates=1,to_dict=lambda:{'candidates':[{'candidate':seed_candidate}],'parents':[[None]],'val_aggregate_scores':[1.0]})
     run_prompt_optimization(config,run_id='blocked-embeddings',optimizer=optimizer,model=object(),
         qdrant_client=client,query_runner=_fake_query_runner,embedding_client=blocked)
+
+
+def test_safe_main_pause_resume_keeps_full_coverage_and_frozen_prompt(tmp_path,monkeypatch):
+    config,client = _prepared_and_indexed(tmp_path)
+    config = replace(config,prompt_optimization=replace(config.prompt_optimization,
+        max_metric_calls=60,max_candidate_proposals=3,reflection_minibatch_size=1,
+        skip_perfect_score=False,require_full_train_coverage=True))
+    frozen = tmp_path / 'frozen.txt';frozen.write_text(COMPARISON_PROMPT)
+    directory = config.optimization_runs_dir / 'safe-main'
+    requested = []
+    class FakeLM:
+        def __init__(self,*a,**k):pass
+        def __call__(self,request):
+            if not requested:
+                (directory / 'PAUSE').touch();requested.append(True)
+            current = request.split('CURRENT PROMPT\n',1)[1].split('\nEND CURRENT PROMPT\n',1)[0]
+            return json.dumps(dict(failure_pattern='inspect evidence',proposed_change='check uncertainty',
+                expected_effect='better decisions',regression_risk='step budget',preserve='successes',
+                prompt=current+'\nInspect uncertainty before deciding.'))
+    monkeypatch.setattr('gepa.lm.LM',FakeLM)
+    args = dict(run_id='safe-main',comparison_prompt_path=frozen,model=object(),qdrant_client=client,
+                query_runner=_fake_query_runner,safe_pause=True)
+    paused = run_prompt_optimization(config,**args)
+    assert paused['status'] == 'paused' and paused['iterations_completed'] == 1
+    assert read_json(directory / 'main_checkpoint.json')['format'] == 'main-agent-resume-v1'
+    completed = run_prompt_optimization(config,**args,resume=True)
+    assert completed['status'] == 'completed'
+    assert completed['training_coverage']['evaluated_count'] == 3
+    assert read_json(directory / 'best_prompts.json')['comparison'] == COMPARISON_PROMPT
+
+
+@pytest.mark.parametrize('tiny_cap', [False, True])
+def test_paid_main_reflector_uses_budgeted_transport_and_correct_provenance(tmp_path, monkeypatch, tiny_cap):
+    from study_matcher.optimizer_budget import BudgetLedger, BudgetStop
+    from study_matcher.optimizer_roles import BudgetedOpenAILM, RoleSettings
+    pytest.importorskip('gepa')
+    config, client = _prepared_and_indexed(tmp_path)
+    config = replace(config, prompt_optimization=replace(config.prompt_optimization,
+        max_metric_calls=60, max_candidate_proposals=2, reflection_minibatch_size=1,
+        skip_perfect_score=False, failure_analysis_enabled=False,
+        reflection_reasoning_effort='high', reflection_max_output_tokens=1024))
+    allowance = .000001 if tiny_cap else 5
+    ledger = BudgetLedger(tmp_path / 'spending.sqlite3', experiment_id='paid-main-test',
+                          total_usd=allowance, alert_usd=min(4,allowance), arm_caps={'main_reflector': allowance})
+    calls = []
+    def create(**kwargs):
+        calls.append(kwargs)
+        current = kwargs['input'][0]['content'].split('CURRENT PROMPT\n', 1)[1].split('\nEND CURRENT PROMPT\n', 1)[0]
+        output = json.dumps({k:'Inspect uncertainty' for k in
+            ['failure_pattern','proposed_change','expected_effect','regression_risk','preserve']} |
+            {'prompt': current + f'\nCheck evidence at inspection pass {len(calls)}.'})
+        usage = {'input_tokens':1000, 'output_tokens':100,
+                 'input_tokens_details':{'cached_tokens':0, 'cache_write_tokens':0},
+                 'output_tokens_details':{'reasoning_tokens':50}}
+        return SimpleNamespace(usage=SimpleNamespace(model_dump=lambda:usage),status='completed',
+                               output_text=output,service_tier='default',id='test-response')
+    lm = BudgetedOpenAILM(RoleSettings('openai','gpt-6-luna',max_output_tokens=1024),ledger=ledger,
+        arm='main_reflector',role='reflection',client=SimpleNamespace(responses=SimpleNamespace(create=create)))
+    def no_unbudgeted(*args, **kwargs):
+        raise AssertionError('Unbudgeted reflection factory must not run')
+    monkeypatch.setattr('study_matcher.comparison_analyst_model.create_reflection_lm',no_unbudgeted)
+    def runner(*args, **kwargs):
+        result = _fake_query_runner(*args, **kwargs)
+        if kwargs['manager_prompt'] == MANAGER_PROMPT:
+            result.update(status='run_failed',decision=None,error='timeout')
+        return result
+    frozen = tmp_path/'paid-fixed.txt';frozen.write_text(COMPARISON_PROMPT)
+    if tiny_cap:
+        with pytest.raises(BudgetStop):
+            run_prompt_optimization(config,run_id='paid-main',comparison_prompt_path=frozen,
+                model=object(),qdrant_client=client,query_runner=runner,reflection_lm=lm,safe_pause=True)
+        assert calls == []
+        assert ledger.snapshot()['accounted_usd'] == 0
+        assert read_json(config.optimization_runs_dir/'paid-main/run_status.json')['status'] == 'failed'
+        return
+    summary = run_prompt_optimization(config,run_id='paid-main',comparison_prompt_path=frozen,
+        model=object(),qdrant_client=client,query_runner=runner,reflection_lm=lm,safe_pause=True)
+    assert calls and all(k['model']=='openai/gpt-6-luna' and k['reasoning']['effort']=='high' for k in calls)
+    assert all(k['store'] is False for k in calls)
+    directory = config.optimization_runs_dir/'paid-main'
+    provenance = read_json(directory/'provenance_manifest.json')
+    assert provenance['reflection_model']=='openai/gpt-6-luna'
+    assert provenance['optimizer_roles']['reflection']['provider']=='openrouter'
+    assert provenance['optimizer_roles']['reflection']['base_url']=='https://openrouter.ai/api/v1'
+    assert provenance['optimizer_roles']['reflection']['budget_settings']['total']==5_000_000_000
+    assert summary['estimated_cost']['reflection_model']['model']=='openai/gpt-6-luna'
+    assert summary['estimated_cost']['reflection_model']['provider_reported_cost_usd']==ledger.snapshot()['accounted_usd']
+    assert read_json(directory/'best_prompts.json')['comparison']==COMPARISON_PROMPT

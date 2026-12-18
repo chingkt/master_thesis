@@ -2,6 +2,7 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 import json
+import signal
 
 import pytest
 
@@ -219,6 +220,76 @@ def test_bounded_feedback_includes_every_candidate_and_marks_omissions():
     assert len(json.dumps(fb)) < 12000
 
 
+def test_real_gepa_signal_pause_resume_preserves_evaluations_and_complete_feedback(config, dataset, tmp_path):
+    config = replace(config, paths=replace(config.paths, work_dir=tmp_path / 'work'),
+                     prompt_optimization=replace(config.prompt_optimization, comparison_reflection_feedback='complete'))
+    seed = tmp_path / 'seed.txt'
+    seed.write_text('Compare supplied study identity evidence.')
+    _, packets = load_comparison_dataset(dataset)
+    labels = {json.dumps(r['input'], sort_keys=True): r['expected_study_id'] for rs in packets.values() for r in rs}
+    calls, reflections = [], []
+    def runner(_config, packet, *, prompt, **kwargs):
+        calls.append((prompt, packet['query_publication']['publication_id']))
+        target = labels[json.dumps(packet, sort_keys=True)]
+        return supported(target, next(s for s in packet['candidate_studies'] if s['study_id'] == target)['publications'][0]['publication_id']) if target and 'Require explicit' in prompt else {'best_study_id': None}
+    class Reflector:
+        provenance = {'provider': 'offline-fake'}
+        def __init__(self):
+            self.total_tokens_in = self.total_tokens_out = self.total_reasoning_tokens = 0
+            self.call_usage = []
+        def __call__(self, request):
+            reflections.append(request)
+            self.total_tokens_in += 10
+            self.total_tokens_out += 2
+            self.total_reasoning_tokens += 1
+            self.call_usage.append({'usage': {'prompt_tokens': 10, 'completion_tokens': 2}})
+            if len(reflections) == 1:
+                signal.raise_signal(signal.SIGINT)
+            return json.dumps({k: 'Preserve supported identity' for k in ('failure_pattern', 'proposed_change', 'expected_effect', 'regression_risk', 'preserve')} |
+                              {'prompt': seed.read_text() + ' Require explicit support.'})
+    reflector = Reflector()
+    kwargs = dict(dataset=dataset, run_id='pause-smoke', seed_prompt=seed, budget=50,
+                  minibatch=2, iterations=3, replay_size=0, analyze=False, runner=runner, reflection_lm=reflector)
+    before_handler = signal.getsignal(signal.SIGINT)
+    paused = optimize_comparison(config, **kwargs)
+    assert signal.getsignal(signal.SIGINT) == before_handler
+    directory = config.paths.work_dir / 'comparison_optimization/runs/pause-smoke'
+    assert paused['status'] == 'paused' and paused['iterations_completed'] == 1
+    assert (directory / 'paused_summary.json').exists() and not (directory / 'optimization_summary.json').exists()
+    assert read_json(directory / 'run_status.json')['status'] == 'paused'
+    checkpoint = read_json(directory / 'comparison_checkpoint.json')
+    assert checkpoint['proposal_number'] == 1 and checkpoint['replay_fixes']
+    assert checkpoint['model_usage']['reflection']['total_tokens_in'] == 10
+    count = len(calls)
+    original = list(read_jsonl(directory / 'metric_evaluations.jsonl'))
+    with pytest.raises(ValueError, match='provenance'):
+        optimize_comparison(config, **{**kwargs, 'iterations': 4}, resume=True)
+    native = directory / 'gepa/gepa_state.bin'
+    original_checkpoint = native.read_bytes()
+    native.write_bytes(original_checkpoint + b'changed')
+    with pytest.raises(ValueError, match='Checkpoint mismatch'):
+        optimize_comparison(config, **kwargs, resume=True)
+    native.write_bytes(original_checkpoint)
+    fresh_reflector = Reflector()
+    kwargs['reflection_lm'] = fresh_reflector
+    result = optimize_comparison(config, **kwargs, resume=True)
+    assert result['status'] == 'completed' and result['iterations_completed'] == 3
+    assert result['best']['valid_decision_accuracy'] == 1
+    rows = list(read_jsonl(directory / 'metric_evaluations.jsonl'))
+    assert rows[:len(original)] == original
+    # Each prompt's validation pass stays at exactly two records, not duplicated
+    # by GEPA's seed-evaluation bootstrap when loading the saved state.
+    for candidate in {r['candidate_sha256'] for r in rows if r['split'] == 'validation'}:
+        assert len([r for r in rows if r['split'] == 'validation' and r['candidate_sha256'] == candidate]) == 2
+    assert len(calls) >= count and read_json(directory / 'comparison_checkpoint.json')['proposal_number'] >= 1
+    assert fresh_reflector.total_tokens_in == 10 * len(reflections)
+    assert fresh_reflector.total_tokens_out == 2 * len(reflections)
+    assert len(fresh_reflector.call_usage) == len(reflections)
+    assert signal.getsignal(signal.SIGINT) == before_handler
+    with pytest.raises(ValueError, match='safely paused'):
+        optimize_comparison(config, **kwargs, resume=True)
+
+
 def test_analyst_scope_reads_and_citations(config, dataset, tmp_path):
     _, rows = load_comparison_dataset(dataset)
     ev = ComparisonEvaluator(config, tmp_path / "run", runner=lambda *a, **k: {"best_study_id": None})
@@ -260,10 +331,16 @@ def test_non_actionable_diagnosis_is_withheld_from_writer(config, dataset, tmp_p
     assert '"non_actionable_findings_withheld":1' in requests[0]
 
 
-def test_real_gepa_wiring_with_fake_models_and_paired_report(config, dataset, tmp_path):
+@pytest.mark.parametrize('partial', [False, True])
+def test_real_gepa_wiring_with_fake_models_and_paired_report(config, dataset, tmp_path, partial):
     config = replace(config, paths=replace(config.paths, work_dir=tmp_path / "work"))
     seed = tmp_path / "seed.txt"; seed.write_text("Compare supplied study identity evidence.")
     def reflection(prompt):
+        assert 'Identify actionable failure and success patterns directly from the supplied training feedback.' in prompt
+        assert 'analyst' not in prompt.casefold()
+        assert 'Only actionable analysis findings can justify changes' not in prompt
+        assert 'You have no tool to retrieve omitted evidence.' in prompt
+        assert 'Full evidence is available to the separate analysis stage.' not in prompt
         return json.dumps({k: "Preserve evidence" for k in ("failure_pattern", "proposed_change", "expected_effect", "regression_risk", "preserve")} |
                           {"prompt": "Compare supplied study identity evidence. Require explicit support."})
     # A controlled improvement exercises proposal acceptance, full validation and winner export.
@@ -275,12 +352,26 @@ def test_real_gepa_wiring_with_fake_models_and_paired_report(config, dataset, tm
             study = next(s for s in packet["candidate_studies"] if s["study_id"] == target)
             return supported(target, study["publications"][0]["publication_id"])
         return {"best_study_id": None}
+    if partial:
+        with pytest.raises(ValueError, match='cannot cover'):
+            optimize_comparison(config, dataset=dataset, run_id='preflight', seed_prompt=seed,
+                                budget=20, minibatch=1, iterations=1, runner=runner)
     summary = optimize_comparison(config, dataset=dataset, run_id="smoke", seed_prompt=seed,
-                                  budget=20, minibatch=2, iterations=1, replay_size=0, analyze=False,
+                                  budget=20, minibatch=1 if partial else 2, iterations=1, replay_size=0, analyze=False,
+                                  require_full_train_coverage=not partial,
                                   runner=runner, reflection_lm=reflection)
     assert summary["seed"]["valid_decision_accuracy"] == .5
+    if partial:
+        # The deterministic sampler visits the easy case first and skips its
+        # revision. Partial coverage is explicitly permitted and still recorded.
+        assert summary['training_coverage'] == 1 and summary['candidate_count'] == 1
+        directory = config.paths.work_dir / 'comparison_optimization/runs/smoke'
+        assert read_json(directory / 'provenance_manifest.json')['require_full_train_coverage'] is False
+        return
     assert summary["best"]["valid_decision_accuracy"] == 1.0 and summary["candidate_count"] == 2
     directory = config.paths.work_dir / "comparison_optimization/runs/smoke"
+    assert not (directory / 'analysis').exists()
+    assert read_json(directory / 'provenance_manifest.json')['analysis_enabled'] is False
     report = evaluate_comparison(config, dataset=dataset, optimization_run=directory,
                                  run_id="paired", repeats=2, runner=runner)
     assert report["paired_studies"] == 2 and report["seed"]["cases"] == 4
@@ -309,6 +400,34 @@ def test_independent_roles_and_budget_stop_preserve_incomplete_artifacts(config,
     assert read_json(directory / 'budget_stop.json')['status'] == 'incomplete_budget_stop'
     assert not (directory / 'optimization_summary.json').exists()
     assert not (directory / 'best_prompt.txt').exists()
+
+
+def test_metric_ceiling_cannot_claim_required_training_coverage_completed(config, dataset, tmp_path):
+    config = replace(config, paths=replace(config.paths, work_dir=tmp_path/'coverage-work'))
+    seed = tmp_path/'coverage-seed.txt'
+    seed.write_text('Compare supplied study identity evidence.')
+    _, splits = load_comparison_dataset(dataset)
+    labels = {json.dumps(r['input'], sort_keys=True): r['expected_study_id']
+              for rows in splits.values() for r in rows}
+
+    def runner(_config, packet, **kwargs):
+        target = labels[json.dumps(packet, sort_keys=True)]
+        if target:
+            study = next(s for s in packet['candidate_studies'] if s['study_id'] == target)
+            return supported(target, study['publications'][0]['publication_id'])
+        return {'best_study_id': None}
+
+    def no_reflection(_):
+        raise AssertionError('Perfect minibatches require no reflection')
+
+    summary = optimize_comparison(config, dataset=dataset, run_id='short-budget', seed_prompt=seed,
+                                 budget=3, minibatch=1, iterations=2, replay_size=0, analyze=False,
+                                 require_full_train_coverage=True, runner=runner, reflection_lm=no_reflection)
+    assert summary['status'] == 'incomplete_training_coverage'
+    assert summary['training_coverage'] == 1 and summary['training_cases'] == 2
+    assert not summary['training_coverage_complete'] and len(summary['missing_training_ids']) == 1
+    directory = config.paths.work_dir/'comparison_optimization/runs/short-budget'
+    assert read_json(directory/'run_status.json')['status'] == 'incomplete_training_coverage'
 
 
 def test_real_gepa_cannot_retry_or_swallow_paid_budget_stop(config, dataset, tmp_path):

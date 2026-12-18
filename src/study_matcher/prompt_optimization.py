@@ -7,6 +7,7 @@ import re
 import shutil
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
@@ -36,8 +37,9 @@ from .runner import run_sample
 from .optimization_feedback import (
     SCORING_OBJECTIVE, evidence_feedback, failure_scope,
     load_reviewed_feedback, reflection_context, behavior_feedback,
+    MAIN_FEEDBACK_FORMAT, project_main_feedback, verify_main_projection,
 )
-from .optimization_strategy import RecordedReflection, TrainingRegressionAcceptance
+from .optimization_strategy import RecordedReflection, TrainingRegressionAcceptance, REFLECTION_REQUEST_FORMAT, MAIN_PROMPT_QUALITY_POLICY
 from .optimization_analysis import ArtifactFailureAnalyst
 from .optimization_candidate import (
     Candidate, candidate_hash, component_hashes, prompt_bundle, save_candidate,
@@ -444,7 +446,10 @@ def index_prompt_optimization(
     *,
     embedding_client: Any = None,
     qdrant_client: Any = None,
+    audit_workers: int = 1,
 ) -> dict[str, Any]:
+    if not 1 <= audit_workers <= 32:
+        raise ValueError('audit_workers must be between 1 and 32')
     dataset_manifest = config.optimization_dataset_dir / "manifest.json"
     if not dataset_manifest.is_file():
         raise FileNotFoundError("Run optimize-prepare before optimize-index")
@@ -501,12 +506,25 @@ def index_prompt_optimization(
         store.configure_profiles(publications, studies)
         index_records = audit_index(queries, studies, publications, store)
         audit_depth = min(config.failure_analysis.audit_top_k, len(studies))
-        retrieval_records = audit_retrieval(
-            queries,
-            publications,
-            store,
-            audit_top_k=audit_depth,
-        )
+        if audit_workers == 1:
+            retrieval_records = audit_retrieval(queries, publications, store, audit_top_k=audit_depth)
+        else:
+            ordered_queries = sorted(queries, key=lambda q: str(q['query_id']))
+            def audit_one(query):
+                from qdrant_client.http.exceptions import ResponseHandlingException
+                from httpx import TransportError
+                for attempt in range(3):
+                    try:
+                        return audit_retrieval([query], publications, store, audit_top_k=audit_depth)[0]
+                    except (ResponseHandlingException, TransportError):
+                        if attempt == 2: raise
+                        print(f'{split}: retrying interrupted retrieval audit for {query["query_id"]}', flush=True)
+            with ThreadPoolExecutor(max_workers=audit_workers) as pool:
+                retrieval_records = []
+                for row in pool.map(audit_one, ordered_queries):
+                    retrieval_records.append(row)
+                    if len(retrieval_records) % 100 == 0 or len(retrieval_records) == len(queries):
+                        print(f'{split}: retrieval audit {len(retrieval_records)}/{len(queries)}', flush=True)
         index_by_id = {str(row["query_id"]): row for row in index_records}
         examples: list[dict[str, Any]] = []
         for query in queries:
@@ -609,12 +627,14 @@ class PromptOptimizationEvaluator:
         qdrant_client: Any = None,
         embedding_client: Any = None,
         query_runner: Callable[..., dict[str, Any]] = run_query,
+        components: Sequence[str] = ("manager",),
     ) -> None:
         self.config = config
         self.run_dir = run_dir
         self.model = model or create_chat_model(config)
         self.qdrant_client = qdrant_client or create_qdrant_client(config)
         self.query_runner = query_runner
+        self.components = tuple(components)
         self.lock = threading.Lock()
         self.records_path = run_dir / "metric_evaluations.jsonl"
         self.contexts: dict[str, dict[str, Any]] = {}
@@ -694,8 +714,7 @@ class PromptOptimizationEvaluator:
             forbidden_identifiers=self.forbidden_identifiers,
         )
         if errors:
-            self._append_record(
-                {
+            invalid_record = {
                     "candidate_sha256": candidate_hash(candidate),
                     "example_id": example.get("example_id"),
                     "split": example.get("split"),
@@ -708,13 +727,24 @@ class PromptOptimizationEvaluator:
                     "token_usage": {},
                     "latency_seconds": 0.0,
                 }
-            )
-            return -1.0, {
+            invalid_feedback = {
                 "split": example.get("split"),
                 "outcome": "invalid_prompt",
                 "errors": errors,
-                "guidance": "Keep the prompt general and preserve the configured output schema.",
             }
+            if example.get("split") == "train" and self.config.prompt_optimization.feedback_mode == "evidence":
+                try:
+                    invalid_component_hashes = component_hashes(candidate)
+                except ValueError:
+                    invalid_component_hashes = {}
+                invalid_feedback.update(format=MAIN_FEEDBACK_FORMAT, score=-1.0, behavior={},
+                    identity={"candidate_sha256": candidate_hash(candidate), "component_sha256": invalid_component_hashes,
+                              "query_id": example.get("query_id"), "example_id": example.get("example_id"),
+                              "evaluation_phase": evaluation_phase, "trace_path": None},
+                    execution_scope="No matcher execution occurred; prompt guardrail rejected the candidate.")
+            invalid_record["reflection_feedback"] = invalid_feedback
+            self._append_record(invalid_record)
+            return -1.0, invalid_feedback
         split = str(example["split"])
         query_id = str(example["query_id"])
         context = self.contexts[split]
@@ -786,8 +816,8 @@ class PromptOptimizationEvaluator:
                 else "Preserve the general behavior that produced this correct decision."
             ),
         }
-        scope = failure_scope(case, comparison_optimizable=isinstance(candidate, dict))
-        if split == "train" and self.config.prompt_optimization.feedback_mode == "evidence":
+        scope = failure_scope(case, comparison_optimizable="comparison" in self.components)
+        if split == "train" and self.config.prompt_optimization.feedback_mode == "legacy_evidence":
             side_info["behavior"] = behavior_feedback(case, result, self.config.agent.max_search_depth)
             side_info["failure_scope"] = scope
             side_info["evidence_excerpt"] = evidence_feedback(
@@ -813,6 +843,18 @@ class PromptOptimizationEvaluator:
             "latency_seconds": result.get("latency_seconds"),
             "status": result.get("status"),
         }
+        if split == "train" and self.config.prompt_optimization.feedback_mode == "evidence":
+            trace = read_json(trace_path)
+            side_info, receipt = project_main_feedback(
+                local_record, trace, context=context, max_depth=self.config.agent.max_search_depth,
+                forbidden_identifiers=self.forbidden_identifiers, reviewed_note=self.reviewed_feedback.get(query_id))
+            receipt["verification"] = verify_main_projection(
+                local_record, trace, side_info, receipt, context=context,
+                max_depth=self.config.agent.max_search_depth, reviewed_note=self.reviewed_feedback.get(query_id))
+            receipt_path = self.run_dir / "feedback_receipts" / (trace_path.stem + ".json")
+            write_json(receipt_path, receipt)
+            local_record["feedback_projection_receipt"] = str(receipt_path.relative_to(self.run_dir))
+            local_record["reflection_feedback"] = side_info
         self._append_record(local_record)
         return score, side_info
 
@@ -902,6 +944,7 @@ def run_prompt_optimization(
     seed_prompt_path: Path | None = None,
     comparison_prompt_path: Path | None = None,
     resume: bool = False,
+    safe_pause: bool = False,
     failure_analysis_enabled: bool | None = None,
     regression_replay_size: int | None = None,
     optimizer: Callable[..., Any] | None = None,
@@ -909,9 +952,24 @@ def run_prompt_optimization(
     qdrant_client: Any = None,
     query_runner: Callable[..., dict[str, Any]] = run_query,
     embedding_client: Any = None,
+    reflection_lm: Any = None,
 ) -> dict[str, Any]:
     settings = config.prompt_optimization
     analysis_enabled = settings.failure_analysis_enabled if failure_analysis_enabled is None else failure_analysis_enabled
+    reflection_model_label = settings.reflection_model or "injected-test-optimizer"
+    reflection_role = None
+    if reflection_lm is not None:
+        from .optimizer_roles import BudgetedOpenAILM
+        if not isinstance(reflection_lm, BudgetedOpenAILM) or reflection_lm.role != "reflection":
+            raise ValueError("Injected paid reflection must use the budgeted OpenAI reflection role")
+        if analysis_enabled:
+            raise ValueError("Paid main-agent reflection injection requires analyst off")
+        if (reflection_lm.settings.reasoning_effort != settings.reflection_reasoning_effort
+                or reflection_lm.settings.max_output_tokens != settings.reflection_max_output_tokens):
+            raise ValueError("Injected reflection effort/output limits differ from optimizer settings")
+        reflection_role = dict(reflection_lm.provenance)
+        reflection_role["budget_settings"] = dict(reflection_lm.ledger.settings)
+        reflection_model_label = "openai/" + reflection_lm.settings.model
     components = tuple(components)
     if components not in {("manager",), ("manager", "comparison")}:
         raise ValueError("Components must be manager or manager comparison (in that order)")
@@ -1007,7 +1065,8 @@ def run_prompt_optimization(
             "provider": config.agent.provider,
             "model": config.agent.model,
         },
-        "reflection_model": settings.reflection_model or "injected-test-optimizer",
+        "reflection_model": reflection_model_label,
+        "optimizer_roles": {"reflection": reflection_role, "analyst": None} if reflection_role else None,
         "manager_seed_prompt_sha256": sha256_text(seed_manager),
         "comparison_prompt_sha256": sha256_text(comparison_seed),
         "frozen_comparison_prompt_source": str(comparison_prompt_path) if comparison_prompt_path else None,
@@ -1036,6 +1095,8 @@ def run_prompt_optimization(
             "skip_perfect_score": settings.skip_perfect_score,
             "max_prompt_chars": settings.max_prompt_chars,
             "feedback_mode": settings.feedback_mode,
+            "feedback_format": MAIN_FEEDBACK_FORMAT if settings.feedback_mode == "evidence" else settings.feedback_mode,
+            "pause_checkpoint_format": "main-agent-resume-v1" if safe_pause else None,
             "feedback_max_chars": settings.feedback_max_chars,
             "failure_analysis_enabled": analysis_enabled,
             "failure_analysis_max_calls": settings.failure_analysis_max_calls,
@@ -1044,7 +1105,8 @@ def run_prompt_optimization(
             "regression_replay_size": replay_size,
             "regression_max_regressions": settings.regression_max_regressions,
             "replay_policy": "prior_fixes_and_successes_with_class_balanced_fresh_training_fill_v2",
-            "proposal_quality_policy": "cosmetic_duplicate_and_copied_identifier_checks_v1",
+            "proposal_quality_policy": MAIN_PROMPT_QUALITY_POLICY,
+            "reflection_request_format": REFLECTION_REQUEST_FORMAT,
             "analyst_evidence_policy": "visibility_scoped_receipts_and_membership_claim_checks_v3",
             "components": list(components),
             "module_selector": "manager_only_frozen_comparison" if comparison_prompt_path is not None else "round_robin",
@@ -1067,10 +1129,13 @@ def run_prompt_optimization(
     )
     provenance["optimizer_source_sha256"] = {
         name: sha256_file(Path(__file__).with_name(name))
-        for name in ("prompt_optimization.py", "optimization_feedback.py", "optimization_strategy.py", "optimization_analysis.py", "optimization_candidate.py", "config.py", "agent.py", "dataset.py", "retrieval.py", "vector_store.py", "failure_analysis.py", "evidence.py", "models.py", "full_text_contract.py")
+        for name in ("prompt_optimization.py", "optimization_feedback.py", "optimization_strategy.py", "optimization_analysis.py", "optimization_candidate.py", "config.py", "agent.py", "dataset.py", "retrieval.py", "vector_store.py", "failure_analysis.py", "evidence.py", "models.py", "full_text_contract.py", "main_resume.py", "comparison_resume.py")
     }
+    provenance["optimizer_source_sha256"]["comparison_fulltext.py"] = sha256_file(Path(__file__).with_name("comparison_fulltext.py"))
     if resume:
         old = read_json(run_dir / "provenance_manifest.json")
+        if old.get("engine", {}).get("feedback_format", "legacy-bounded-v1") != provenance["engine"]["feedback_format"]:
+            raise ValueError("Cannot resume with a different feedback format; preserve the original checkpoint and implementation")
         for key in ("config_hash", "seed_candidate_sha256", "input_sha256", "max_metric_calls", "engine", "gepa_version", "reflection_model", "task_model"):
             if old.get(key) != provenance.get(key):
                 raise ValueError(f"Resume provenance mismatch: {key}")
@@ -1092,9 +1157,11 @@ def run_prompt_optimization(
         qdrant_client=qdrant_client,
         query_runner=query_runner,
         embedding_client=embedding_client,
+        components=components,
     )
     gepa_config: Any = None
     analysis_lm: Any = None
+    pause = checkpoint = None
     if optimizer is None:
         try:
             from gepa.optimize_anything import (
@@ -1108,7 +1175,8 @@ def run_prompt_optimization(
                 "Install prompt-optimization dependencies from requirements-optimizer.txt"
             ) from exc
         from .comparison_analyst_model import create_reflection_lm, create_analyst_lm
-        reflection_lm = create_reflection_lm(config)
+        if reflection_lm is None:
+            reflection_lm = create_reflection_lm(config)
         analyst = None
         if analysis_enabled:
             analysis_lm = create_analyst_lm(config)
@@ -1129,7 +1197,7 @@ def run_prompt_optimization(
             expected_decisions={str(row["example_id"]): evaluator.contexts["train"]["queries"][str(row["query_id"])]["expected_decision"] for row in train},
         )
         optimizer = optimize_anything
-        if resume:
+        if resume and not safe_pause:
             from .optimization_resume import restore_strategy, restore_lm_usage
             restore_strategy(reflection_strategy, acceptance, run_dir)
             writer_receipts = [u for p in sorted((run_dir / "proposals").glob("*.json"))
@@ -1139,6 +1207,20 @@ def run_prompt_optimization(
                 analyst_receipts = [u for p in sorted((run_dir / "failure_analysis").glob("*/report.json"))
                                     for u in read_json(p).get("per_call_model_usage", [])]
                 restore_lm_usage(analysis_lm, analyst_receipts)
+        sampling_options, reflection_options, control_options = {}, {}, {}
+        if safe_pause:
+            from .main_resume import MainCheckpoint, main_sampling
+            from .comparison_resume import PauseControl
+            rng, sampler, selector = main_sampling(minibatch_size, int(sha256_text(settings.seed)[:8],16))
+            checkpoint = MainCheckpoint(run_dir, evaluator, reflection_strategy, acceptance, sampler, rng,
+                                        {'reflection':reflection_lm, 'analyst':analysis_lm})
+            if resume:
+                checkpoint.restore()
+                for marker in ['PAUSE','gepa/gepa.stop']:(run_dir / marker).unlink(missing_ok=True)
+            pause = PauseControl(run_dir)
+            sampling_options = {'candidate_selection_strategy':selector}
+            reflection_options = {'batch_sampler':sampler}
+            control_options = {'stop_callbacks':pause, 'callbacks':[checkpoint]}
         gepa_config = GEPAConfig(
             engine=EngineConfig(
                 run_dir=str(run_dir / "gepa"),
@@ -1150,6 +1232,7 @@ def run_prompt_optimization(
                 cache_evaluation=settings.cache_evaluation,
                 capture_stdio=False,
                 acceptance_criterion=acceptance,
+                **sampling_options,
             ),
             reflection=ReflectionConfig(
                 reflection_lm=reflection_lm,
@@ -1159,15 +1242,22 @@ def run_prompt_optimization(
                 module_selector=_manager_only_selector if comparison_prompt_path is not None else "round_robin",
                 skip_perfect_score=settings.skip_perfect_score,
                 perfect_score=1.0 if settings.skip_perfect_score else None,
+                **reflection_options,
             ),
+            **control_options,
         )
-        result = optimizer(
-            seed_candidate=seed_candidate,
-            evaluator=evaluator,
-            dataset=train_loader,
-            valset=validation_loader,
-            config=gepa_config,
-        )
+        def optimize():
+            return optimizer(seed_candidate=seed_candidate, evaluator=evaluator, dataset=train_loader,
+                             valset=validation_loader, config=gepa_config)
+        write_json(run_dir / 'run_status.json', {'status':'running','run_id':active_run_id,'resume':resume})
+        try:
+            if pause is not None:
+                with pause.signals(): result = optimize()
+            else:
+                result = optimize()
+        except BaseException as exc:
+            write_json(run_dir / 'run_status.json', {'status':'failed','run_id':active_run_id,'error_type':type(exc).__name__})
+            raise
     else:
         result = optimizer(
             seed_candidate=seed_candidate,
@@ -1226,7 +1316,7 @@ def run_prompt_optimization(
         else None
     )
     reflection_cost = {
-        "model": settings.reflection_model or "injected-test-optimizer",
+        "model": reflection_model_label,
         "input_tokens": int(getattr(reflection_lm, "total_tokens_in", 0) or 0),
         "output_tokens": int(getattr(reflection_lm, "total_tokens_out", 0) or 0),
         "reasoning_output_tokens": int(getattr(reflection_lm, "total_reasoning_tokens", 0) or 0),
@@ -1328,7 +1418,16 @@ def run_prompt_optimization(
         "estimated_cost": cost,
         "held_out_test_evaluated": False,
     }
+    paused = pause is not None and pause() and checkpoint.iterations < settings.max_candidate_proposals and result.total_metric_calls < budget
+    missing_training = sorted(set(train_loader.all_ids()) - {str(row['example_id']) for row in records if row.get('split') == 'train'})
+    summary.update(status='paused' if paused else ('incomplete_training_coverage' if settings.require_full_train_coverage and missing_training else 'completed'),
+                   iterations_completed=checkpoint.iterations if checkpoint is not None else None,
+                   missing_training_ids=missing_training)
     write_json(run_dir / "optimization_summary.json", summary)
+    write_json(run_dir / 'run_status.json', {'status':summary['status'],'run_id':active_run_id})
+    if paused:
+        print('Paused safely. Progress saved; internet may now be disconnected. Resume with the same run ID.', flush=True)
+        return summary
     if (
         settings.require_full_train_coverage
         and summary["training_coverage"]["evaluated_count"] < len(train)

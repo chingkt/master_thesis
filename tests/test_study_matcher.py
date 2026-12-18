@@ -592,7 +592,7 @@ def test_openai_compatible_chat_model_uses_configured_transport(
 def test_native_openai_chat_model_receives_reasoning_configuration(
     tmp_path: Path, monkeypatch
 ) -> None:
-    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
     config = _config(tmp_path)
     config = replace(
         config,
@@ -620,7 +620,8 @@ def test_native_openai_chat_model_receives_reasoning_configuration(
     )
 
     assert isinstance(model, ChatOpenAI)
-    assert model.model_name == "test-luna"
+    assert model.model_name == "openai/test-luna"
+    assert model.openai_api_base == "https://openrouter.ai/api/v1"
     assert model.use_responses_api is True
     assert model.reasoning_effort == "none"
     assert bound.kwargs["parallel_tool_calls"] is False
@@ -697,6 +698,60 @@ def test_openai_compatible_agent_recovers_missing_required_tool_call(
     assert retry["details"]["discarded_response_content"] == [
         "I should return a structured decision."
     ]
+
+
+def test_openai_compatible_agent_repairs_without_removing_investigation_tools(
+    tmp_path: Path,
+) -> None:
+    config = _config(tmp_path)
+    config = replace(
+        config,
+        agent=replace(config.agent, provider="openai_compatible"),
+    )
+    query, studies, publications = _agent_inputs()
+    model = ScriptedToolModel(
+        responses=[
+            AIMessage(content="", invalid_tool_calls=[{
+                "name": "check_evidence_coverage", "args": '{"rationale":',
+                "id": "invalid", "error": "invalid JSON", "type": "invalid_tool_call",
+            }]),
+            AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "CreateNewDecision",
+                        "args": {
+                            "decision": "create_new",
+                            "evidence_publication_ids": ["pmid:query"],
+                            "reason_codes": ["insufficient_evidence"],
+                        },
+                        "id": "decision",
+                        "type": "tool_call",
+                    }
+                ],
+            ),
+        ]
+    )
+
+    result = run_query(
+        config,
+        query,
+        studies,
+        publications,
+        StubVectorStore(),
+        model=model,
+        recover_invalid_manager_call=True,
+    )
+
+    assert result["status"] == "completed"
+    assert result["decision"]["decision"] == "create_new"
+    assert result["tool_usage"]["manager_model_steps"] == 2
+    retry = next(
+        event
+        for event in result["provenance"]["events"]
+        if event["event_type"] == "manager_tool_repair"
+    )
+    assert retry["details"]["failed_tools"] == ["check_evidence_coverage"]
 
 
 def test_openai_compatible_agent_accepts_create_new_without_bookkeeping(
@@ -1825,6 +1880,7 @@ def test_manager_can_terminate_immediately(tmp_path: Path) -> None:
 
 def test_manager_can_search_then_match(tmp_path: Path) -> None:
     config = _config(tmp_path)
+    config = replace(config, agent=replace(config.agent, decision_guidelines_enabled=False))
     query, studies, publications = _agent_inputs()
     model = ScriptedToolModel(
         responses=[

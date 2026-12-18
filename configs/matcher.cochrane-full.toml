@@ -1,0 +1,113 @@
+# Full Cochrane evaluation with frozen C2/C7; no guidelines.
+# Prepare ONLY with scripts/prepare_cochrane_full_evaluation.py.
+# Generic matcher.py prepare selects an evaluation-only corpus and is unsuitable here.
+# Current eight-worker setting is retained; memory/concurrency preflight required before launch.
+[paths]
+pdf_store_dir = "${COCHRANE_PDF_STORE_DIR}"
+final_dir = "../.cache/reproducible_pipeline/07_final"
+work_dir = "../.cache/study_matcher"
+
+[dataset]
+name = "cochrane"
+source = "cochrane_stage07"
+ambiguous_publication_policy = "exclude_affected_studies"
+
+[sample]
+name = "cochrane-mesh-full-v1"
+seed = "cochrane-full-mesh-latest-pubmed-v1"
+multi_studies = 7771
+singleton_studies = 24632
+
+[embedding]
+provider = "openai"
+model = "text-embedding-3-small"
+dimensions = 1536
+
+[qdrant]
+url = "${QDRANT_URL}"
+collection_prefix = "cochrane_full_mesh_v1"
+timeout_seconds = 30
+
+[agent]
+decision_guidelines_enabled = false
+comparison_mode = "pairwise"
+comparison_enabled = true
+provider = "${MATCHER_LLM_PROVIDER}"
+model = "${MATCHER_LLM_MODEL}"
+base_url = "${GEMMA_BASE_URL}"
+api_key_env = "GEMMA_API_KEY"
+use_responses_api = false
+reasoning_effort = "none"
+temperature = 0.0
+context_compaction_enabled = false
+context_window_tokens = 262144
+context_trigger_tokens = 18000
+context_keep_tool_results = 2
+max_steps = 48
+comparison_max_attempts = 3
+default_top_k = 10
+max_top_k = 20
+max_search_depth = 50
+timeout_seconds = 120
+max_retries = 2
+evaluation_workers = 8
+
+[retrieval]
+dense_enabled = true
+lexical_enabled = true
+identifier_enabled = true
+participants_enabled = true
+intervention_enabled = true
+condition_enabled = true
+outcome_enabled = true
+lexical_candidate_multiplier = 5
+
+[evidence]
+minimum_create_new_search_depth = 10
+minimum_candidates_to_inspect = 3
+require_comparison_for_create_new = true
+full_text_enabled = true
+full_text_owner = "comparison"
+comparison_full_text_max_calls = 3
+comparison_max_steps = 8
+full_text_max_snippets = 3
+full_text_excerpt_chars = 1200
+full_text_max_pages = 100
+
+[failure_analysis]
+audit_top_k = 100
+manual_review_all_failures = true
+
+[cost]
+currency = "USD"
+pricing_as_of = "2026-08-14"
+llm_provider = "${MATCHER_LLM_PROVIDER}"
+llm_model = "${MATCHER_LLM_MODEL}"
+llm_input_usd_per_million = 0.0
+llm_cached_input_usd_per_million = 0.0
+llm_output_usd_per_million = 0.0
+embedding_provider = "openai"
+embedding_model = "text-embedding-3-small"
+embedding_input_usd_per_million = 0.02
+llm_pricing_url = ""
+embedding_pricing_url = "https://developers.openai.com/api/docs/models/text-embedding-3-small"
+
+# Consumed by the dedicated preparation script; never by GEPA.
+[full_evaluation]
+enabled = true
+query_source = "selected_evaluation_dataset.jsonl"
+retrieval_source = "vector_dataset.jsonl"
+query_rule = "latest_pubmed_year_then_numeric_pmid"
+expected_queries = 32403
+expected_existing_queries = 7771
+expected_new_queries = 24632
+expected_retrieval_studies = 72545
+expected_retrieval_publications = 100892
+exclude_publication_ids = ["pmid:27885969"]
+exclusion_reason = "Single exceptional 81020-character abstract exceeds the embedding input limit; explicitly excluded by user on 2026-11-23. Canonical source files remain unchanged."
+require_pdf = false
+main_prompt = "../.cache/study_matcher/comparison_reader_pipelines/comparison-reader-gemma-v4/frozen/main.txt"
+comparison_prompt = "../.cache/study_matcher/comparison_reader_pipelines/comparison-reader-gemma-v4/frozen/comparison.txt"
+frozen_pair_receipt = "../.cache/study_matcher/comparison_reader_pipelines/comparison-reader-gemma-v4/frozen/pair.json"
+main_prompt_sha256 = "a653af7d65a78e73cc6f38ef99d6362e48c6b4bbb69232e366993994fb68fd64"
+comparison_prompt_sha256 = "fbf18405475a36a9101ebdd176a9e57a3604fc14130b88315df1b21f0e19de7b"

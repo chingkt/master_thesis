@@ -81,7 +81,8 @@ def test_role_factories_are_independent_and_paid_role_is_guarded(tmp_path, monke
     assert isinstance(roles['analyst'], module.BudgetedOpenAILM)
     assert roles['analyst'].client is fake
     assert roles['reflection'].provenance['provider'] == 'gemma'
-    assert roles['analyst'].provenance['provider'] == 'openai'
+    assert roles['analyst'].provenance['provider'] == 'openrouter'
+    assert roles['analyst'].provenance['model_vendor'] == 'openai'
     assert config.agent.reasoning_effort == 'none'
     assert captured[0].agent == config.agent
     assert captured[0].prompt_optimization.analyst_reasoning_effort == 'high'

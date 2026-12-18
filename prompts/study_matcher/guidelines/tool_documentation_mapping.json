@@ -1,0 +1,137 @@
+{
+  "version": 3,
+  "status": "mandatory_initial_reads_in_prompt_optional_refreshes",
+  "document_root": "prompts/study_matcher/guidelines",
+  "documents": {
+    "comparison_guidelines": "comparison_guidelines.md",
+    "search_guidelines": "search_guidelines.md",
+    "inspection_and_decision_guidelines": "inspection_and_decision_guidelines.md"
+  },
+  "proposed_reader": {
+    "name": "read_decision_guidelines",
+    "arguments": {
+      "document_id": "One allowed document ID from documents"
+    },
+    "returns": "Complete assigned Markdown content, status, format_version and SHA-256; no provenance, source paths or failure counts.",
+    "allowed_documents": {
+      "main_agent": [
+        "search_guidelines",
+        "inspection_and_decision_guidelines"
+      ],
+      "comparison_subagent": [
+        "comparison_guidelines"
+      ]
+    },
+    "self_read_requirement": false
+  },
+  "required_read_semantics": "At conversation start, main agent must receive search_guidelines and inspection_and_decision_guidelines before other actions. Every comparison invocation must receive comparison_guidelines before other actions. Initial reads may be batched together but not with business calls. Later reads are optional; no per-call re-read requirement. This is prompt-level instruction, not a runtime guard.",
+  "main_agent": {
+    "tool_mapping": {
+      "search_semantic_candidates": [
+        "search_guidelines"
+      ],
+      "search_lexical_candidates": [
+        "search_guidelines"
+      ],
+      "search_identifier_candidates": [
+        "search_guidelines"
+      ],
+      "search_participant_candidates": [
+        "search_guidelines"
+      ],
+      "search_intervention_candidates": [
+        "search_guidelines"
+      ],
+      "search_condition_candidates": [
+        "search_guidelines"
+      ],
+      "search_outcome_candidates": [
+        "search_guidelines"
+      ],
+      "get_candidate_study": [
+        "inspection_and_decision_guidelines"
+      ],
+      "verify_candidate_study": [
+        "inspection_and_decision_guidelines"
+      ],
+      "check_evidence_coverage": [
+        "search_guidelines",
+        "inspection_and_decision_guidelines"
+      ]
+    },
+    "lifecycle_mapping": {
+      "at_conversation_start": [
+        "search_guidelines",
+        "inspection_and_decision_guidelines"
+      ]
+    },
+    "prompt_instruction_draft": "MANDATORY START-OF-CONVERSATION GUIDELINE READING\nAt the beginning of this conversation, your first actions must be to call\nread_decision_guidelines for BOTH of these document IDs:\n- search_guidelines\n- inspection_and_decision_guidelines\nReceive and read both successful document responses before searching, inspecting,\nrequesting comparisons, checking evidence coverage, or returning a final decision.\nYou may request the two documents together, but do not include any other action in\nthat batch. A failed read does not complete the initial reading requirement.\n\nAfter both documents have been read, apply them throughout this conversation.\nFurther reads are optional: consult a document again when you want a reminder.\nYou do not need to re-read before each tool call or before the final decision.\nUse only supplied tools. Guideline examples illustrate reasoning; they are not evidence\nabout the current publication and do not authorize changing its IDs or inventing links.\n"
+  },
+  "comparison_subagent": {
+    "tool_mapping": {
+      "read_full_text_evidence": [
+        "comparison_guidelines"
+      ]
+    },
+    "lifecycle_mapping": {
+      "at_start_of_each_comparison_invocation": [
+        "comparison_guidelines"
+      ]
+    },
+    "prompt_instruction_draft": "MANDATORY START-OF-CONVERSATION GUIDELINE READING\nAt the beginning of this comparison conversation, your first action must be to call\nread_decision_guidelines with document_id=comparison_guidelines.\nReceive and read the successful document response before assessing study identity,\ncalling any evidence tool, or returning a final structured comparison assessment.\nDo not combine the initial read with an evidence call or final decision in one batch.\nA failed read does not complete the initial reading requirement.\n\nAfter the document has been read, apply it throughout this conversation. Further reads\nare optional when you want a reminder; you do not need to re-read before each evidence\ncall or final assessment. Each new comparison invocation has its own conversation and\nmust perform its own initial read; do not assume a previous agent's reads are present.\nUse only supplied tools. Guideline examples are illustrations, not current-case evidence,\nand do not authorize changing publication IDs or inventing study relationships.\n"
+  },
+  "conditional_interfaces": {
+    "main_agent_legacy_list_comparison": {
+      "tool_mapping": {
+        "compare_candidate_studies": [
+          "inspection_and_decision_guidelines"
+        ]
+      },
+      "when": "Only when list comparison is actually registered instead of pairwise verification."
+    },
+    "main_agent_legacy_pdf_ownership": {
+      "tool_mapping": {
+        "read_full_text_evidence": [
+          "comparison_guidelines"
+        ]
+      },
+      "extra_allowed_documents": [
+        "comparison_guidelines"
+      ],
+      "when": "Only if a different configuration actually registers the reader on the main agent. Not part of the current comparison-owned full-text setup."
+    },
+    "comparison_legacy_list_output": {
+      "lifecycle_mapping": {
+        "before_final_structured_CandidateComparison": [
+          "comparison_guidelines"
+        ]
+      },
+      "when": "Only if list comparison output is used."
+    }
+  },
+  "implementation_notes": [
+    "Current binary main agent does not read the comparison document: each invoked comparator reads it independently.",
+    "Structured outputs are lifecycle hooks, not invented tools named create_new_decision or match_existing.",
+    "Only tools enabled in the actual configuration should appear in the injected mapping. No new full-text ownership is granted.",
+    "Repeated full-document reads reduce initial system-prompt size but can increase total context, tokens and turns. They need separate accounting and step-budget review before launch. No budget has been changed here.",
+    "Do not inject the source manifest into agent context. Save document hashes and mapping in future run provenance.",
+    "Append the fixed mapping at final runtime prompt assembly, outside editable GEPA seed/candidate prompts. This avoids asking reflection to rewrite the mapping.",
+    "Initial reading is mandatory in the prompt. Later refreshes are optional. Actual ordering is audited from traces; there is no runtime enforcement guard."
+  ],
+  "implementation": {
+    "module": "src/study_matcher/decision_guidelines.py",
+    "main_agent_mapping_constant": "MAIN_AGENT_GUIDELINE_MAPPING",
+    "comparison_mapping_constant": "COMPARISON_AGENT_GUIDELINE_MAPPING",
+    "injected_by": [
+      "run_query",
+      "execute_comparison"
+    ],
+    "ordering_guard": false
+  },
+  "reading_policy": "mandatory_at_start",
+  "runtime_limits": {
+    "config": "matcher.alessandro-heldout-2k-v1.toml",
+    "main_agent_max_steps": 48,
+    "comparison_max_steps": 8
+  }
+}

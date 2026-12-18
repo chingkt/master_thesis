@@ -294,6 +294,183 @@ def excerpt(value: Any, limit: int) -> dict[str, Any]:
     return {"text": text[:limit], "truncated": len(text) > limit, "total_chars": len(text)}
 
 
+def complete_comparison_feedback(record: dict[str, Any]) -> dict[str, Any]:
+    """Full saved observable evidence; no excerpts, inferred steps or actor roles."""
+    if record['split'] != 'train':
+        raise ValueError('Only training records may enter reflection')
+    def observable(value):
+        if isinstance(value, dict):
+            return {k: observable(v) for k, v in value.items() if k != 'actor'}
+        if isinstance(value, list):
+            return [observable(v) for v in value]
+        return value
+    return {
+        'example_id': record['example_id'], 'evaluation_id': record['evaluation_id'],
+        'split': 'train', 'input': record['feedback']['input'], 'output': record['output'],
+        'reference_answer': ({'same_study': record['feedback']['reference_same_study']}
+                             if record.get('pairwise') else {'best_study_id': record['expected_study_id']}),
+        'reference_scope': 'Source membership label, not a clinical explanation or a label for evidence sufficiency.',
+        'evaluation': {k: record[k] for k in ('score', 'outcome', 'errors', 'selection_correct',
+                                            'valid_output', 'false_support', 'error')},
+        'technical_diagnostics': record['feedback']['technical_diagnostics'],
+        'execution_events': observable(record['trace_events']),
+        'execution_scope': 'All saved observable comparison events, including scoped PDF requests/results when enabled, recorded rationale and retries. No outer candidate search or inspection run occurred here; unrecorded internal reasoning is unavailable.',
+        'historical_context': record.get('source_context', {}),
+        'historical_scope': 'These categories describe the source full-matcher sweep, not a diagnosis of this new comparison execution. Supplying a reference candidate bypasses retrieval failures.',
+        'evidence_coverage': {'input': 'complete', 'output': 'complete',
+                              'recorded_execution_events': 'complete', 'truncated_by_feedback_formatter': False},
+    }
+
+
+COMPARISON_FEEDBACK_FORMAT = 'comparison-feedback-deduplicated-v2'
+COMPARISON_FEEDBACK_CONTEXT = {
+    'format': COMPARISON_FEEDBACK_FORMAT,
+    'reference_scope': 'Source membership label, not a clinical explanation or a label for evidence sufficiency.',
+    'execution_scope': 'Observable comparison events, including recorded scoped PDF reads when enabled; no outer candidate search/inspection or hidden reasoning. '
+                       'Repeated values use case-local JSON Pointer $ref links to input/output, or request:/current_prompt. '
+                       'Unique requests, responses, rationales, errors and repair feedback remain; routine transport metadata stays in raw audit logs.',
+    'historical_scope': 'Historical categories describe the source full-matcher sweep, not the current comparison. Supplying a reference candidate bypasses retrieval failures.',
+}
+
+
+def project_comparison_feedback(record: dict[str, Any], prompt: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Deduplicate observable events by exact equality; never clip clinical evidence.
+
+    Full source records remain unchanged. Every replacement/removal has a receipt
+    outside model context, permitting offline reconstruction against the source.
+    Unknown event fields and distinct failed attempts are retained conservatively.
+    """
+    from .models import StudyVerification
+
+    full = complete_comparison_feedback(record)
+    references = {}
+
+    def register(value, path):
+        if (isinstance(value, (dict, list)) and value) or (isinstance(value, str) and len(value) >= 80):
+            references.setdefault(canonical_json(value), path)
+        if isinstance(value, dict):
+            for k, v in value.items():
+                register(v, path + '/' + k.replace('~', '~0').replace('/', '~1'))
+        elif isinstance(value, list):
+            for i, v in enumerate(value):
+                register(v, path + '/' + str(i))
+
+    register(full['input'], '#/input')
+    register(full['output'], '#/output')
+    if prompt:
+        references[canonical_json(prompt)] = 'request:/current_prompt'
+    wrappers = {}
+    for schema in (StudyVerification, CandidateComparison):
+        try:
+            answer = schema.model_validate(full['output'])
+            wrappers['Returning structured response: ' + str(answer)] = '#/output'
+        except (ValueError, TypeError):
+            pass
+    replacements, removed = [], []
+    # Only discard transport/accounting fields in observable event records.
+    transport = {'message_id', 'tool_call_id', 'system_fingerprint', 'provider',
+                 'token_usage', 'usage', 'effective_prompt_sha256'}
+
+    def project(value, path):
+        encoded = canonical_json(value)
+        ref = references.get(encoded)
+        wrapper = isinstance(value, str) and value in wrappers
+        if ref is not None or wrapper:
+            ref = ref if ref is not None else wrappers[value]
+            replacements.append({'path': path, 'ref': ref, 'original_chars': len(encoded),
+                                 'sha256': sha256_text(encoded),
+                                 'reason': 'exact_structured_response_rendering' if wrapper else 'exact_value_duplicate'})
+            return {'$ref': ref}
+        if isinstance(value, dict):
+            result = {}
+            for key, item in value.items():
+                child = path + '/' + key.replace('~', '~0').replace('/', '~1')
+                runtime_container = (path.endswith('/details') or
+                                     re.search(r'/(?:observable_model_steps|tool_calls|structured_output_calls)/\d+$', path))
+                if key in transport and runtime_container:
+                    removed.append({'path': child, 'reason': 'transport_or_accounting_metadata',
+                                    'original_chars': len(canonical_json(item)), 'sha256': sha256_text(canonical_json(item))})
+                else:
+                    result[key] = project(item, child)
+            return result
+        if isinstance(value, list):
+            return [project(v, path + '/' + str(i)) for i, v in enumerate(value)]
+        return value
+
+    case = {k: v for k, v in full.items() if k not in {'reference_scope', 'execution_scope', 'historical_scope'}}
+    case['execution_events'] = project(full['execution_events'], '#/execution_events')
+    case['evidence_coverage'] = {**case['evidence_coverage'], 'recorded_execution_events': 'deduplicated_with_audit_receipt'}
+    receipt = {'format': COMPARISON_FEEDBACK_FORMAT, 'evaluation_id': record['evaluation_id'],
+               'source': {'path': 'metric_evaluations.jsonl', 'evaluation_id': record['evaluation_id'],
+                          'candidate_sha256': record['candidate_sha256'], 'record_sha256': sha256_text(canonical_json(record))},
+               'original_case_chars': len(canonical_json(full)), 'projected_case_chars': len(canonical_json(case)),
+               'original_execution_sha256': sha256_text(canonical_json(full['execution_events'])),
+               'projected_execution_sha256': sha256_text(canonical_json(case['execution_events'])),
+               'replacements': replacements, 'removed_fields': removed,
+               'shared_scope_fields': ['reference_scope', 'execution_scope', 'historical_scope'],
+               'clinical_input_unchanged': case['input'] == full['input'],
+               'comparison_output_unchanged': case['output'] == full['output'],
+               'truncated': False}
+    return case, receipt
+
+
+def verify_comparison_projection(record, prompt, case, receipt):
+    """Offline content check: reconstruct every observable event from the receipt.
+
+    References must resolve to equal values (or the exact SDK success rendering).
+    Only audited metadata may be restored; any unexplained change fails equality.
+    """
+    from copy import deepcopy
+    from .models import StudyVerification
+
+    original = complete_comparison_feedback(record)
+    assert case['input'] == original['input'] and case['output'] == original['output']
+    for key in ('reference_answer', 'evaluation', 'technical_diagnostics', 'historical_context'):
+        assert case[key] == original[key], key
+
+    def tokens(path):
+        assert path.startswith('#/')
+        return [s.replace('~1', '/').replace('~0', '~') for s in path[2:].split('/')]
+
+    def get(obj, path):
+        for key in tokens(path):
+            obj = obj[int(key)] if isinstance(obj, list) else obj[key]
+        return obj
+
+    def put(obj, path, value):
+        keys = tokens(path)
+        for key in keys[:-1]:
+            obj = obj[int(key)] if isinstance(obj, list) else obj[key]
+        obj[int(keys[-1]) if isinstance(obj, list) else keys[-1]] = deepcopy(value)
+
+    restored = deepcopy(case)
+    for item in receipt['replacements']:
+        value = get(original, item['path'])
+        assert sha256_text(canonical_json(value)) == item['sha256']
+        assert get(case, item['path']) == {'$ref': item['ref']}
+        target = prompt if item['ref'] == 'request:/current_prompt' else get(case, item['ref'])
+        if item['reason'] == 'exact_structured_response_rendering':
+            matches = []
+            for schema in (StudyVerification, CandidateComparison):
+                try:
+                    matches.append('Returning structured response: ' + str(schema.model_validate(target)))
+                except (ValueError, TypeError):
+                    pass
+            assert value in matches
+        else:
+            assert value == target
+        put(restored, item['path'], value)
+    for item in receipt['removed_fields']:
+        value = get(original, item['path'])
+        assert item['reason'] == 'transport_or_accounting_metadata'
+        assert sha256_text(canonical_json(value)) == item['sha256']
+        put(restored, item['path'], value)
+    assert restored['execution_events'] == original['execution_events'], 'Unexplained event loss/change'
+    assert receipt['clinical_input_unchanged'] and receipt['comparison_output_unchanged']
+    return {'input': 'exact', 'output': 'exact', 'diagnostics': 'exact',
+            'events': 'exact_after_audited_reference_expansion_and_metadata_restoration'}
+
+
 def bounded_feedback(row: dict[str, Any], limit: int = 12000) -> dict[str, Any]:
     """Give every candidate and the incoming publication space; mark every omission."""
     result = {k: v for k, v in row.items() if k not in {"input", "output", "errors"}}
@@ -415,6 +592,13 @@ class TaskEvidenceAnalyst:
             base = base.replace(" 'other' is a valid dimension.", "")
             base = base.replace("assessment study_id, cited_ids, allowed_ids and outside_ids", "cited_ids, allowed_ids and outside_ids")
             base += "\nThe task returns a binary same_study with an insufficient_evidence flag, evidence lists and citations. The flag is descriptive and has no gold truth label; do not infer a clinical error from uncertainty alone. reference_same_study in feedback and same_study in a reference-only read are source-derived boolean labels, not visible clinical evidence. No candidate selection or dimension-assessment schema exists for this task."
+        from .full_text_contract import comparison_reads_full_text, COMPARISON_READER_GUIDANCE
+        if comparison_reads_full_text(self.evaluator.config):
+            base = base.replace("standalone fixed-evidence study-identity task", "standalone study-identity task with a scoped PDF tool")
+            base = base.replace("No search tools exist.", "No candidate-retrieval tools exist; the task may read scoped PDFs.")
+            base = base.replace("A local_pdf path is not readable article content in this fixed-evidence task.",
+                "A local_pdf path identifies available scoped access, not already-read article content. Inspect the execution section for actual PDF questions, results, pages and errors.")
+            base += "\nTASK PDF TOOL CONTRACT\n" + COMPARISON_READER_GUIDANCE
         messages = [{"role": "system", "content": base}]
         history, reads, used, report, error = [], [], 0, None, None
         auto_limit = min(settings.failure_analysis_max_read_chars // 2, 48000)

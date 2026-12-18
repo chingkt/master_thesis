@@ -94,7 +94,12 @@ def create_analyst_lm(config, *, fallback=None):
     kwargs = {'max_tokens':settings.analyst_max_output_tokens}
     if settings.analyst_reasoning_effort is not None:
         kwargs['reasoning_effort'] = settings.analyst_reasoning_effort
-    return LM(settings.reflection_model, **kwargs)
+    model = settings.reflection_model
+    if model.startswith('openai/') and not kwargs.get('api_base'):
+        from .paid_endpoint import OPENROUTER_BASE_URL, openrouter_key
+        model = 'openrouter/' + model
+        kwargs.update(api_key=openrouter_key(), api_base=OPENROUTER_BASE_URL)
+    return LM(model, **kwargs)
 
 
 def create_reflection_lm(config):
@@ -114,4 +119,9 @@ def create_reflection_lm(config):
     if settings.reflection_reasoning_effort is not None:
         kwargs.update(reasoning_effort=settings.reflection_reasoning_effort,
                       max_tokens=settings.reflection_max_output_tokens)
-    return LM(settings.reflection_model, **kwargs)
+    model = settings.reflection_model
+    if model.startswith('openai/') and not kwargs.get('api_base'):
+        from .paid_endpoint import OPENROUTER_BASE_URL, openrouter_key
+        model = 'openrouter/' + model
+        kwargs.update(api_key=openrouter_key(), api_base=OPENROUTER_BASE_URL)
+    return LM(model, **kwargs)

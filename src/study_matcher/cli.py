@@ -54,10 +54,10 @@ def verify(config: MatcherConfig) -> tuple[dict[str, Any], bool]:
         "paths": {name: str(path) for name, path in required_files.items()},
     }
     checks["openai_embedding_credentials"] = {
-        "ok": bool(os.environ.get("OPENAI_API_KEY")),
-        "message": "OPENAI_API_KEY is configured"
-        if os.environ.get("OPENAI_API_KEY")
-        else "OPENAI_API_KEY is missing; only uncached embeddings or OpenAI reflection need it",
+        "ok": bool(os.environ.get("OPENROUTER_API_KEY")),
+        "message": "OPENROUTER_API_KEY is configured (OpenAI models via OpenRouter)"
+        if os.environ.get("OPENROUTER_API_KEY")
+        else "OPENROUTER_API_KEY is missing; uncached embeddings and paid reflection need it",
     }
     llm_credential_ok = True
     if config.agent.provider.casefold() == "openai_compatible":

@@ -9,6 +9,8 @@ import time
 from .comparison_analyst_model import CompatibleAnalystLM
 from .io import canonical_json, sha256_text
 from .optimizer_budget import BudgetLedger, BudgetStop, model_cost, PAID_PRICES
+from .optimizer_budget import money
+from .paid_endpoint import OPENROUTER_BASE_URL, OPENROUTER_KEY_ENV, openrouter_key, openrouter_model
 
 
 @dataclass(frozen=True)
@@ -18,7 +20,7 @@ class RoleSettings:
     reasoning_effort: str = 'high'
     max_output_tokens: int = 16384
     timeout_seconds: int = 300
-    api_key_env: str = 'OPENAI_API_KEY'
+    api_key_env: str = OPENROUTER_KEY_ENV
 
     def __post_init__(self):
         if self.provider not in {'gemma', 'openai'} or self.reasoning_effort not in {'low', 'medium', 'high'}:
@@ -30,7 +32,7 @@ class RoleSettings:
 
 
 class BudgetedOpenAILM:
-    """Text-only calls; no SDK retries, routing proxies, hosted tools or paid fallback."""
+    """Budgeted OpenRouter Responses calls; no retries, hosted tools or model fallback."""
     def __init__(self, settings: RoleSettings, *, ledger: BudgetLedger, arm: str, role: str, client=None):
         if settings.provider != 'openai' or arm not in ledger.settings['arms'] or role not in {'analyst', 'reflection'}:
             raise ValueError('Invalid paid optimizer role')
@@ -41,16 +43,16 @@ class BudgetedOpenAILM:
         self.call_usage = []
         if client is None:
             from openai import OpenAI
-            key = os.environ.get(settings.api_key_env, '').strip()
-            if not key:
-                raise ValueError(f'{settings.api_key_env} is required for the paid role')
-            # Explicit endpoint prevents accidental use of Gemma/proxy environment defaults.
-            client = OpenAI(api_key=key, base_url='https://api.openai.com/v1',
+            # Ignore legacy serialized OPENAI_API_KEY slots, never the gateway key.
+            key = openrouter_key()
+            client = OpenAI(api_key=key, base_url=OPENROUTER_BASE_URL,
                             timeout=settings.timeout_seconds, max_retries=0)
         self.client = client
-        self.provenance = {'provider': 'openai', 'model': settings.model, 'role': role,
+        self.provenance = {'provider': 'openrouter', 'model_vendor': 'openai',
+                           'base_url': OPENROUTER_BASE_URL, 'api_model': openrouter_model(settings.model),
+                           'model': settings.model, 'role': role,
                            'reasoning_effort': settings.reasoning_effort, 'transport': 'responses',
-                           'reasoning_mode': 'standard', 'service_tier': 'default',
+                           'pricing_policy': 'reported_gateway_cost_or_conservative_token_rates_v1',
                            'max_output_tokens': settings.max_output_tokens, 'sdk_retries': 0,
                            'timeout_seconds': settings.timeout_seconds,
                            'budget_ledger': str(ledger.path), 'arm': arm}
@@ -82,10 +84,10 @@ class BudgetedOpenAILM:
         started = time.monotonic()
         try:
             response = self.client.responses.create(
-                model=self.settings.model, input=messages,
-                reasoning={'effort': self.settings.reasoning_effort, 'mode': 'standard'},
-                max_output_tokens=self.settings.max_output_tokens, service_tier='default', store=False,
-                prompt_cache_options={'mode': 'explicit'},  # No breakpoints: disable implicit cache writes.
+                model=openrouter_model(self.settings.model), input=messages,
+                reasoning={'effort': self.settings.reasoning_effort},
+                max_output_tokens=self.settings.max_output_tokens, store=False,
+                extra_body={'provider': {'allow_fallbacks': False, 'require_parameters': True}},
             )
         except BaseException as exc:
             self.ledger.unknown(identifier, type(exc).__name__)
@@ -97,16 +99,24 @@ class BudgetedOpenAILM:
         try:
             inp, out = raw['input_tokens'], raw['output_tokens']
             detail = raw.get('input_tokens_details') or {}
-            writes = detail.get('cache_write_tokens', 0)
+            writes = detail.get('cache_write_tokens', 0) or 0
             charge = model_cost(self.settings.model, inp, out, cache_write_tokens=writes)
+            # OpenRouter returns its actual gateway charge in usage.cost. Keep a
+            # conservative token-rate estimate only for compatible legacy receipts.
+            if raw.get('cost') is not None:
+                charge = money(raw['cost'])
             reasoning = (raw.get('output_tokens_details') or {}).get('reasoning_tokens', 0) or 0
             cached = detail.get('cached_tokens', 0) or 0
             if type(reasoning) is not int or not 0 <= reasoning <= out or type(cached) is not int or not 0 <= cached <= inp:
                 raise ValueError('Invalid usage details')
-            if getattr(response, 'service_tier', 'default') not in {None, 'default'}:
+            if getattr(response, 'service_tier', 'default') not in {None, 'default', 'auto'}:
                 raise ValueError('Unexpected paid service tier')
-        except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        except (ValueError, TypeError, KeyError, AttributeError, ArithmeticError) as exc:
             self.ledger.unknown(identifier, 'missing or unpriced response usage')
+            self.call_usage.append({'provider_usage': raw, 'response_id': getattr(response, 'id', None),
+                'service_tier': getattr(response, 'service_tier', None),
+                'error_type': type(exc).__name__, 'error_message': str(exc),
+                'reservation_id': identifier, 'latency_seconds': time.monotonic() - started})
             raise BudgetStop('Cannot reconcile paid usage safely; reservation retained') from exc
         try:
             self.ledger.settle(identifier, charge, {**raw, 'response_id': getattr(response, 'id', None),

@@ -94,7 +94,7 @@ def test_luna_cost_and_transport_use_model_specific_rates(tmp_path):
     lm = BudgetedOpenAILM(RoleSettings('openai', 'gpt-6-luna'), ledger=ledger(tmp_path),
         arm='C', role='reflection', client=fake_client(lambda **kw: calls.append(kw) or response()))
     lm('training feedback')
-    assert calls[0]['model'] == 'gpt-6-luna'
+    assert calls[0]['model'] == 'openai/gpt-6-luna'
     assert calls[0]['reasoning']['effort'] == 'high'
     assert lm.ledger.snapshot()['accounted_usd'] == .00002
 
@@ -106,7 +106,7 @@ def test_gpt6_sol_is_distinct_model_with_approved_pricing(tmp_path):
     lm = BudgetedOpenAILM(RoleSettings('openai', 'gpt-6-sol'), ledger=ledger(tmp_path),
         arm='C', role='reflection', client=fake_client(lambda **kw: calls.append(kw) or response()))
     lm('evidence')
-    assert calls[0]['model'] == 'gpt-6-sol'
+    assert calls[0]['model'] == 'openai/gpt-6-sol'
     assert lm.ledger.snapshot()['accounted_usd'] == .0004
 
 
@@ -116,9 +116,10 @@ def test_transport_uses_role_effort_and_charges_reasoning_once(tmp_path):
         ledger=ledger(tmp_path), arm='D', role='analyst',
         client=fake_client(lambda **kwargs: calls.append(kwargs) or response()))
     assert lm('saved evidence') == '{"action":"finish"}'
-    assert calls[0]['reasoning'] == {'effort': 'medium', 'mode': 'standard'}
-    assert calls[0]['service_tier'] == 'default'
-    assert calls[0]['prompt_cache_options'] == {'mode': 'explicit'}
+    assert calls[0]['reasoning'] == {'effort': 'medium'}
+    assert 'service_tier' not in calls[0]
+    assert 'prompt_cache_options' not in calls[0]
+    assert calls[0]['extra_body']['provider']['allow_fallbacks'] is False
     assert calls[0]['max_output_tokens'] == 16384
     assert lm.total_tokens_out == 20 and lm.total_reasoning_tokens == 10
     assert lm.ledger.snapshot()['accounted_usd'] == .0004
@@ -170,14 +171,16 @@ def test_unknown_model_and_corrupt_ledger_fail_closed(tmp_path):
         ledger(tmp_path)
 
 
-def test_sdk_is_pinned_to_official_endpoint_and_no_hidden_retries(tmp_path, monkeypatch):
+def test_sdk_is_pinned_to_openrouter_and_no_hidden_retries(tmp_path, monkeypatch):
     import openai
     captured = []
-    monkeypatch.setenv('OPENAI_API_KEY', 'fake-test-key')
+    monkeypatch.setenv('OPENAI_API_KEY', 'retired-key-must-not-be-used')
+    monkeypatch.setenv('OPENROUTER_API_KEY', 'fake-openrouter-key')
     monkeypatch.setenv('OPENAI_BASE_URL', 'http://must-not-be-used.invalid')
     monkeypatch.setattr(openai, 'OpenAI', lambda **kwargs: captured.append(kwargs) or fake_client(None))
     BudgetedOpenAILM(RoleSettings('openai', 'gpt-6.1-sol'), ledger=ledger(tmp_path), arm='B', role='analyst')
-    assert captured[0]['base_url'] == 'https://api.openai.com/v1'
+    assert captured[0]['base_url'] == 'https://openrouter.ai/api/v1'
+    assert captured[0]['api_key'] == 'fake-openrouter-key'
     assert captured[0]['max_retries'] == 0
     assert ledger(tmp_path).snapshot()['accounted_usd'] == 0
 

@@ -6,6 +6,8 @@
 
 The benchmark contains 32,403 queries drawn from 72,545 studies. Use the mapping to reconstruct the reference assignments after hiding each incoming publication. The parser is needed only for building a corpus from saved review pages.
 
+[Evaluation implementation](thesis/benchmark/IMPLEMENTATION.md) · [Thesis PDF](latex/build/main.pdf)
+
 ## Pipeline
 
 This repository builds study-publication datasets from Cochrane review HTML. It keeps only included studies, deduplicates PubMed publications and studies, enriches publication metadata, augments eligible studies with WHO TrialSearch pages, and then selects MeSH categories. OpenAlex and downloaded-PDF coverage are computed independently of dataset membership.
@@ -29,8 +31,7 @@ reflector input/output examples.
 The current manager and comparison subagent use the chair-hosted Gemma model
 through LangChain's OpenAI-compatible Chat Completions transport. Set
 `GEMMA_API_KEY`, `GEMMA_BASE_URL`, `MATCHER_LLM_PROVIDER=openai_compatible`, and
-`MATCHER_LLM_MODEL` in the ignored `.env`. OpenAI remains the embedding provider,
-so `OPENAI_API_KEY` is still required only when a new index must be embedded.
+`MATCHER_LLM_MODEL` in the ignored `.env`. The matcher routes embedding requests through OpenRouter. Set `OPENROUTER_API_KEY` when generating vectors.
 The configured `reasoning_effort` is forwarded to both the OpenAI-compatible
 Gemma transport and the native OpenAI transport, allowing model comparisons to
 use the same reasoning mode.
@@ -170,6 +171,8 @@ Regenerate final exports and statistics from verified upstream checkpoints:
 .venv/bin/python main.py stats --config pipeline.toml
 .venv/bin/python main.py visualize --config pipeline.toml
 ```
+
+[Evaluation implementation](thesis/benchmark/IMPLEMENTATION.md) · [Thesis PDF](latex/build/main.pdf)
 
 ## Pipeline
 

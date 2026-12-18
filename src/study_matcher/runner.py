@@ -107,6 +107,7 @@ def _run_provenance_manifest(
     run_id: str,
     manager_prompt: str,
     comparison_prompt: str,
+    capture_raw: bool = False,
 ) -> dict[str, Any]:
     root = config.config_path.parent
     manager_prompt = effective_manager_prompt(config, manager_prompt)
@@ -133,6 +134,7 @@ def _run_provenance_manifest(
             "source": config.dataset.source,
         },
         "trace_schema_version": TRACE_SCHEMA_VERSION,
+        "measurement_format": "matcher-raw-capture-v1" if capture_raw else "legacy-observable-trace",
         "config_hash": config.config_hash,
         "git": _git_state(root),
         "dependencies": _dependency_versions(),
@@ -226,6 +228,7 @@ def _initialize_run_provenance(
     *,
     manager_prompt: str,
     comparison_prompt: str,
+    capture_raw: bool = False,
 ) -> None:
     path = run_dir / "provenance_manifest.json"
     current = _run_provenance_manifest(
@@ -233,6 +236,7 @@ def _initialize_run_provenance(
         run_id=run_id,
         manager_prompt=manager_prompt,
         comparison_prompt=comparison_prompt,
+        capture_raw=capture_raw,
     )
     if path.is_file():
         existing = read_json(path)
@@ -244,6 +248,10 @@ def _initialize_run_provenance(
             raise ValueError("Cannot resume matcher run after matcher source code changed")
         if existing.get("prompts") != current["prompts"]:
             raise ValueError("Cannot resume matcher run with different prompts")
+        if existing.get('measurement_format','legacy-observable-trace')!=current['measurement_format']:
+            raise ValueError('Cannot mix raw-capture formats in one matcher run')
+        if capture_raw and existing.get('dependencies')!=current['dependencies']:
+            raise ValueError('Cannot resume raw-capture run after dependency versions changed')
         return
     write_json(path, current)
 
@@ -258,6 +266,7 @@ def run_sample(
     query_ids: set[str] | None = None,
     manager_prompt: str = MANAGER_PROMPT,
     comparison_prompt: str = COMPARISON_PROMPT,
+    capture_raw: bool = False,
 ) -> dict[str, Any]:
     if config.agent.comparison_mode == "pairwise":
         from .pairwise_contract import PAIRWISE_PROMPT, PAIRWISE_MANAGER_PROMPT
@@ -289,6 +298,7 @@ def run_sample(
         active_run_id,
         manager_prompt=manager_prompt,
         comparison_prompt=comparison_prompt,
+        capture_raw=capture_raw,
     )
     predictions_path = run_dir / "predictions.jsonl"
     traces_path = run_dir / "traces.jsonl"
@@ -314,16 +324,20 @@ def run_sample(
     ) -> tuple[int, dict[str, Any], dict[str, Any]]:
         index, query = task
         publication = publications[str(query["query_publication_id"])]
-        result = run_query(
-            config,
-            publication,
-            studies,
-            publications,
-            store,
-            model=chat_model,
-            manager_prompt=manager_prompt,
-            comparison_prompt=comparison_prompt,
-        )
+        def invoke():
+            return run_query(config,publication,studies,publications,store,model=chat_model,
+                manager_prompt=manager_prompt,comparison_prompt=comparison_prompt)
+        if capture_raw:
+            from .execution_capture import recording_case,replay_completed_case,finish_case
+            identity={'run_id':active_run_id,'query_id':query['query_id'],'query_publication_id':query['query_publication_id'],
+                'config_hash':config.config_hash,'manager_sha256':sha256_text(manager_prompt),
+                'comparison_sha256':sha256_text(comparison_prompt)}
+            result=replay_completed_case(run_dir,identity)
+            if result is None:
+                with recording_case(run_dir,identity) as capture:
+                    result=finish_case(capture,invoke())
+        else:
+            result=invoke()
         return index, query, result
 
     executor: ThreadPoolExecutor | None = None

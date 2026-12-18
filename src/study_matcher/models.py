@@ -9,9 +9,9 @@ class MatchExistingDecision(BaseModel):
     """Conclude that the publication belongs to one discovered study."""
 
     decision: Literal["match_existing"] = "match_existing"
-    matched_study_id: str
-    evidence_publication_ids: list[str] = Field(default_factory=list)
-    reason_codes: list[str] = Field(default_factory=list)
+    matched_study_id: str = Field(description="The exact ID of the existing study supported by the visible evidence.")
+    evidence_publication_ids: list[str] = Field(default_factory=list, description="Exact visible publication IDs supporting the decision.")
+    reason_codes: list[str] = Field(default_factory=list, description="Concise reasons for the decision.")
 
     @model_validator(mode="after")
     def validate_study_id(self) -> "MatchExistingDecision":
@@ -24,8 +24,8 @@ class CreateNewDecision(BaseModel):
     """Conclude that the publication requires creation of a new study."""
 
     decision: Literal["create_new"] = "create_new"
-    evidence_publication_ids: list[str] = Field(default_factory=list)
-    reason_codes: list[str] = Field(default_factory=list)
+    evidence_publication_ids: list[str] = Field(default_factory=list, description="Exact visible publication IDs supporting the decision, if available.")
+    reason_codes: list[str] = Field(default_factory=list, description="Concise reasons for creating a new study record.")
 
 
 MatchDecision = MatchExistingDecision | CreateNewDecision
@@ -64,12 +64,12 @@ class CandidateComparison(BaseModel):
 class StudyVerification(BaseModel):
     """One publication versus one study; false includes unsupported identity."""
     model_config = ConfigDict(extra="forbid")
-    same_study: StrictBool
-    insufficient_evidence: StrictBool
-    rationale: str = Field(min_length=1)
-    supporting_evidence: list[str]
-    conflicting_evidence: list[str]
-    evidence_publication_ids: list[str]
+    same_study: StrictBool = Field(description="True only when specific supporting identity evidence establishes the same underlying study.")
+    insufficient_evidence: StrictBool = Field(description="True when identity remains unresolved. A false same_study with this flag true means uncertainty, not an established mismatch. An explicit mismatch needs substantive conflicting evidence.")
+    rationale: str = Field(min_length=1, description="Explain the assessment using supplied or tool-returned evidence, distinguishing supported facts from unknowns. Do not invent facts or explanations for discrepancies.")
+    supporting_evidence: list[str] = Field(description="Specific evidence supporting shared study identity; empty if none is established.")
+    conflicting_evidence: list[str] = Field(description="Substantive evidence against shared study identity; missing information alone is not conflicting evidence.")
+    evidence_publication_ids: list[str] = Field(description="Exact supplied IDs of the incoming or candidate publications supporting the evidence claims. Do not invent citations.")
 
     @model_validator(mode="after")
     def coherent_decision(self):

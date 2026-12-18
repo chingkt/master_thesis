@@ -11,6 +11,10 @@ from typing import Any
 from .io import canonical_json, sha256_text, write_json, write_text
 from .optimization_candidate import candidate_hash, component_hashes, unwrap_gepa_candidate
 from .optimization_analysis import _json_response
+from .optimization_feedback import MAIN_FEEDBACK_FORMAT, MAIN_FEEDBACK_CONTEXT, main_feedback_behavior
+
+REFLECTION_REQUEST_FORMAT = "study-matcher-reflection-explicit-boundaries-v2"
+MAIN_PROMPT_QUALITY_POLICY = "cosmetic_duplicate_identifier_and_optimizer_scaffolding_checks_v2"
 
 
 def parse_reflection_response(raw: str) -> tuple[dict[str, Any], list[str]]:
@@ -34,7 +38,7 @@ def _append(path: Path, value: dict[str, Any]) -> None:
         stream.flush()
 
 
-def proposal_quality(parent: str, replacement: str, evidence: str = "") -> dict[str, Any]:
+def proposal_quality(parent: str, replacement: str, evidence: str = "", *, reject_optimizer_scaffolding: bool = False) -> dict[str, Any]:
     """Conservative checks: never reject a meaningful edit just for high similarity."""
     tokens = lambda text: re.findall(r"\w+|[^\w\s]", text)
     before, after = tokens(parent), tokens(replacement)
@@ -56,16 +60,31 @@ def proposal_quality(parent: str, replacement: str, evidence: str = "") -> dict[
         reasons.append("copied_case_identifiers")
     if "create_existing" in replacement and "create_existing" not in parent:
         reasons.append("invalid_decision_name")
+    scaffolding = []
+    if reject_optimizer_scaffolding:
+        signatures = {
+            "optimizer_section_heading": r"(?im)^\s*(?:FEEDBACK CONTRACT|OBSERVED MINIBATCH BEHAVIOR|TRAINING FEEDBACK|OTHER FIXED PROMPTS|CURRENT PROMPT|END CURRENT PROMPT)\s*:?\s*$",
+            "optimizer_feedback_format": r"main-agent-feedback-deduplicated-v\d+",
+            "optimizer_prompt_pointer": r"request:/prompts/(?:manager|comparison)",
+            "optimizer_case_pointer": r"\#/task_visible/",
+        }
+        scaffolding = [name for name, pattern in signatures.items() if re.search(pattern, replacement)]
+        if scaffolding:
+            reasons.append("copied_optimizer_scaffolding")
     return {"passed": not reasons, "reasons": reasons, "token_similarity": matcher.ratio(),
-            "changed_tokens": sum(len(a) + len(b) for a, b in edits), "copied_identifiers": copied}
+            "changed_tokens": sum(len(a) + len(b) for a, b in edits), "copied_identifiers": copied,
+            "optimizer_scaffolding_signatures": scaffolding}
 
 
 class RecordedReflection:
     """One reflection call generates both a hypothesis and the replacement prompt."""
 
-    def __init__(self, lm: Any, context: dict[str, Any], run_dir: Path, *, analyst: Any = None) -> None:
+    def __init__(self, lm: Any, context: dict[str, Any], run_dir: Path, *, analyst: Any = None, render_only: bool = False) -> None:
+        if render_only and analyst is not None:
+            raise ValueError("Render-only checks must not invoke an analyst")
         self.lm, self.context, self.run_dir = lm, context, run_dir
         self.analyst = analyst
+        self.render_only = render_only
         self.proposal_count = 0
         self.seen_replacements: set[tuple[str, str, str]] = set()
 
@@ -100,13 +119,31 @@ class RecordedReflection:
             if not self.context.get("comparison_enabled", True):
                 role_guidance = "Improve the manager's search, direct evidence comparison, and final decision behavior. The comparison subagent is disabled. "
             feedback_rows = reflective_dataset.get(name, [])
+            formats = {row.get("format") for row in feedback_rows}
+            if any(isinstance(fmt, str) and fmt.startswith("main-agent-feedback-") and fmt != MAIN_FEEDBACK_FORMAT for fmt in formats):
+                raise ValueError("Cannot mix or reuse old main-agent feedback versions; use the matching implementation for historical runs")
+            complete = MAIN_FEEDBACK_FORMAT in formats
+            if complete:
+                if formats != {MAIN_FEEDBACK_FORMAT}:
+                    raise ValueError("Cannot mix main-agent feedback versions in one request")
+                parent_hash = candidate_hash(unwrap_gepa_candidate(candidate))
+                for row in feedback_rows:
+                    if row["identity"]["candidate_sha256"] != parent_hash:
+                        raise ValueError("Reflection feedback belongs to a different parent")
+                    expected = component_hashes(unwrap_gepa_candidate(candidate))
+                    if row["identity"]["component_sha256"] != expected:
+                        raise ValueError("Reflection feedback component hashes differ")
+                # Resolve references only for derived counters; do not repeat the view in context.
+                behavior_rows = [{**row, "behavior": main_feedback_behavior(row)} for row in feedback_rows]
+            else:
+                behavior_rows = feedback_rows
             observations = {
                 "case_count": len(feedback_rows),
                 "outcomes": dict(Counter(row.get("outcome", "unknown") for row in feedback_rows)),
                 "failure_causes": dict(Counter(row.get("failure_cause") or "correct" for row in feedback_rows)),
-                "uncalled_reachable_routes": dict(Counter(route for row in feedback_rows if row.get("outcome") != "correct" and not (row.get("behavior") or {}).get("target_disclosed") for route in (row.get("behavior") or {}).get("reachable_target_routes_not_called", {}))),
-                "insufficient_depth_routes": dict(Counter(route for row in feedback_rows if row.get("outcome") != "correct" and not (row.get("behavior") or {}).get("target_disclosed") for route in (row.get("behavior") or {}).get("target_routes_stopped_too_early", {}))),
-                "interpretation": "Current training minibatch only. Use case evidence to explain these behaviors; do not reward tool counts or mandate a fixed route order.",
+                "uncalled_reachable_routes": dict(Counter(route for row in behavior_rows if row.get("outcome") != "correct" and not (row.get("behavior") or {}).get("target_disclosed") for route in (row.get("behavior") or {}).get("reachable_target_routes_not_called", {}))),
+                "insufficient_depth_routes": dict(Counter(route for row in behavior_rows if row.get("outcome") != "correct" and not (row.get("behavior") or {}).get("target_disclosed") for route in (row.get("behavior") or {}).get("target_routes_stopped_too_early", {}))),
+                "interpretation": "Derived counts from current training minibatch only. Use case evidence to explain these behaviors; do not reward tool counts or mandate a fixed route order.",
             }
             analysis = self.analyst.analyze(
                 candidate, candidate_hash(unwrap_gepa_candidate(candidate)), self.proposal_count,
@@ -126,9 +163,16 @@ class RecordedReflection:
                 "the label uncertain/disputed, do not use that case to justify a general rule.\n\n"
                 "The deployed matcher MUST still be allowed to output tool-visible study/publication IDs as required by its schema. "
                 "Do not copy the optimizer's prohibition on memorizing training IDs into a blanket ban on IDs in matcher outputs.\n\n"
+                "EDITING BOUNDARY: Only the text between CURRENT PROMPT and END CURRENT PROMPT is the editable deployed prompt. "
+                "All other sections are instructions or diagnostics for you, the reflector. "
+                "Do not include these boundary markers, FEEDBACK CONTRACT, training feedback, its $ref/$json schema, "
+                "CASE_ID alias rules, audit documentation or optimizer format identifiers in the replacement prompt. "
+                "Keep the task's clinical evidence rules, full-text workflow and tool interface constraints.\n\n"
                 f"CONTEXT\n{canonical_json(self.context)}\n\n"
                 f"OTHER FIXED PROMPTS\n{canonical_json({k: v for k, v in candidate.items() if k != name})}\n\n"
-                f"CURRENT PROMPT\n{candidate[name]}\n\n"
+                + (f"FEEDBACK CONTRACT\n{canonical_json(MAIN_FEEDBACK_CONTEXT)}\n\n" if complete else "")
+                + f"CURRENT PROMPT\n{candidate[name]}\nEND CURRENT PROMPT\n\n"
+                +
                 f"OBSERVED MINIBATCH BEHAVIOR\n{canonical_json(observations)}\n\n"
                 + ("SEPARATE TRAINING ARTIFACT ANALYSIS\n"
                    "This report covers observed training cases for the exact parent version, not just this minibatch. "
@@ -144,8 +188,24 @@ class RecordedReflection:
                 "The prompt field is the COMPLETE replacement prompt. The other fields are "
                 "a concise experiment hypothesis, not instructions to put in the deployed prompt."
             )
+            request_path = self.run_dir / "reflection_requests" / f"{self.proposal_count:03d}.json"
+            write_json(request_path, {"format": MAIN_FEEDBACK_FORMAT if complete else "legacy",
+                "request_format": REFLECTION_REQUEST_FORMAT,
+                "component": component, "parent_sha256": candidate_hash(unwrap_gepa_candidate(candidate)),
+                "case_count": len(feedback_rows), "request_chars": len(prompt),
+                "training_feedback_chars": len(canonical_json(feedback_rows)),
+                "request": prompt, "size_policy": "measurement_only; no truncation or case dropping"})
+            if self.render_only:
+                return prompt
             usage_start = len(getattr(self.lm, "call_usage", []))
-            raw = self.lm(prompt)
+            try:
+                raw = self.lm(prompt)
+            except Exception as exc:
+                write_json(request_path.with_name(request_path.stem + ".error.json"), {
+                    "error_type": type(exc).__name__, "error": str(exc),
+                    "request_chars": len(prompt), "http_status": getattr(exc, "status_code", None),
+                    "reflection_model_usage": list(getattr(self.lm, "call_usage", []))[usage_start:]})
+                raise
             error = None
             normalizations = []
             quality = None
@@ -154,7 +214,8 @@ class RecordedReflection:
                 fields = ("failure_pattern", "proposed_change", "expected_effect", "regression_risk", "preserve", "prompt")
                 replacement = payload["prompt"].strip()
                 hypothesis = {k: payload[k] for k in fields if k != "prompt"}
-                quality = proposal_quality(candidate[name], replacement, canonical_json(feedback_rows) + canonical_json(analysis))
+                quality = proposal_quality(candidate[name], replacement, canonical_json(feedback_rows) + canonical_json(analysis),
+                    reject_optimizer_scaffolding=complete and component == "manager")
                 # A component prompt can legitimately recur with a different fixed
                 # partner during alternating optimization, so key by partner too.
                 seen_key = (name, canonical_json({k: v for k, v in candidate.items() if k != name}), " ".join(replacement.split()))

@@ -1,14 +1,388 @@
-"""Bounded, training-only evidence for prompt reflection (never matcher inputs)."""
+"""Training-only evidence for prompt reflection (never matcher inputs)."""
 from __future__ import annotations
 
 import json
 import re
+import ast
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Sequence
+from functools import lru_cache
 
 from .config import MatcherConfig
-from .io import canonical_json, read_jsonl
+from .io import canonical_json, read_jsonl, sha256_text
+
+
+LEGACY_MAIN_FEEDBACK_FORMAT = "main-agent-feedback-deduplicated-v1"
+MAIN_FEEDBACK_FORMAT = "main-agent-feedback-deduplicated-v2"
+MAIN_FEEDBACK_CONTEXT = {
+    "format": MAIN_FEEDBACK_FORMAT,
+    "references": "Case-local JSON Pointer $ref links refer to an earlier canonical value in the same case. request:/prompts/manager and request:/prompts/comparison refer to the exact prompts under CURRENT PROMPT and OTHER FIXED PROMPTS, according to the component being updated. Resolve links as complete values, not omitted evidence.",
+    "visibility": "task_visible contains what the matcher actually received or emitted; reference_only is post-task diagnostic evidence unavailable to the deployed matcher. Reachability is not identity proof.",
+    "execution": "All saved observable events remain in recorded order, including requests, results, rationales, checks, retries and errors. Unrecorded internal reasoning is unavailable. Routine transport/accounting metadata remains in raw audit artifacts.",
+    "json_strings": "A $json wrapper represents a runtime string containing JSON, shown as an object to avoid escaping and share duplicate evidence. It preserves the same parsed content; exact original serialization remains in the receipt.",
+    "diagnosis": "Failure categories are automatic diagnoses unless an explicit reviewed note says otherwise; they are hypotheses to check against evidence. Historical categories do not establish the current component's fault.",
+    "retrieval_audit": "Counterfactual audit searches are not searches the main agent performed. Complete ranked lists remain in raw artifacts; model feedback retains reference/encountered-study entries and deterministic reference search checks. A null route rank means not found within the recorded audit depth, or unavailable as explicitly marked, never proof of absence from the corpus. Merged ranks and individual route ranks are different rankings.",
+    "identifiers": "CASE_ID aliases preserve case-local identity and citations; do not memorize them. The deployed matcher must still output actual tool-visible IDs.",
+}
+
+
+@lru_cache(maxsize=32)
+def _identifier_pattern(identifiers):
+    # Factor common prefixes (thousands of bibliographic_report:/study: IDs).
+    # A flat alternation rescans the same prefix at every occurrence in long traces.
+    trie = {}
+    for identifier in identifiers:
+        node = trie
+        for char in identifier:
+            node = node.setdefault(char, {})
+        node[None] = {}
+    def emit(node):
+        branches = [re.escape(char) + emit(child) for char, child in sorted(
+            ((k, v) for k, v in node.items() if k is not None), key=lambda item: item[0])]
+        if None in node:
+            branches.append("")  # Longest identifier wins when one is a prefix.
+        return branches[0] if len(branches) == 1 else "(?:" + "|".join(branches) + ")"
+    return re.compile(emit(trie), re.IGNORECASE) if identifiers else None
+
+
+def _alias_feedback(value, identifiers):
+    """Existing case-local identifier protection, applied once to the whole object."""
+    encoded = canonical_json(value)
+    identifiers = tuple(sorted({s for s in identifiers if s}, key=lambda s: (-len(s), s)))
+    aliases = {}
+    if identifiers:
+        pattern = _identifier_pattern(identifiers)
+        def replace(match):
+            key = match.group().casefold()
+            if key not in aliases:
+                number = len(aliases) + 1
+                while f"CASE_ID_{number}" in encoded or f"CASE_ID_{number}" in aliases.values():
+                    number += 1
+                aliases[key] = f"CASE_ID_{number}"
+            return aliases[key]
+        encoded = pattern.sub(replace, encoded)
+    return json.loads(encoded), aliases
+
+
+def main_retrieval_diagnostics(query, result, audit):
+    """Select relevant audit rows; derive reference checks from actual saved searches.
+
+    This never removes task-visible results. Audit route ranks are independent of
+    the agent's chosen routes, pages and top_k. Missing evidence stays unknown.
+    """
+    from .failure_analysis import normalize_trace
+    target = query.get("expected_study_id")
+    target = str(target) if target is not None else None
+    normalized = normalize_trace(result, expected_study_id=target)
+    relevant = set(normalized["disclosed_study_ids"]) | set(normalized["inspected_study_ids"]) | set(normalized["comparison_study_ids"])
+    selected = (result.get("decision") or {}).get("matched_study_id")
+    if selected is not None:
+        relevant.add(str(selected))
+    if target is not None:
+        relevant.add(target)
+    occurrences, searches = [], []
+    route_for_tool = {"search_semantic_candidates": "dense", "search_lexical_candidates": "lexical",
+                      "search_identifier_candidates": "identifier", "search_participant_candidates": "aspect_participants",
+                      "search_intervention_candidates": "aspect_intervention", "search_condition_candidates": "aspect_condition",
+                      "search_outcome_candidates": "aspect_outcome"}
+    for event in (result.get("provenance") or {}).get("events") or []:
+        details = event.get("details") or {}
+        tool = details.get("tool", "")
+        if event.get("event_type") != "tool_execution" or not tool.startswith("search_"):
+            continue
+        rows = details.get("result")
+        if isinstance(rows, dict):
+            rows = rows.get("candidates")
+        rows_available = isinstance(rows, list)
+        args, diagnostics = details.get("arguments") or {}, details.get("diagnostics") or {}
+        entry = {"sequence": event.get("sequence"), "tool": tool,
+                 "route": diagnostics.get("route") or route_for_tool.get(tool),
+                 "requested_page": args.get("page", 1), "requested_top_k": args.get("top_k"),
+                 "results_recorded": rows_available,
+                 "error": diagnostics.get("error"),
+                 "reference_present": (any(str(row.get("study_id")) == target for row in rows)
+                                       if rows_available and target is not None else None)}
+        searches.append(entry)
+        for position, row in enumerate(rows if rows_available else [], 1):
+            # Also handles legacy result envelopes not normalized by normalize_trace.
+            if row.get("study_id") is not None:
+                relevant.add(str(row["study_id"]))
+            if target is not None and str(row.get("study_id")) == target:
+                occurrences.append({"sequence": entry["sequence"], "route": entry["route"],
+                                    "page": entry["requested_page"], "position_in_response": position,
+                                    "reported_rank": row.get("rank"), "reported_score": row.get("score")})
+    ranked = (audit or {}).get("ranked_candidates")
+    ranked_available = isinstance(ranked, list)
+    target_row = next((r for r in ranked or [] if target is not None and str(r.get("study_id")) == target), None)
+    route_summary = {}
+    attempted = ((audit or {}).get("retrieval_diagnostics") or {}).get("routes_attempted") or []
+    route_ranks = (target_row or {}).get("route_ranks") or {}
+    for route in sorted(set(attempted) | set(route_ranks)):
+        rank = route_ranks.get(route)
+        route_summary[route] = {"status": "found" if rank is not None else
+                               ("not_found_within_audit_depth" if ranked_available and route in attempted else "unavailable"),
+                               "rank": rank, "score": ((target_row or {}).get("route_scores") or {}).get(route),
+                               "audit_top_k": (audit or {}).get("audit_top_k")}
+    target_checks = {"reference_study_id": target,
+                     "applicable": target is not None,
+                     "actual_search_results_status": "not_applicable" if target is None else
+                     ("found" if occurrences else "not_found_in_recorded_results" if searches and all(s["results_recorded"] for s in searches) else "incomplete_or_no_recorded_search_results"),
+                     "actual_search_checks": searches, "reference_occurrences": occurrences,
+                     "reference_inspected": normalized["target_inspected"],
+                     "reference_comparison_attempted": normalized["target_comparison_attempted"],
+                     "audit_status": "not_applicable" if target is None else
+                     ("found" if target_row else "not_found_within_audit_depth" if ranked_available else "unavailable"),
+                     "audit_merged_rank": (target_row or {}).get("rank"),
+                     "audit_reference_by_route": route_summary if target is not None else {}}
+    if audit is None:
+        return None, target_checks
+    retained = [row for row in ranked or [] if str(row.get("study_id")) in relevant]
+    compact = {k: v for k, v in audit.items() if k != "ranked_candidates"}
+    compact.update(relevant_candidates=retained,
+                   candidate_selection={"policy": "reference_or_actual_disclosed_inspected_compared_selected_studies",
+                                        "original_count": len(ranked) if ranked_available else None,
+                                        "retained_count": len(retained),
+                                        "omitted_count": len(ranked) - len(retained) if ranked_available else None,
+                                        "complete_rankings_location": "split retrieval_audit.jsonl in the source optimization dataset; source hash in the external projection receipt"})
+    return compact, target_checks
+
+
+def complete_main_feedback(record, trace, *, context, max_depth, reviewed_note=None, feedback_format=MAIN_FEEDBACK_FORMAT):
+    """Build complete observable evidence from one exact training evaluation."""
+    if record.get("split") != "train":
+        raise ValueError("Only training records may enter main-agent reflection")
+    if not isinstance(trace, dict) or "query" not in trace or "result" not in trace:
+        raise ValueError("A saved execution trace is required")
+    query, result = trace["query"], trace["result"]
+    if (record["candidate_sha256"] != trace["candidate_sha256"]
+            or record["query_id"] != query["query_id"]
+            or record.get("evaluation_phase") != trace.get("evaluation_phase")):
+        raise ValueError("Feedback record/trace evaluation identity mismatch")
+    if str(record.get("example_id")) != "train:" + str(query["query_id"]):
+        raise ValueError("Expected exact training example identity")
+    events = (result.get("provenance") or {}).get("events") or []
+    inputs = [e.get("details", {}).get("publication") for e in events if e.get("event_type") == "input_received"]
+    publication = next((p for p in inputs if p is not None), None)
+    # A source profile is not proof of the actual input when an older trace lacks it.
+    input_source = "recorded_input_received"
+    fallback_profile = None
+    if publication is None:
+        fallback_profile = context["publications"][str(query["query_publication_id"])]
+        input_source = "unavailable; no input_received event was recorded; source profile is reference_only"
+    target = context["studies"].get(str(query.get("expected_study_id")), {})
+    companions = [context["publications"][str(pid)] for pid in target.get("publication_ids", [])
+                  if str(pid) != str(query["query_publication_id"]) and str(pid) in context["publications"]]
+    diagnosis = {k: v for k, v in record["diagnosis"].items() if k != "evidence"}
+    feedback = {
+        "format": feedback_format, "split": "train",
+        "identity": {k: record[k] for k in ("candidate_sha256", "component_sha256", "example_id", "query_id", "evaluation_phase", "trace_path")},
+        "score": record["score"], "outcome": record["diagnosis"]["outcome"],
+        "failure_cause": record["diagnosis"].get("primary_cause"),
+        "failure_subtype": record["diagnosis"].get("subtype"),
+        "behavior": behavior_feedback(record["diagnosis"], result, max_depth),
+        "task_visible": {"query_publication": publication, "input_source": input_source,
+                         "final_decision": result.get("decision"),
+                         "status": result.get("status"), "error": result.get("error"),
+                         "events": events,
+                         "additional_result_fields": {k: v for k, v in result.items() if k not in {"decision", "status", "error", "provenance", "latency_seconds", "token_usage", "tool_usage"}},
+                         "additional_provenance": {k: v for k, v in (result.get("provenance") or {}).items() if k not in {"events", "final_evidence_coverage"}},
+                         "final_evidence_coverage": (result.get("provenance") or {}).get("final_evidence_coverage")},
+        "reference_only": {"reference_answer": {"decision": query["expected_decision"], "study_id": query.get("expected_study_id")},
+                           "diagnosis": diagnosis, "audit_evidence": record["diagnosis"].get("evidence"),
+                           "reference_companion_publications": companions, "reviewed_note": reviewed_note,
+                           "source_query_profile_if_input_unavailable": fallback_profile,
+                           "index_audit": (context.get("index") or {}).get(query["query_id"]),
+                           "retrieval_audit": (context.get("retrieval") or {}).get(query["query_id"])},
+    }
+    if feedback_format == MAIN_FEEDBACK_FORMAT:
+        compact, checks = main_retrieval_diagnostics(query, result, feedback["reference_only"]["retrieval_audit"])
+        feedback["reference_only"].update(retrieval_audit=compact, reference_search_checks=checks)
+    return feedback
+
+
+def project_main_feedback(record, trace, *, context, max_depth, forbidden_identifiers=(), reviewed_note=None):
+    """Deduplicate complete task evidence and explicitly selected reference audits.
+
+    Unencountered, non-reference audit rows are omitted by the v2 policy; raw
+    audits remain outside model context and are hash-bound in the receipt.
+    """
+    full = complete_main_feedback(record, trace, context=context, max_depth=max_depth, reviewed_note=reviewed_note)
+    protected, aliases = _alias_feedback(full, forbidden_identifiers)
+    references, replacements, removed, json_strings = {}, [], [], []
+    shared_prompts = {}
+    for component, ref, field in [("manager", "request:/prompts/manager", "manager_prompt"),
+                                   ("comparison", "request:/prompts/comparison", "comparison_prompt")]:
+        text = trace.get(field)
+        if text and sha256_text(text) == record["component_sha256"].get(component):
+            protected_text, prompt_aliases = _alias_feedback(text, forbidden_identifiers)
+            if not prompt_aliases:
+                references[canonical_json(protected_text)] = ref
+                shared_prompts[ref] = text
+
+    def pointer(path, key):
+        return path + "/" + str(key).replace("~", "~0").replace("/", "~1")
+
+    def walk(value, path):
+        if isinstance(value, str) and path.startswith("#/task_visible/") and path.rsplit("/", 1)[-1] in {"output", "arguments", "content"}:
+            try:
+                parsed = json.loads(value)
+            except (ValueError, TypeError):
+                parsed = None
+            if isinstance(parsed, (dict, list)):
+                json_strings.append({"path": path, "original": value})
+                return {"$json": walk(parsed, path + "/$json")}
+        key = canonical_json(value)
+        eligible = (isinstance(value, (dict, list)) and bool(value)) or (isinstance(value, str) and len(value) >= 80)
+        if eligible and key in references:
+            ref = references[key]
+            replacements.append({"path": path, "ref": ref, "sha256": sha256_text(key), "original_chars": len(key)})
+            return {"$ref": ref}
+        if isinstance(value, dict):
+            out = {}
+            for name, item in value.items():
+                child = pointer(path, name)
+                runtime = path.startswith("#/task_visible/") and (path.endswith("/details") or
+                    re.search(r"/(manager_observable_model_steps|observable_model_steps|tool_calls|structured_output_calls)/\d+$", path))
+                if runtime and name in {"message_id", "tool_call_id", "system_fingerprint", "provider", "token_usage", "usage", "effective_prompt_sha256"}:
+                    removed.append({"path": child, "value": item, "reason": "transport_or_accounting_metadata"})
+                else:
+                    out[name] = walk(item, child)
+        elif isinstance(value, list):
+            out = [walk(item, pointer(path, i)) for i, item in enumerate(value)]
+        else:
+            out = value
+        if eligible:
+            references.setdefault(key, path)
+        return out
+
+    # Visibility order matters: task events must not depend on reference-only evidence.
+    ordered = {k: protected[k] for k in ("format", "split", "identity", "score", "outcome", "failure_cause", "failure_subtype", "task_visible", "behavior", "reference_only")}
+    projected = walk(ordered, "#")
+    receipt = {"format": MAIN_FEEDBACK_FORMAT, "source_record_sha256": sha256_text(canonical_json(_main_source_record(record))),
+               "source_trace_sha256": sha256_text(canonical_json(trace)),
+               "source_identity": full["identity"], "identifier_aliases": aliases,
+               "protected_full_sha256": sha256_text(canonical_json(protected)),
+               "projected_sha256": sha256_text(canonical_json(projected)),
+               "original_case_chars": len(canonical_json(full)), "protected_case_chars": len(canonical_json(protected)),
+               "projected_case_chars": len(canonical_json(projected)),
+               "recorded_event_count": len(full["task_visible"]["events"]),
+               "replacements": replacements, "removed_fields": removed, "json_strings": json_strings, "truncated": False}
+    receipt["shared_prompts"] = shared_prompts
+    raw_audit = (context.get("retrieval") or {}).get(record["query_id"])
+    receipt["retrieval_audit_selection"] = {
+        "raw_audit_sha256": sha256_text(canonical_json(raw_audit)),
+        "policy": "Select reference and actually encountered candidates; preserve all task-visible results",
+        "counts": (full["reference_only"]["retrieval_audit"] or {}).get("candidate_selection"),
+        "task_visible_evidence_truncated": False,
+    }
+    return projected, receipt
+
+
+def verify_main_projection(record, trace, case, receipt, *, context, max_depth, reviewed_note=None):
+    """Reconstruct policy-selected evidence; bind complete raw audit sources too."""
+    from copy import deepcopy
+    if receipt["source_record_sha256"] != sha256_text(canonical_json(_main_source_record(record))) or receipt["source_trace_sha256"] != sha256_text(canonical_json(trace)):
+        raise ValueError("Projection source hash mismatch")
+    if receipt["projected_sha256"] != sha256_text(canonical_json(case)):
+        raise ValueError("Projection content changed")
+    feedback_format = receipt.get("format")
+    if feedback_format not in {MAIN_FEEDBACK_FORMAT, LEGACY_MAIN_FEEDBACK_FORMAT}:
+        raise ValueError("Unsupported feedback projection format")
+    full = complete_main_feedback(record, trace, context=context, max_depth=max_depth, reviewed_note=reviewed_note,
+                                  feedback_format=feedback_format)
+    if feedback_format == MAIN_FEEDBACK_FORMAT:
+        raw_audit = (context.get("retrieval") or {}).get(record["query_id"])
+        if receipt.get("retrieval_audit_selection", {}).get("raw_audit_sha256") != sha256_text(canonical_json(raw_audit)):
+            raise ValueError("Retrieval audit source changed")
+    for ref, text in receipt.get("shared_prompts", {}).items():
+        component = ref.rsplit("/", 1)[-1]
+        if text != trace.get(component + "_prompt") or sha256_text(text) != record["component_sha256"].get(component):
+            raise ValueError("Shared prompt differs from execution")
+    protected, aliases = _alias_feedback(full, receipt["identifier_aliases"])
+    if aliases != receipt["identifier_aliases"]:
+        raise ValueError("Identifier protection mismatch")
+    reconstructed = deepcopy(case)
+    def parts(path):
+        if not path.startswith("#/"):
+            raise ValueError("Expected a case-local reference")
+        return [s.replace("~1", "/").replace("~0", "~") for s in path[2:].split("/")]
+    def get(path):
+        if path.startswith("request:/"):
+            return receipt["shared_prompts"][path]
+        obj = reconstructed
+        for key in parts(path):
+            obj = obj[int(key)] if isinstance(obj, list) else obj[key]
+        return obj
+    def put(path, value):
+        keys = parts(path)
+        obj = reconstructed
+        for key in keys[:-1]:
+            obj = obj[int(key)] if isinstance(obj, list) else obj[key]
+        obj[int(keys[-1]) if isinstance(obj, list) else keys[-1]] = value
+    # Replacements are emitted in chronological traversal order and only point backward.
+    for item in receipt["replacements"]:
+        if get(item["path"]) != {"$ref": item["ref"]}:
+            raise ValueError("Reference differs from receipt")
+        value = deepcopy(get(item["ref"]))
+        # Restore omitted metadata inside the referenced canonical subtree first.
+        for removed in receipt["removed_fields"]:
+            if removed["path"].startswith(item["ref"] + "/"):
+                relative = removed["path"][len(item["ref"]) + 1:]
+                obj = value
+                keys = [s.replace("~1", "/").replace("~0", "~") for s in relative.split("/")]
+                for k in keys[:-1]:
+                    obj = obj[int(k)] if isinstance(obj, list) else obj[k]
+                obj[int(keys[-1]) if isinstance(obj, list) else keys[-1]] = deepcopy(removed["value"])
+        # JSON-string wrappers in a referenced subtree are restored after all links expand.
+        for wrapped in reversed(receipt.get("json_strings", [])):
+            if wrapped["path"].startswith(item["ref"] + "/"):
+                relative = wrapped["path"][len(item["ref"]) + 1:]
+                obj = value
+                keys = [s.replace("~1", "/").replace("~0", "~") for s in relative.split("/")]
+                for k in keys[:-1]:
+                    obj = obj[int(k)] if isinstance(obj, list) else obj[k]
+                leaf = int(keys[-1]) if isinstance(obj, list) else keys[-1]
+                if obj[leaf] != {"$json": json.loads(wrapped["original"])}:
+                    raise ValueError("JSON string content changed")
+                obj[leaf] = wrapped["original"]
+        if sha256_text(canonical_json(value)) != item["sha256"]:
+            raise ValueError("Duplicate reconstruction mismatch")
+        put(item["path"], value)
+    for item in receipt["removed_fields"]:
+        put(item["path"], deepcopy(item["value"]))
+    for item in reversed(receipt.get("json_strings", [])):
+        if get(item["path"]) != {"$json": json.loads(item["original"])}:
+            raise ValueError("JSON string content changed")
+        put(item["path"], item["original"])
+    if reconstructed != protected or sha256_text(canonical_json(protected)) != receipt["protected_full_sha256"]:
+        raise ValueError("Projection lost or changed evidence")
+    return {"verified": True, "recorded_event_count": receipt["recorded_event_count"], "truncated": False}
+
+
+def _main_source_record(record):
+    # Feedback and its receipt are derived after the source execution is persisted.
+    return {k: v for k, v in record.items() if k not in {"reflection_feedback", "feedback_projection_receipt"}}
+
+
+def main_feedback_behavior(case):
+    """Resolve just the derived behavior view for aggregate counters (not a new copy in context)."""
+    def resolve(value, seen=()):
+        if isinstance(value, dict) and set(value) == {"$ref"}:
+            path = value["$ref"]
+            if path in seen or not path.startswith("#/"):
+                raise ValueError("Invalid behavior reference")
+            target = case
+            for key in path[2:].split("/"):
+                key = key.replace("~1", "/").replace("~0", "~")
+                target = target[int(key)] if isinstance(target, list) else target[key]
+            return resolve(target, (*seen, path))
+        if isinstance(value, dict):
+            return {k: resolve(v, seen) for k, v in value.items()}
+        if isinstance(value, list):
+            return [resolve(v, seen) for v in value]
+        return value
+    return resolve(case.get("behavior") or {})
 
 
 SCORING_OBJECTIVE = (
@@ -104,6 +478,42 @@ def reflection_context(config: MatcherConfig, *, components: Sequence[str] = ("m
         context["tools"].pop("compare_candidate_studies", None)
         context["tools"]["verify_candidate_study"] = "Verify exactly one discovered study_id per call. Inspect/verify other plausible studies separately; resolve multiple yes responses before final assignment."
         context["constraints"] = context["constraints"].replace("CandidateComparison", "StudyVerification")
+    context["tools"]["check_evidence_coverage"] = "Deterministic audit of evidence gathered so far; not a match decision or new clinical evidence."
+    enabled = set(context["tools"]["search"]) | {"get_candidate_study", "check_evidence_coverage"}
+    if config.agent.comparison_enabled:
+        enabled.add("verify_candidate_study" if config.agent.comparison_mode == "pairwise" else "compare_candidate_studies")
+    if config.evidence.full_text_enabled:
+        enabled.add("read_full_text_evidence")
+    from .full_text_contract import comparison_reads_full_text
+    if comparison_reads_full_text(config):
+        enabled.discard("read_full_text_evidence")
+        context["tools"]["read_full_text_evidence_enabled"] = False
+        context["tools"]["full_text_workflow"] = (
+            "Only the comparison subagent can read local PDFs. The main agent selects candidates and calls "
+            "verify_candidate_study; the verifier decides focused reading questions for the query and that candidate's "
+            "linked publications. Model feedback includes its recorded PDF requests, results, rationales and errors. "
+            "The main agent cannot call read_full_text_evidence, open PDFs or supply invented excerpts."
+        )
+        context["comparison_tools"] = {"read_full_text_evidence": ["publication_id", "question", "rationale", "max_snippets"]}
+        context["constraints"] += (
+            " Tool specifications and availability are supplied through runtime tool definitions. "
+            "Do not copy a dedicated PDF/full-text section, configuration flags, or enabled/disabled tool statements "
+            "into the deployed prompt. Keep task instructions independent of optional tool configuration."
+        )
+        context["limits"].update(comparison_model_steps=config.evidence.comparison_max_steps,
+            comparison_pdf_calls=config.evidence.comparison_full_text_max_calls)
+    tree = ast.parse(Path(__file__).with_name("agent.py").read_text())
+    context["tool_argument_names"] = {node.name: [arg.arg for arg in node.args.args]
+        for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name in enabled}
+    if config.agent.decision_guidelines_enabled:
+        context["tools"]["read_decision_guidelines"] = (
+            "Read an assigned guideline document by document_id. The fixed runtime prompt mapping "
+            "requires initial reads of all role-assigned documents at conversation start, reusing prior reads "
+            "for later calls and decisions. Further reads are optional. Guideline examples "
+            "are not current-case evidence. Do not copy the mapping or documentation into an optimized prompt."
+        )
+        context["tool_argument_names"]["read_decision_guidelines"] = ["document_id"]
+        context.setdefault("comparison_tools", {})["read_decision_guidelines"] = ["document_id"]
     return context
 
 

@@ -10,26 +10,32 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import wrap_model_call
+from langchain.agents.middleware import wrap_model_call, wrap_tool_call
 from langchain.agents.structured_output import ToolStrategy
 from langchain.chat_models import init_chat_model
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.messages.utils import count_tokens_approximately
 from langchain_core.tools import tool
+from langchain_core.utils.function_calling import convert_to_openai_tool
 from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
 from openai import APIError
+from httpx import TimeoutException
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from .config import MatcherConfig
+from .decision_guidelines import append_decision_guidelines, create_guideline_reader
 from .evidence import (
     evidence_coverage_report,
     read_full_text_evidence as extract_full_text_evidence,
 )
 from .models import CandidateComparison, MatchDecision, StudyVerification
 from .pairwise_contract import PAIRWISE_PROMPT, PAIRWISE_MANAGER_PROMPT, packet_studies
-from .full_text_contract import MANAGER_FULL_TEXT_GUIDANCE, VERIFIER_FULL_TEXT_GUIDANCE, append_guidance
-from .io import sha256_text
+from .full_text_contract import (MANAGER_FULL_TEXT_GUIDANCE, VERIFIER_FULL_TEXT_GUIDANCE, append_guidance,
+    comparison_reads_full_text,
+    COMPARISON_READER_SEED, without_legacy_pdf_guidance)
+from .io import is_request_timeout, sha256_text
 from .vector_store import StudyVectorStore
 
 
@@ -65,13 +71,24 @@ def effective_manager_prompt(config: MatcherConfig, prompt: str) -> str:
         prompt = PAIRWISE_MANAGER_PROMPT
     if not config.agent.comparison_enabled and " ".join(MANAGER_ONLY_CONTRACT.split()) not in " ".join(prompt.split()):
         prompt = prompt.rstrip() + "\n\n" + MANAGER_ONLY_CONTRACT
-    if config.evidence.full_text_enabled:
+    if getattr(config.evidence, 'full_text_owner', 'manager') == 'comparison':
+        prompt = without_legacy_pdf_guidance(prompt)
+    elif config.evidence.full_text_enabled:
         prompt = append_guidance(prompt, MANAGER_FULL_TEXT_GUIDANCE)
     return prompt
 
 
 def effective_comparison_prompt(config: MatcherConfig, prompt: str) -> str:
-    return append_guidance(prompt, VERIFIER_FULL_TEXT_GUIDANCE) if config.evidence.full_text_enabled else prompt
+    if getattr(config.evidence, 'full_text_owner', 'manager') == 'comparison':
+        if prompt in {PAIRWISE_PROMPT, COMPARISON_PROMPT}:
+            prompt = COMPARISON_READER_SEED
+        prompt = without_legacy_pdf_guidance(prompt)
+        if "No search, PDF-opening, or OCR tools are available" in prompt:
+            raise ValueError("Legacy comparison prompt denies PDF tools; use the comparison-reader seed")
+        return prompt
+    if config.evidence.full_text_enabled:
+        prompt = append_guidance(prompt, VERIFIER_FULL_TEXT_GUIDANCE)
+    return prompt
 
 
 COMPARISON_PROMPT = """Act as a biomedical study-identity evidence verifier. Compare one incoming publication
@@ -103,6 +120,10 @@ class ManagerStepLimitError(RuntimeError):
 
 
 class ComparisonAttemptLimitError(RuntimeError):
+    pass
+
+
+class ComparisonStepLimitError(ComparisonAttemptLimitError):
     pass
 
 
@@ -304,6 +325,8 @@ def _bounded_model_messages(
 class _SequentialToolCallChatOpenAI(ChatOpenAI):
     """OpenAI transport constrained to one tool call per manager turn."""
 
+    strict_tool_calls: bool = False
+
     def bind_tools(
         self,
         tools: Any,
@@ -314,6 +337,22 @@ class _SequentialToolCallChatOpenAI(ChatOpenAI):
         response_format: Any = None,
         **kwargs: Any,
     ) -> Any:
+        if self.strict_tool_calls:
+            tools = [convert_to_openai_tool(deepcopy(item), strict=True) for item in tools]
+
+            def remove_defaults(schema: dict[str, Any]) -> None:
+                schema.pop("default", None)
+                for child in schema.get("properties", {}).values():
+                    remove_defaults(child)
+                if isinstance(schema.get("items"), dict):
+                    remove_defaults(schema["items"])
+                for keyword in ("anyOf", "allOf", "oneOf"):
+                    for child in schema.get(keyword, []):
+                        remove_defaults(child)
+
+            for item in tools:
+                remove_defaults(item["function"]["parameters"])
+            strict = True
         return super().bind_tools(
             tools,
             tool_choice=tool_choice,
@@ -325,6 +364,7 @@ class _SequentialToolCallChatOpenAI(ChatOpenAI):
 
 
 def create_chat_model(config: MatcherConfig) -> BaseChatModel:
+    from .execution_capture import CapturingHttpClient
     if not config.agent.provider or not config.agent.model:
         raise ValueError("MATCHER_LLM_PROVIDER and MATCHER_LLM_MODEL must be configured")
     provider = config.agent.provider.casefold()
@@ -342,6 +382,7 @@ def create_chat_model(config: MatcherConfig) -> BaseChatModel:
             "timeout": config.agent.timeout_seconds,
             "max_retries": config.agent.max_retries,
             "use_responses_api": config.agent.use_responses_api,
+            "http_client": CapturingHttpClient(),
         }
         if config.agent.max_output_tokens > 0:
             options["max_tokens"] = config.agent.max_output_tokens
@@ -352,14 +393,18 @@ def create_chat_model(config: MatcherConfig) -> BaseChatModel:
         return _SequentialToolCallChatOpenAI(**options)
 
     if provider == "openai":
+        from .paid_endpoint import OPENROUTER_BASE_URL, openrouter_key, openrouter_model
         # Current OpenAI reasoning models require the Responses API when used
         # with function tools. Use the same sequential tool-call policy as the
         # OpenAI-compatible endpoint so model comparisons share orchestration.
         provider_options: dict[str, Any] = {
-            "model": config.agent.model,
+            "model": openrouter_model(config.agent.model),
+            "api_key": openrouter_key(),
+            "base_url": OPENROUTER_BASE_URL,
             "timeout": config.agent.timeout_seconds,
             "max_retries": config.agent.max_retries,
             "use_responses_api": True,
+            "http_client": CapturingHttpClient(),
         }
         if config.agent.reasoning_effort:
             provider_options["reasoning_effort"] = config.agent.reasoning_effort
@@ -375,7 +420,7 @@ def create_chat_model(config: MatcherConfig) -> BaseChatModel:
     )
 
 
-def agent_publication(profile: dict[str, Any], *, full_text_enabled: bool = False) -> dict[str, Any]:
+def agent_publication(profile: dict[str, Any], *, full_text_enabled: bool = False, full_text_owner: str = "manager") -> dict[str, Any]:
     allowed = (
         "publication_id",
         "publication_type",
@@ -394,7 +439,7 @@ def agent_publication(profile: dict[str, Any], *, full_text_enabled: bool = Fals
         "who_fields",
     )
     result = {key: profile.get(key) for key in allowed if profile.get(key) is not None}
-    if full_text_enabled:
+    if full_text_enabled and full_text_owner != "comparison":
         result["full_text_access"] = {
             "tool": "read_full_text_evidence",
             "local_pdf_linked": bool(profile.get("local_pdf")),
@@ -461,6 +506,10 @@ class QueryTrace:
                 "details": details,
             }
         )
+        from .execution_capture import current
+        capture=current()
+        if capture is not None:
+            capture.emit('matcher_event',actor=actor,event_type=event_type,details=capture.blob(details))
 
 
 def _usage_from_messages(messages: list[Any]) -> dict[str, int]:
@@ -546,7 +595,7 @@ def execute_comparison(
     config: MatcherConfig, payload: dict[str, Any], *, prompt: str,
     model: Any = None, trace: QueryTrace | None = None,
 ) -> str:
-    """Run the same fixed-evidence comparison in deployment and isolated evaluation.
+    """Run the same comparison and optional scoped PDF tool in both evaluation paths.
 
     The model sees only the task prompt, schema and evidence packet. Trace actor
     names are audit metadata and are not included in its input.
@@ -561,6 +610,20 @@ def execute_comparison(
     if pairwise and prompt == COMPARISON_PROMPT:
         prompt = PAIRWISE_PROMPT
     prompt = effective_comparison_prompt(config, prompt)
+    if config.agent.decision_guidelines_enabled:
+        prompt = append_decision_guidelines(prompt, role="comparison_subagent")
+    reader_enabled = comparison_reads_full_text(config)
+    if reader_enabled and not pairwise:
+        raise ValueError("Comparison-owned full text requires one candidate study")
+    pdf_tool, pdf_state = None, None
+    if reader_enabled:
+        from .comparison_fulltext import scoped_pdf_reader
+        pdf_tool, pdf_state = scoped_pdf_reader(config, payload, trace)
+    # Guideline reads are ordinary tool turns, even when PDF reading is unavailable.
+    # Keep the structured-output retry cap distinct from the overall model-step cap.
+    maximum_steps = config.evidence.comparison_max_steps
+    guideline_reader = (create_guideline_reader(role="comparison_subagent", trace=trace)
+                        if config.agent.decision_guidelines_enabled else None)
     unique_ids = [str(study["study_id"]) for study in packet_studies(payload)]
     if not 1 <= len(unique_ids) <= 5 or len(set(unique_ids)) != len(unique_ids):
         raise ValueError("Comparison requires one to five distinct candidates")
@@ -616,6 +679,8 @@ def execute_comparison(
             "effective_prompt": prompt,
             "model_input_compaction": payload_compaction,
             "maximum_model_attempts": config.agent.comparison_max_attempts,
+            **({"full_text_owner": "comparison", "maximum_model_steps": maximum_steps,
+                "maximum_pdf_calls": config.evidence.comparison_full_text_max_calls} if reader_enabled else {}),
         },
     )
 
@@ -642,10 +707,13 @@ def execute_comparison(
             previous["validation_error"] = validation_feedback[-1]
 
         next_attempt = len(attempt_events) + 1
-        if next_attempt > config.agent.comparison_max_attempts:
+        rejected = sum(e['details'].get('status') == 'schema_rejected' or bool(e['details'].get('content_normalization_error')) for e in attempt_events)
+        if next_attempt > maximum_steps:
+            raise ComparisonStepLimitError(f"Comparison model-step limit of {maximum_steps} reached")
+        if rejected >= config.agent.comparison_max_attempts:
             raise ComparisonAttemptLimitError(
                 "Comparison structured-output retry budget of "
-                f"{config.agent.comparison_max_attempts} model attempts exhausted"
+                f"{maximum_steps} model steps / {config.agent.comparison_max_attempts} rejected outputs exhausted"
             )
 
         trace.comparison_model_attempts += 1
@@ -654,14 +722,20 @@ def execute_comparison(
             event_type="model_attempt",
             details={
                 "attempt": next_attempt,
-                "maximum_attempts": config.agent.comparison_max_attempts,
+                "maximum_attempts": maximum_steps,
                 "status": "started",
             },
         )
         attempt_event = trace.events[-1]
         attempt_events.append(attempt_event)
         try:
-            model_response = handler(request)
+            from .execution_capture import model_call
+            if next_attempt == maximum_steps:
+                request = request.override(tools=[])
+            elif reader_enabled and pdf_state['calls'] >= config.evidence.comparison_full_text_max_calls:
+                # Exhausting the PDF budget must not hide the guideline reader.
+                request = request.override(tools=[guideline_reader] if guideline_reader else [])
+            model_response = model_call('comparison_subagent',request,handler)
         except Exception as exc:
             attempt_event["details"].update(
                 {
@@ -762,11 +836,17 @@ def execute_comparison(
         )
         return model_response
 
+    comparison_middleware = [record_comparison_attempt]
+    @wrap_tool_call
+    def capture_comparison_tool(request: Any, handler: Any) -> Any:
+        from .execution_capture import tool_call
+        return tool_call(request, handler, actor='comparison_subagent')
+    comparison_middleware.append(capture_comparison_tool)
     comparison_agent = create_agent(
         chat_model,
-        tools=[],
+        tools=[*([guideline_reader] if guideline_reader else []), *([pdf_tool] if reader_enabled else [])],
         system_prompt=prompt,
-        middleware=[record_comparison_attempt],
+        middleware=comparison_middleware,
         response_format=ToolStrategy(schema),
         name="candidate_comparison_specialist",
     )
@@ -775,12 +855,22 @@ def execute_comparison(
             {"messages": [{"role": "user", "content": payload_text}]},
             config={"recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT},
         )
+        # With ordinary tools registered, plain invalid JSON can end a graph turn
+        # without entering ToolStrategy's schema-repair loop. Continue with the
+        # recorded repair message, preserving both evidence and retry accounting.
+        while (not isinstance(result.get("structured_response"), schema)
+               and attempt_events
+               and attempt_events[-1]["details"].get("content_normalization_error")):
+            result = comparison_agent.invoke(
+                {"messages": result["messages"]},
+                config={"recursion_limit": LANGGRAPH_RECURSION_SAFETY_LIMIT},
+            )
     except (ComparisonAttemptLimitError, GraphRecursionError) as exc:
         trace.comparison_agent_failures += 1
         trace.comparison_retry_exhaustions += 1
         error_result = {
             "error": "comparison unavailable",
-            "error_type": "comparison_structured_output_retry_exhausted",
+            "error_type": "comparison_model_step_limit" if isinstance(exc, ComparisonStepLimitError) else "comparison_structured_output_retry_exhausted",
             "attempt_count": len(attempt_events),
             "maximum_attempts": config.agent.comparison_max_attempts,
             "detail": f"{exc.__class__.__name__}: {exc}",
@@ -798,8 +888,6 @@ def execute_comparison(
         )
         return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
 
-    if attempt_events:
-        attempt_events[-1]["details"]["status"] = "structured_output_accepted"
     response = result.get("structured_response")
     if not isinstance(response, schema):
         trace.comparison_agent_failures += 1
@@ -821,6 +909,8 @@ def execute_comparison(
             },
         )
         return json.dumps(error_result, ensure_ascii=False, sort_keys=True)
+    if attempt_events:
+        attempt_events[-1]["details"]["status"] = "structured_output_accepted"
     comparison_result = response.model_dump(mode="json")
     if pairwise:
         visible = {str(payload["query_publication"]["publication_id"])} | {
@@ -902,12 +992,31 @@ def run_query(
     model: BaseChatModel | None = None,
     manager_prompt: str = MANAGER_PROMPT,
     comparison_prompt: str = COMPARISON_PROMPT,
+    fixed_candidate_ids: tuple[str, ...] | None = None,
+    recover_invalid_manager_call: bool = False,
 ) -> dict[str, Any]:
     chat_model = model or create_chat_model(config)
     required_search_routes = set(config.retrieval.enabled_routes())
     trace = QueryTrace(required_search_routes=required_search_routes, comparison_enabled=config.agent.comparison_enabled)
     manager_prompt = effective_manager_prompt(config, manager_prompt)
-    query_view = agent_publication(query_profile, full_text_enabled=config.evidence.full_text_enabled)
+    if config.agent.decision_guidelines_enabled:
+        manager_prompt = append_decision_guidelines(manager_prompt, role="main_agent")
+    fixed_list_instruction = ""
+    if fixed_candidate_ids is not None:
+        if required_search_routes:
+            raise ValueError("Fixed-candidate verification requires all search routes disabled")
+        missing = [sid for sid in fixed_candidate_ids if sid not in study_by_id]
+        if missing:
+            raise ValueError(f"Fixed ranking contains unknown studies: {missing}")
+        trace.discovered_study_ids.update(fixed_candidate_ids)
+        fixed_list_instruction = (
+            "The ranked candidate list is supplied with the publication. Inspect and verify "
+            "plausible studies from this list using the available evidence tools. If the "
+            "evidence supports no exact link, return create_new."
+        )
+        manager_prompt += "\n\n" + fixed_list_instruction
+    query_view = agent_publication(query_profile, full_text_enabled=config.evidence.full_text_enabled,
+        full_text_owner=config.evidence.full_text_owner)
     configure_profiles = getattr(vector_store, "configure_profiles", None)
     if callable(configure_profiles):
         configure_profiles(publication_by_id, study_by_id)
@@ -920,6 +1029,7 @@ def run_query(
             "maximum_comparison_model_attempts": config.agent.comparison_max_attempts,
             "comparison_enabled": config.agent.comparison_enabled,
             "maximum_search_depth_per_route": config.agent.max_search_depth,
+            "effective_prompt_sha256": sha256_text(manager_prompt),
         },
     )
 
@@ -932,7 +1042,8 @@ def run_query(
                 continue
             profile = publication_by_id.get(str(publication_id))
             if profile:
-                publications.append(agent_publication(profile, full_text_enabled=config.evidence.full_text_enabled))
+                publications.append(agent_publication(profile, full_text_enabled=config.evidence.full_text_enabled,
+                    full_text_owner=config.evidence.full_text_owner))
                 trace.discovered_publication_ids.add(str(publication_id))
             else:
                 missing_publication_ids.append(str(publication_id))
@@ -1601,6 +1712,16 @@ def run_query(
             prompt=PAIRWISE_PROMPT if comparison_prompt == COMPARISON_PROMPT else comparison_prompt,
             model=chat_model, trace=trace)
 
+    if comparison_reads_full_text(config):
+        verify_candidate_study.description = (
+            "Verify one discovered study_id against the incoming publication. The verifier receives all available "
+            "linked metadata for this candidate and can call its scoped read_full_text_evidence tool for these "
+            "publications and the query. It chooses focused PDF questions; no prepared snippets or whole PDFs "
+            "are required from the main agent. Returns same_study, insufficient_evidence, rationale, supporting "
+            "and conflicting evidence and citations. An uncertain no is not proof of different studies; errors "
+            "are unavailable evidence. Verify other plausible candidates separately and resolve multiple yes responses."
+        )
+
     candidate_search_tools = []
     if config.retrieval.dense_enabled:
         candidate_search_tools.append(search_semantic_candidates)
@@ -1618,6 +1739,7 @@ def run_query(
         candidate_search_tools.append(search_outcome_candidates)
 
     manager_middleware = []
+    repair_used = False
 
     @wrap_model_call
     def enforce_manager_step_budget(request: Any, handler: Any) -> Any:
@@ -1638,7 +1760,8 @@ def run_query(
         active_request = request
         if final_decision_only:
             active_request = request.override(tools=[])
-        return handler(active_request)
+        from .execution_capture import model_call
+        return model_call('manager',active_request,handler)
 
     if config.agent.provider.casefold() == "openai_compatible":
         route_tools = {
@@ -1672,6 +1795,7 @@ def run_query(
 
         @wrap_model_call
         def suppress_exhausted_search_routes(request: Any, handler: Any) -> Any:
+            nonlocal repair_used
             unavailable = {
                 route_tools[route]
                 for route in trace.search_route_exhausted_at_page
@@ -1747,6 +1871,32 @@ def run_query(
                 for message in response_messages
             ):
                 return response
+            if recover_invalid_manager_call:
+                if repair_used or trace.manager_model_steps >= config.agent.max_steps - 1:
+                    raise ValueError("Manager returned no usable tool call within the repair budget")
+                repair_used = True
+                available_names = {candidate.name for candidate in active_request.tools}
+                failed_names = sorted({
+                    call["name"] for message in response_messages
+                    for call in getattr(message, "invalid_tool_calls", [])
+                    if call.get("name") in available_names
+                })
+                notice = (
+                    f"The tool call failed because its arguments were invalid JSON. "
+                    f"These tools did not run: {', '.join(failed_names)}."
+                    if failed_names else "The previous response contained no usable tool call. No tool ran."
+                )
+                trace.record(actor="model_transport", event_type="manager_tool_repair",
+                             details={"failed_tools": failed_names})
+                retried = handler(active_request.override(
+                    messages=[*active_request.messages, HumanMessage(content=notice)]
+                ))
+                repaired_messages = getattr(retried, "result", None) or [retried]
+                if getattr(retried, "structured_response", None) is None and not any(
+                    getattr(message, "tool_calls", None) for message in repaired_messages
+                ):
+                    raise ValueError("Manager returned no usable tool call after one repair")
+                return retried
             trace.record(
                 actor="model_transport",
                 event_type="structured_output_retry",
@@ -1765,15 +1915,25 @@ def run_query(
     # Keep the counter innermost so transport-level retries are counted too.
     manager_middleware.append(enforce_manager_step_budget)
 
+    @wrap_tool_call
+    def capture_tool_execution(request: Any, handler: Any) -> Any:
+        from .execution_capture import tool_call
+        return tool_call(request,handler)
+
+    manager_middleware.append(capture_tool_execution)
+
     manager = create_agent(
         chat_model,
         tools=[
+            *([create_guideline_reader(role="main_agent", trace=trace,
+                main_agent_reads_pdf=config.evidence.full_text_enabled and not comparison_reads_full_text(config))]
+              if config.agent.decision_guidelines_enabled else []),
             *candidate_search_tools,
             get_candidate_study,
             *([verify_candidate_study if config.agent.comparison_mode == "pairwise" else compare_candidate_studies]
               if config.agent.comparison_enabled else []),
             check_evidence_coverage,
-            *([read_full_text_evidence] if config.evidence.full_text_enabled else []),
+            *([read_full_text_evidence] if config.evidence.full_text_enabled and not comparison_reads_full_text(config) else []),
         ],
         system_prompt=manager_prompt,
         middleware=manager_middleware,
@@ -1795,6 +1955,8 @@ def run_query(
                             + json.dumps(
                                 query_view, ensure_ascii=False, sort_keys=True
                             )
+                            + ("\n\nRanked candidate study IDs: " + json.dumps(fixed_candidate_ids)
+                               if fixed_candidate_ids is not None else "")
                         ),
                     }
                 ]
@@ -1824,9 +1986,15 @@ def run_query(
             event_type="final_decision",
             details={"decision": decision, "evidence_coverage": final_coverage},
         )
-    except (APIError, GraphRecursionError, ManagerStepLimitError, ValueError) as exc:
+    except (APIError, GraphRecursionError, ManagerStepLimitError, ValueError,
+            ResponseHandlingException, UnexpectedResponse, TimeoutException, TimeoutError) as exc:
+        timed_out = is_request_timeout(exc)
+        if isinstance(exc, (ResponseHandlingException, UnexpectedResponse)) and not timed_out:
+            raise
         status = "run_failed"
         error = f"{exc.__class__.__name__}: {exc}"
+        if timed_out:
+            error = f"RequestTimeout: {error}"
         decision = None
         final_coverage = evidence_coverage_report(trace, config.evidence)
         trace.record(

@@ -33,6 +33,74 @@ def read_jsonl(path: Path) -> Iterator[dict[str, Any]]:
             yield row
 
 
+def sync_directory(path: Path) -> None:
+    """Persist directory entries after a durable file is installed."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def is_request_timeout(error: BaseException) -> bool:
+    """Recognize HTTP timeouts, including Qdrant's wrapped transport error."""
+    from httpx import TimeoutException
+    from openai import APIStatusError, APITimeoutError
+    from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
+    from requests.exceptions import HTTPError, Timeout
+
+    while isinstance(error, ResponseHandlingException):
+        error = error.source
+    if isinstance(error, (APIStatusError, UnexpectedResponse)):
+        return error.status_code in (408, 504)
+    if isinstance(error, HTTPError) and error.response is not None:
+        return error.response.status_code in (408, 504)
+    return isinstance(error, (TimeoutError, TimeoutException, Timeout, APITimeoutError))
+
+
+def read_append_log(path: Path) -> Iterator[dict[str, Any]]:
+    """Read newline-committed entries, allowing a torn final append."""
+    with path.open('rb') as handle:
+        for line in handle:
+            if not line.endswith(b'\n'):
+                break
+            if line.strip():
+                yield json.loads(line)
+
+
+def repair_append_log(path: Path) -> None:
+    """Archive and remove a torn final entry before appending to the log."""
+    if not path.is_file():
+        return
+    with path.open('r+b') as handle:
+        handle.seek(0, os.SEEK_END)
+        end = handle.tell()
+        if not end:
+            return
+        start = end
+        while start:
+            size = min(start, 8192)
+            start -= size
+            handle.seek(start)
+            chunk = handle.read(size)
+            newline = chunk.rfind(b'\n')
+            if newline != -1:
+                start += newline + 1
+                break
+        if start == end:
+            return
+        handle.seek(start)
+        tail = handle.read()
+        archive = path.with_name(f'{path.name}.torn-{start}-{hashlib.sha256(tail).hexdigest()[:16]}')
+        with archive.open('wb') as saved:
+            saved.write(tail)
+            saved.flush()
+            os.fsync(saved.fileno())
+        sync_directory(path.parent)
+        handle.truncate(start)
+        os.fsync(handle.fileno())
+
+
 def _atomic_write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)

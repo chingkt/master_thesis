@@ -517,10 +517,14 @@ def classify_case(
             )
         elif query.get("expected_decision") == "match_existing":
             target_rank = retrieval_record.get("target_rank")
-            if target_rank is None:
+            trace_only = (
+                retrieval_record.get("status") == "skipped_target_disclosed"
+                and normalized["target_disclosed"]
+            )
+            if target_rank is None and not trace_only:
                 primary_cause = "retrieval_failure"
                 subtype = "target_not_retrieved"
-            elif int(target_rank) > agent_max_search_depth:
+            elif target_rank is not None and int(target_rank) > agent_max_search_depth:
                 primary_cause = "retrieval_failure"
                 subtype = "target_outside_tool_limit"
             elif normalized["search_call_count"] == 0:

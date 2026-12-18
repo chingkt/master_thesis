@@ -214,6 +214,11 @@ def _version_difference(
 
 
 def _number(prediction: dict[str, Any], *path: str) -> float | None:
+    if path and path[0]=='token_usage' and len(path)>1:
+        accounting=(prediction.get('measurement') or {}).get('token_accounting') or {}
+        roles=accounting.get('roles') or {}
+        if roles and any(role['field_coverage'].get(path[-1],0)!=role['calls_observed'] for role in roles.values()):
+            return None  # A lower bound is not a measured zero-token observation.
     value: Any = prediction
     for key in path:
         value = value.get(key) if isinstance(value, dict) else None
